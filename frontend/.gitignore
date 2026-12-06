@@ -2,3 +2,9 @@ node_modules/
 dist/
 .env
 .env.local
+
+# Playwright: results, per-run sign-ins and the local test admin
+/test-results/
+/playwright-report/
+/e2e/.auth/
+/e2e/.env.e2e

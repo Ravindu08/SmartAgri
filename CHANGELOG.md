@@ -13,6 +13,10 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 - CI downloads the trained model and runs every backend test file; any skipped test fails the run.
 - The Docker smoke test uploads a photo through each service and reads both back through nginx, before and after the
   containers are recreated.
+- Playwright browser tests (`frontend/e2e/`), run in CI against the Docker stack: one journey per role (guest, land
+  owner and trader finishing an order together, dual-role, admin) and a sweep of every page in three languages and both
+  themes for sideways scroll, cut-off content, clipped labels, console errors and axe. Problems already in
+  `docs/audit.md` are listed by ID and allowed until fixed. Each run makes and deletes its own throwaway accounts.
 
 ### Changed
 - `.gitignore` shares only `docs/baseline.md`, `docs/audit.md`, `docs/adr/` and `docs/model-card.md`; other files in

@@ -5,6 +5,9 @@ services:
   backend:
     environment:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      # Throwaway admin for the browser tests; the container is destroyed after.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
   ml:
     environment:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
