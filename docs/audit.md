@@ -126,6 +126,7 @@ problems show in every language; colour contrast is mostly a light-theme problem
 | X-8 | (not an axe rule) | all | 1 | `<html lang>` stays `en` in Sinhala and Tamil, so screen readers read those pages with English rules. Found 2026-12-06 while writing the browser tests |
 
 | X-9 | `button-name` (critical) | 1 | 1 per listing | The red delete button on a land owner's own listing card holds only a bin icon and has no name (`MarketplacePage.jsx`, `<Btn variant="danger">`). Shows once any listing exists. Found 2026-12-06 by the browser tests in CI |
+| T2 | Trader My Orders, Tamil at 390 | With a confirmed order, the order tracker's last step label ("முடிந்தது") cannot shrink, so the page is 22 px wider than the phone. Only shows with real orders, so the empty-data sweep missed it. **Fixed 2026-12-06** (`minWidth: 0` on the steps, `TraderOrders.jsx`) |
 
 Not found: links without a name, images without text, or form fields without a label apart from X-3.
 

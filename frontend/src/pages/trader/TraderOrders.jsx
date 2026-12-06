@@ -102,7 +102,7 @@ function StatusTracker({ status, t }) {
         const done   = i <= current;
         const active = i === current;
         return (
-          <div key={step} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
+          <div key={step} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
             {i > 0 && (
               <div className={i <= current ? 'trk-line--done' : undefined} style={{
                 '--i': i,
@@ -124,7 +124,7 @@ function StatusTracker({ status, t }) {
               {done ? '✓' : i + 1}
             </div>
             <div style={{
-              fontSize: '11.5px', marginTop: '4px', textAlign: 'center',
+              fontSize: '11.5px', marginTop: '4px', textAlign: 'center', overflowWrap: 'anywhere', maxWidth: '100%',
               color: done ? 'var(--accent)' : 'var(--muted)',
               fontWeight: active ? 700 : 400,
             }}>

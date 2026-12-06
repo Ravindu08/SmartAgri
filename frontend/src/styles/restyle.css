@@ -183,3 +183,37 @@
   text-overflow: clip;
   overflow-wrap: anywhere;
 }
+
+/* ── Trader pages ────────────────────────────────────────────────────────── */
+/* Trader uses the same green hero as the land-owner dashboard (one colour family). */
+.dash-hero--blue {
+  background-image: linear-gradient(120deg, #072b14 0%, #0f5a2a 52%, #1f7a3c 100%);
+  box-shadow: 0 14px 40px rgba(7, 43, 20, 0.28);
+}
+
+/* Getting-started checklist: items side by side instead of a tall list */
+.getting-started-card__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 4px 16px;
+}
+
+/* Stat tiles coloured by their own tone (set inline by the page) */
+.dash-tile {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--leaf)) 14%, var(--card)), var(--card) 72%) !important;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--leaf)) 35%, var(--border)) !important;
+  border-top: 4px solid var(--tone, var(--leaf)) !important;
+}
+
+/* Quick actions: tinted by their colour, in one row on wide screens */
+.dash-action {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--leaf)) 12%, var(--card)), var(--card) 70%) !important;
+  border-left: 4px solid var(--tone, var(--leaf)) !important;
+}
+.dash-hero.dash-hero--blue {
+  background-image: linear-gradient(120deg, #072b14 0%, #0f5a2a 52%, #1f7a3c 100%);
+  box-shadow: 0 14px 40px rgba(7, 43, 20, 0.28);
+}
+
+/* Trader order / request / history cards */
+.fx-card { border-left: 4px solid var(--leaf) !important; min-width: 0; }
