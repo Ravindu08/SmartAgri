@@ -191,3 +191,46 @@
   .mkt-tabs__pill { transition: none; }
   .mkt-card { transform: none !important; }
 }
+
+/* ── Restyle: one grid that fills the row, colour by kind ──────────────── */
+.mkt-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+
+.mkt-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+  padding: 0.35rem 0.9rem 0.35rem 0.7rem;
+  border-radius: 999px;
+  width: fit-content;
+}
+.mkt-section-title--crop    { background: var(--leaf-soft); }
+.mkt-section-title--product { background: var(--water-soft); }
+.mkt-section-title--crop::before    { content: '🌾'; }
+.mkt-section-title--product::before { content: '🧺'; }
+
+.mkt-card { border-top: 4px solid var(--leaf); }
+.mkt-card--product { border-top-color: var(--water); }
+.mkt-card--crop .mkt-card__ph    { background: linear-gradient(135deg, var(--leaf-soft), var(--sun-soft)); }
+.mkt-card--product .mkt-card__ph { background: linear-gradient(135deg, var(--water-soft), var(--sun-soft)); }
+
+.mkt-card__login {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: #3a2a00;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.mkt-card__login:hover { filter: brightness(1.06); }

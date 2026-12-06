@@ -344,7 +344,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="home-page">
+    <div className="home-page">
 
       {/* ── Hero ── */}
       <section className="home-hero" ref={heroRef} onPointerMove={onHeroPointerMove} onPointerLeave={onHeroPointerLeave}>
@@ -508,6 +508,6 @@ export default function HomePage() {
         </>
       )}
 
-    </main>
+    </div>
   );
 }

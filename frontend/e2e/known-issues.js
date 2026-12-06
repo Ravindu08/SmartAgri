@@ -22,6 +22,9 @@ export const AXE_OFF_EVERYWHERE = [
   'landmark-unique',                // X-4
 ];
 
+// Pages that have been restyled: colour contrast is checked on them again.
+export const CONTRAST_CHECKED = ['guest /', 'guest /marketplace', 'owner /landowner/dashboard'];
+
 const TOOL_PAGES = /^guest \/(crop-recommendation|crop-guidance|wx|yield-price)$/;
 const ADMIN_NO_H1 = /^admin \/admin\/(?!dashboard$)/;
 
@@ -57,8 +60,6 @@ export const KNOWN = [
   { id: 'X-6', kind: 'axe', rule: 'heading-order', page: /^(guest|owner|trader) \/marketplace$/, optional: true },
   // X-9: icon-only delete button, present once any listing exists.
   { id: 'X-9', kind: 'axe', page: /^(owner|trader) \/marketplace$/, rule: 'button-name', optional: true },
-  { id: 'X-7', kind: 'axe', page: 'guest /', rule: 'landmark-main-is-top-level' },
-  { id: 'X-7', kind: 'axe', page: 'guest /', rule: 'landmark-no-duplicate-main' },
 ];
 
 function applies(k, key) {

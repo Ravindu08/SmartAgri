@@ -69,6 +69,7 @@ import { T } from './data/translations';
 import './styles/globals.css';
 import './styles.css';
 import './styles/tool-ui.css';
+import './styles/restyle.css';
 
 // ── 404 Not Found ─────────────────────────────────────────────────────────────
 const NOT_FOUND_T = {

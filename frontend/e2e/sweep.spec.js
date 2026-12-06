@@ -16,7 +16,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { LANGS, WIDTHS, openAs, readRun, settle } from './helpers.js';
 import { PAGES, pageKey } from './pages.js';
-import { AXE_OFF_EVERYWHERE, KNOWN, matchKnown } from './known-issues.js';
+import { AXE_OFF_EVERYWHERE, CONTRAST_CHECKED, KNOWN, matchKnown } from './known-issues.js';
 
 const REPORT = process.env.E2E_SWEEP_REPORT === '1';
 const DARK_WIDTHS = [390, 1280];
@@ -122,7 +122,7 @@ for (const p of PAGES) {
         await page.waitForTimeout(150);
         const axe = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
-          .disableRules(AXE_OFF_EVERYWHERE)
+          .disableRules(AXE_OFF_EVERYWHERE.filter(r => !(r === 'color-contrast' && CONTRAST_CHECKED.includes(pageKey(p)))))
           .analyze();
         for (const v of axe.violations) {
           findings.push({ kind: 'axe', theme, width: 1280, detail: `${v.id} (${v.nodes.length})`, rule: v.id });

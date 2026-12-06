@@ -387,7 +387,7 @@ export default function LandOwnerDashboard() {
       )}
 
       {/* ── My Farms ───────────────────────────────────────────────────── */}
-      <section className="lo-dash__section">
+      <section className="lo-dash__section lo-dash__section--farms">
         <div className="lo-dash__section-header">
           <h2>{t.myFarms}</h2>
           <Link className="lo-dash__see-all" to="/landowner/farms">{t.seeAll}</Link>
@@ -440,7 +440,7 @@ export default function LandOwnerDashboard() {
       </section>
 
       {/* ── My Cultivations ────────────────────────────────────────────── */}
-      <section className="lo-dash__section">
+      <section className="lo-dash__section lo-dash__section--cults">
         <div className="lo-dash__section-header">
           <h2>{t.dashMyCultivations}</h2>
           <Link className="lo-dash__see-all" to="/landowner/cultivations">{t.seeAll}</Link>

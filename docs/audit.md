@@ -122,7 +122,7 @@ problems show in every language; colour contrast is mostly a light-theme problem
 | X-4 | `landmark-no-duplicate-banner`, `landmark-unique` (moderate) | 29 | 510 | Two headers and unnamed repeated landmarks in the dashboard layouts |
 | X-5 | `page-has-heading-one` (moderate) | 12 | 72 | No `h1` on Settings (land owner, trader) and on every admin page except the dashboard |
 | X-6 | `heading-order` (moderate) | 6 | 36 | Footer column headings jump to `h4` (this shows on the marketplace only while it has no listings, so CI sees it and a full local copy does not); land-owner farm details jump to `h3` |
-| X-7 | `landmark-main-is-top-level`, `landmark-no-duplicate-main` (moderate) | 1 | 12 | The home page has a `main` inside `main` |
+| X-7 | `landmark-main-is-top-level`, `landmark-no-duplicate-main` (moderate) | 1 | 12 | The home page had a `main` inside `main`. **Fixed 2026-12-06** in the PR(2) restyle (it is a `div` now) |
 | X-8 | (not an axe rule) | all | 1 | `<html lang>` stays `en` in Sinhala and Tamil, so screen readers read those pages with English rules. Found 2026-12-06 while writing the browser tests |
 
 | X-9 | `button-name` (critical) | 1 | 1 per listing | The red delete button on a land owner's own listing card holds only a bin icon and has no name (`MarketplacePage.jsx`, `<Btn variant="danger">`). Shows once any listing exists. Found 2026-12-06 by the browser tests in CI |

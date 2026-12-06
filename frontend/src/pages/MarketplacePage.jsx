@@ -814,7 +814,7 @@ function DeleteDialog({ listingId, cropName, m }) {
   }
   return (
     <>
-      <Btn variant="danger" size="sm" onClick={() => setOpen(true)}><Trash2 size={14} /></Btn>
+      <Btn variant="danger" size="sm" onClick={() => setOpen(true)} aria-label={m.deleteListing} title={m.deleteListing}><Trash2 size={14} aria-hidden="true" /></Btn>
       <Modal open={open} onClose={() => setOpen(false)} title={m.deleteListing} desc={m.deleteConfirm}>
         <div className="flex justify-end gap-2">
           <Btn variant="outline" onClick={() => setOpen(false)}>{m.cancel}</Btn>
@@ -874,7 +874,7 @@ function ListingCard({ listing, currentUserId, isAuthenticated, m, showDelete = 
   const isOwn = listing.owner_id === currentUserId;
 
   return (
-    <Card className="mkt-card flex flex-col overflow-hidden" {...CARD_TILT}>
+    <Card className={`mkt-card mkt-card--${listing.listing_type === 'product' ? 'product' : 'crop'} flex flex-col overflow-hidden`} {...CARD_TILT}>
       {listing.image ? (
         <div className="mkt-card__img h-40 w-full">
           <img src={listing.image} alt={listing.crop_name} className="h-full w-full object-cover" />
@@ -919,7 +919,7 @@ function ListingCard({ listing, currentUserId, isAuthenticated, m, showDelete = 
           {isOwn
             ? null
             : !isAuthenticated
-              ? <p className="text-xs text-muted-foreground">{m.demoWarning.replace('⚠️ ', '')}</p>
+              ? <Link to="/login" className="mkt-card__login">{m.loginLink} →</Link>
               : canOrder
                 ? <OrderDialog listing={listing} currentUserId={currentUserId} m={m} />
                 : <p className="text-xs text-muted-foreground">{listing.listing_type === 'product' ? m.buyersOfProducts : m.buyersOfCrops}</p>
@@ -1025,7 +1025,7 @@ function ListingsGrid({ listingType, currentUserId, isAuthenticated, m, showDele
           ? <Card><div className="py-12 text-center text-sm text-muted-foreground">
               {listingType === 'crop' ? (showDelete ? m.noListingsOwner : m.noListingsTrader) : (showDelete ? m.noProductsTrader : m.noProductsOwner)}
             </div></Card>
-          : <div className="mkt-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          : <div className="mkt-grid">
               {listings.map(l => (
                 <ListingCard key={l.id} listing={l} currentUserId={currentUserId} isAuthenticated={isAuthenticated} m={m} showDelete={showDelete} canOrder={canOrder} />
               ))}
@@ -1045,7 +1045,7 @@ function MyListingsGrid({ listingType, currentUserId, m }) {
     return <Card><div className="py-12 text-center text-sm text-muted-foreground">{listingType === 'crop' ? m.noListingsOwner : m.noProductsTrader}</div></Card>;
   }
   return (
-    <div className="mkt-grid grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mkt-grid">
       {listings.map(l => (
         <Card key={l.id} className="mkt-card flex flex-col overflow-hidden" {...CARD_TILT}>
           {l.image && <div className="mkt-card__img h-36 w-full"><img src={l.image} alt={l.crop_name} className="h-full w-full object-cover" /></div>}
@@ -1490,7 +1490,7 @@ export default function MarketplacePage() {
 
       {/* Header bar */}
       <header className="border-b bg-card">
-        <div className="mx-auto flex max-w-[1320px] flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="page-wrap flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <Leaf size={22} />
@@ -1538,7 +1538,7 @@ export default function MarketplacePage() {
       </header>
 
       {/* Content */}
-      <div className="mx-auto max-w-[1320px] px-4 py-6">
+      <div className="page-wrap py-6">
 
         {/* Role context banner */}
         {!isAuthenticated ? (
@@ -1559,11 +1559,11 @@ export default function MarketplacePage() {
         {!isAuthenticated && (
           <div className="grid gap-8">
             <div className="grid gap-3" data-tour="mp-listings-grid">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableCrops}</h2>
+              <h2 className="mkt-section-title mkt-section-title--crop">{m.availableCrops}</h2>
               <ListingsGrid listingType="crop" currentUserId={null} isAuthenticated={false} m={m} />
             </div>
             <div className="grid gap-3">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableProducts}</h2>
+              <h2 className="mkt-section-title mkt-section-title--product">{m.availableProducts}</h2>
               <ListingsGrid listingType="product" currentUserId={null} isAuthenticated={false} m={m} />
             </div>
           </div>
@@ -1586,7 +1586,7 @@ export default function MarketplacePage() {
               <div className="grid gap-6">
                 <div data-tour="mp-add-listing-form"><CreateListingForm listingType="crop" m={m} /></div>
                 <div className="grid gap-3" data-tour="mp-my-listings-grid">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableCrops}</h2>
+                  <h2 className="mkt-section-title mkt-section-title--crop">{m.availableCrops}</h2>
                   <MyListingsGrid listingType="crop" currentUserId={currentUserId} m={m} />
                 </div>
               </div>
@@ -1594,11 +1594,11 @@ export default function MarketplacePage() {
             {ownerTab === 'browse' && (
               <div className="grid gap-8">
                 <div className="grid gap-3" data-tour="mp-listings-grid">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableCrops}</h2>
+                  <h2 className="mkt-section-title mkt-section-title--crop">{m.availableCrops}</h2>
                   <ListingsGrid listingType="crop" currentUserId={currentUserId} isAuthenticated m={m} canOrder={false} />
                 </div>
                 <div className="grid gap-3">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableProducts}</h2>
+                  <h2 className="mkt-section-title mkt-section-title--product">{m.availableProducts}</h2>
                   <ListingsGrid listingType="product" currentUserId={currentUserId} isAuthenticated m={m} />
                 </div>
               </div>
@@ -1625,11 +1625,11 @@ export default function MarketplacePage() {
             {traderTab === 'browse' && (
               <div className="grid gap-8">
                 <div className="grid gap-3" data-tour="mp-listings-grid">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableCrops}</h2>
+                  <h2 className="mkt-section-title mkt-section-title--crop">{m.availableCrops}</h2>
                   <ListingsGrid listingType="crop" currentUserId={currentUserId} isAuthenticated m={m} />
                 </div>
                 <div className="grid gap-3">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableProducts}</h2>
+                  <h2 className="mkt-section-title mkt-section-title--product">{m.availableProducts}</h2>
                   <ListingsGrid listingType="product" currentUserId={currentUserId} isAuthenticated m={m} canOrder={false} />
                 </div>
               </div>
@@ -1638,7 +1638,7 @@ export default function MarketplacePage() {
               <div className="grid gap-6">
                 <CreateListingForm listingType="product" m={m} />
                 <div className="grid gap-3">
-                  <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{m.availableProducts}</h2>
+                  <h2 className="mkt-section-title mkt-section-title--product">{m.availableProducts}</h2>
                   <MyListingsGrid listingType="product" currentUserId={currentUserId} m={m} />
                 </div>
               </div>

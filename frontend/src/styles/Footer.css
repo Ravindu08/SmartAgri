@@ -144,8 +144,8 @@
   flex-wrap: wrap;
   gap: 8px;
   font-size: 14px;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255,255,255,0.66);
 }
-.footer-made-with { color: rgba(255,255,255,0.35); }
+.footer-made-with { color: rgba(255,255,255,0.62); }
 
 [data-theme="dark"] .site-footer { background: #020d05; }
