@@ -53,6 +53,8 @@ All of these were done end to end and worked:
 | T1 | The tool switcher on the four tool pages, all languages | Tool names and their questions are cut off with "…" (at 1280 px "Crop Recommendation" loses its AI badge). Found 2026-12-06 by the browser tests |
 | L7 | My Farms cards | The "growing now", soil and irrigation facts are cut off: Tamil at every width, English and Sinhala at 390. Found 2026-12-06 by the browser tests |
 | L8 | Add farm, Tamil (and one Sinhala label at 1920) | District, soil and irrigation select labels cut off, like L5. Found 2026-12-06 by the browser tests |
+| L9 | My Crops at 390 | The status tabs and the search box are 12 px wider than the page. `.crop-toolbar` is a wrapping column, so its line is as wide as the widest item (the four tabs in one row). Shows with the Linux font widths in CI; Windows Chrome fits by a hair. Fix: `flex-wrap: nowrap` in the phone rule |
+| A10 | Admin users at 390 | The search box is 8 px wider than the page: an `input` in a flex row has no `min-width: 0`, so its own width wins. Same cause as L9 (font-dependent) |
 
 ### Translation
 
@@ -119,11 +121,13 @@ problems show in every language; colour contrast is mostly a light-theme problem
 | X-3 | `label` (critical) | 2 | 24 | Land-owner and trader Settings: the read-only Role and ID fields have no label |
 | X-4 | `landmark-no-duplicate-banner`, `landmark-unique` (moderate) | 29 | 510 | Two headers and unnamed repeated landmarks in the dashboard layouts |
 | X-5 | `page-has-heading-one` (moderate) | 12 | 72 | No `h1` on Settings (land owner, trader) and on every admin page except the dashboard |
-| X-6 | `heading-order` (moderate) | 6 | 36 | Footer column headings jump to `h4`; land-owner farm details jump to `h3` |
+| X-6 | `heading-order` (moderate) | 6 | 36 | Footer column headings jump to `h4` (this shows on the marketplace only while it has no listings, so CI sees it and a full local copy does not); land-owner farm details jump to `h3` |
 | X-7 | `landmark-main-is-top-level`, `landmark-no-duplicate-main` (moderate) | 1 | 12 | The home page has a `main` inside `main` |
 | X-8 | (not an axe rule) | all | 1 | `<html lang>` stays `en` in Sinhala and Tamil, so screen readers read those pages with English rules. Found 2026-12-06 while writing the browser tests |
 
-Not found: buttons or links without a name, images without text, or form fields without a label apart from X-3.
+| X-9 | `button-name` (critical) | 1 | 1 per listing | The red delete button on a land owner's own listing card holds only a bin icon and has no name (`MarketplacePage.jsx`, `<Btn variant="danger">`). Shows once any listing exists. Found 2026-12-06 by the browser tests in CI |
+
+Not found: links without a name, images without text, or form fields without a label apart from X-3.
 
 ## Browser tests
 
