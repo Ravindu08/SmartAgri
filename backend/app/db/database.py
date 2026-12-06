@@ -25,5 +25,13 @@ if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+
+# Say which database this process uses (never the password), so nobody writes
+# to the wrong one: .env overrides the shell, which has caught us out before.
+print(
+    f"SmartAgri database: {engine.url.host or '-'}:{engine.url.port or '-'}"
+    f"/{engine.url.database}",
+    flush=True,
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()

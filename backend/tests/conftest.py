@@ -30,6 +30,21 @@ import pytest
 ML_TEST_USER = "test-user-ml"
 
 
+def pytest_sessionfinish(session, exitstatus):
+    """With FAIL_ON_SKIP=1 (CI), a skipped test fails the run.
+
+    The ML tests skip when the model files are missing, so without this a CI
+    run with no models would still look green.
+    """
+    if os.getenv("FAIL_ON_SKIP") != "1" or exitstatus != 0:
+        return
+    reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+    skipped = len(reporter.stats.get("skipped", [])) if reporter else 0
+    if skipped:
+        print(f"\nFAIL_ON_SKIP: {skipped} test(s) were skipped, so this run fails.")
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
 @pytest.fixture(autouse=True, scope="session")
 def _ml_service_runs_as_test_user():
     import ml_service.app as ml

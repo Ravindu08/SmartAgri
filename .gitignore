@@ -22,6 +22,7 @@ backend/ai_models/training/models/*.csv
 
 # Environment variables (never commit secrets)
 backend/.env
+.env.devdb
 frontend/.env.local
 frontend/.env
 
@@ -35,8 +36,13 @@ Thumbs.db
 .claude/
 **/.claude/
 
-# Project documents (PDFs, large files)
-docs/
+# Project documents (PDFs, large files) stay private.
+# Only these engineering records are shared.
+docs/*
+!docs/baseline.md
+!docs/audit.md
+!docs/adr/
+!docs/model-card.md
 
 # Frontend build artifacts
 frontend/node_modules/
