@@ -42,7 +42,6 @@ export const KNOWN = [
   { id: 'A4', kind: 'clipped', page: 'admin /admin/dashboard', match: /dash-bars__label/ },
   { id: 'A5', kind: 'clipped', page: 'admin /admin/users', langs: ['ta'], widths: [390], match: /csel__label/, optional: true },  // font-width dependent
   { id: 'T1', kind: 'clipped', page: TOOL_PAGES, match: /^(b|small) / },
-  { id: 'L7', kind: 'clipped', page: 'owner /landowner/farms', match: /^strong / },
   { id: 'L8', kind: 'clipped', page: 'owner /landowner/farms/add', langs: ['ta'], match: /csel__label/ },
   { id: 'L8', kind: 'clipped', page: 'owner /landowner/farms/add', langs: ['si'], match: /csel__label/, optional: true },
   // L9 and A10 depend on font widths, so they show in CI (Linux) and not on every PC.

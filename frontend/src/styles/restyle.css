@@ -101,3 +101,85 @@
   .lo-dash > .lo-dash__section--farms { grid-column: 1; }
   .lo-dash > .lo-dash__section--cults { grid-column: 2; }
 }
+
+/* ── Land-owner list pages: farms, crops, cultivations ───────────────────── */
+.farm-page, .crop-page { padding: 1.1rem var(--page-gutter, 1.25rem) 2rem; }
+.farm-page__header, .crop-page__header {
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 16%, var(--card)), var(--card) 65%);
+  align-items: center;
+}
+.farm-page__header h1, .crop-page__header h1 { margin: 2px 0; }
+.farm-page .section__copy, .crop-page .section__copy { margin: 0; }
+
+.farm-grid, .crop-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 420px));
+  gap: 16px;
+}
+.farm-card, .crop-card {
+  --tone: var(--leaf);
+  padding: 0 0 1rem;
+  gap: .7rem;
+  overflow: hidden;
+  border-top: 4px solid var(--tone);
+}
+.farm-card:nth-child(3n+2), .crop-card:nth-child(3n+2) { --tone: var(--sun); }
+.farm-card:nth-child(3n+3), .crop-card:nth-child(3n+3) { --tone: var(--water); }
+.farm-card > *, .crop-card > * { min-width: 0; }
+.farm-card__image, .crop-card__image { border-radius: 0; height: 130px; }
+.farm-card__details, .crop-card__details {
+  background: color-mix(in srgb, var(--tone) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--tone) 35%, var(--border));
+}
+.farm-card__body, .crop-card__body { display: grid; gap: .6rem; }
+
+.cult-crop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+}
+.cult-crop-card { border-left: 5px solid var(--leaf); }
+.cult-crop-card:nth-child(3n+2) { border-left-color: var(--sun); }
+.cult-crop-card:nth-child(3n+3) { border-left-color: var(--water); }
+
+@media (max-width: 640px) {
+  .lo-main > * { --page-gutter: 4px; }
+  .farm-page, .crop-page { padding-inline: 0; }
+  .farm-page__header, .crop-page__header { padding: 12px 14px; }
+}
+@media (max-width: 640px) {
+  .lo-content { padding: 14px 12px; }
+}
+
+/* ── Land-owner detail pages: farm and crop ──────────────────────────────── */
+.farm-detail-page, .crop-detail-page, .farm-form-page, .crop-form-page { padding: 1.1rem var(--page-gutter, 1.25rem) 2rem; }
+.farm-detail-card, .crop-detail-card { border-top: 5px solid var(--leaf); overflow: hidden; }
+.farm-detail-header, .crop-detail-header {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 18%, var(--card)), var(--card) 70%);
+}
+.crop-detail-card { border-top-color: var(--sun); }
+.crop-detail-header { background: linear-gradient(120deg, color-mix(in srgb, var(--sun) 20%, var(--card)), var(--card) 70%); }
+.detail-section:nth-child(2) h3 { color: var(--sun); }
+.detail-row:nth-child(even) { background: color-mix(in srgb, var(--leaf) 6%, transparent); }
+.detail-row { padding-inline: 8px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .farm-detail-page, .crop-detail-page, .farm-form-page, .crop-form-page { padding-inline: 0; }
+}
+.farm-form-header, .crop-form-header {
+  padding: 16px 20px;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 16%, var(--card)), var(--card) 65%);
+}
+.farm-form, .crop-form { border-top: 4px solid var(--leaf); }
+
+/* Long Sinhala/Tamil values wrap instead of being cut off with an ellipsis */
+.farm-card__details strong, .crop-card__details strong {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}

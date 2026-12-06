@@ -51,7 +51,7 @@ All of these were done end to end and worked:
 | A5 | Admin users, Tamil 390 | Role filter label cut off |
 | L6, A6 | Crop details, admin activity and feedback, Tamil 768-1024 | A decorative glow (`.fx-aura`) sticks out past the edge |
 | T1 | The tool switcher on the four tool pages, all languages | Tool names and their questions are cut off with "…" (at 1280 px "Crop Recommendation" loses its AI badge). Found 2026-12-06 by the browser tests |
-| L7 | My Farms cards | The "growing now", soil and irrigation facts are cut off: Tamil at every width, English and Sinhala at 390. Found 2026-12-06 by the browser tests |
+| L7 | My Farms cards | The "growing now", soil and irrigation facts are cut off: Tamil at every width, English and Sinhala at 390. Found 2026-12-06 by the browser tests. **Fixed 2026-12-06** by the card restyle (PR 3) |
 | L8 | Add farm, Tamil (and one Sinhala label at 1920) | District, soil and irrigation select labels cut off, like L5. Found 2026-12-06 by the browser tests |
 | L9 | My Crops at 390 | The status tabs and the search box are 12 px wider than the page. `.crop-toolbar` is a wrapping column, so its line is as wide as the widest item (the four tabs in one row). Shows with the Linux font widths in CI; Windows Chrome fits by a hair. Fix: `flex-wrap: nowrap` in the phone rule |
 | A10 | Admin users at 390 | The search box is 8 px wider than the page: an `input` in a flex row has no `min-width: 0`, so its own width wins. Same cause as L9 (font-dependent) |
