@@ -1178,7 +1178,6 @@ export const LAND_T = {
     helpSysInfoPlatform: 'Platform',
     helpSysInfoWeather: 'Weather Data',
     helpSysInfoML: 'ML Service',
-    helpSysInfoHours: 'Support Hours',
     // Dashboard untranslated strings
     nothingDue: 'Nothing due in 30 days',
     completedCropsHint: 'Completed crops show here',
@@ -1456,7 +1455,6 @@ export const LAND_T = {
     helpSysInfoPlatform: 'වේදිකාව',
     helpSysInfoWeather: 'කාලගුණ දත්ත',
     helpSysInfoML: 'ML සේවාව',
-    helpSysInfoHours: 'සහාය වේලාවන්',
     nothingDue: 'දින 30 ක් ඇතුළත අස්වැනු නැත',
     completedCropsHint: 'සම්පූර්ණ කළ බෝග මෙහි දිස් වේ',
     notificationsHeader: '🔔 දැනුම්දීම්',
@@ -1733,7 +1731,6 @@ export const LAND_T = {
     helpSysInfoPlatform: 'தளம்',
     helpSysInfoWeather: 'வானிலை தரவு',
     helpSysInfoML: 'ML சேவை',
-    helpSysInfoHours: 'ஆதரவு நேரங்கள்',
     nothingDue: '30 நாட்களில் அறுவடை இல்லை',
     completedCropsHint: 'முடிந்த பயிர்கள் இங்கே காட்டப்படும்',
     notificationsHeader: '🔔 அறிவிப்புகள்',
@@ -1918,22 +1915,13 @@ export const HELP_FAQS = {
 
 export const HELP_CONTACT_CHANNELS = {
   en: [
-    { icon: '📧', label: 'Email Support',    value: 'support@smartagri.lk',           detail: 'Response within 24 hours' },
-    { icon: '📞', label: 'Hotline',           value: '+94 11 234 5678',                detail: 'Mon–Fri, 8 AM – 5 PM' },
-    { icon: '💬', label: 'WhatsApp',          value: '+94 77 123 4567',                detail: 'Quick queries and photos' },
-    { icon: '🏢', label: 'Regional Office',   value: 'No. 48, Galle Road, Colombo 03', detail: 'Walk-in by appointment' },
+    { icon: '📧', label: 'Email Support',    value: 'admin.smartagri@gmail.com' },
   ],
   si: [
-    { icon: '📧', label: 'ඊමේල් සහාය',       value: 'support@smartagri.lk',           detail: 'පැය 24ක් ඇතුළත ප්‍රතිචාර' },
-    { icon: '📞', label: 'සහාය දුරකථන අංකය',   value: '+94 11 234 5678',                detail: 'සඳු–සිකු, උදේ 8 – සවස 5' },
-    { icon: '💬', label: 'WhatsApp',          value: '+94 77 123 4567',                detail: 'ඉක්මන් ප්‍රශ්න සහ ඡායාරූප' },
-    { icon: '🏢', label: 'ප්‍රාදේශීය කාර්යාලය', value: 'අංක 48, ගාලු පාර, කොළඹ 03', detail: 'කල් තබා වේලාවක් වෙන් කර පැමිණීම' },
+    { icon: '📧', label: 'ඊමේල් සහාය',       value: 'admin.smartagri@gmail.com' },
   ],
   ta: [
-    { icon: '📧', label: 'மின்னஞ்சல் ஆதரவு', value: 'support@smartagri.lk',           detail: '24 மணி நேரத்திற்குள் பதில்' },
-    { icon: '📞', label: 'உதவி தொலைபேசி',    value: '+94 11 234 5678',                detail: 'திங்கள்–வெள்ளி, காலை 8 – மாலை 5' },
-    { icon: '💬', label: 'WhatsApp',          value: '+94 77 123 4567',                detail: 'விரைவான கேள்விகள் மற்றும் படங்கள்' },
-    { icon: '🏢', label: 'பிராந்திய அலுவலகம்', value: 'இல. 48, காலி வீதி, கொழும்பு 03', detail: 'முன்பதிவு செய்து நேரில் வரலாம்' },
+    { icon: '📧', label: 'மின்னஞ்சல் ஆதரவு', value: 'admin.smartagri@gmail.com' },
   ],
 };
 

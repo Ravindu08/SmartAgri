@@ -8,21 +8,21 @@ const TRHS_TOUR_T = {
   en: {
     steps: [
       { target: 'tr-help-search', title: 'Search for an answer', body: 'Type any keyword to filter the FAQ down to what you need.' },
-      { target: 'tr-help-contact', title: 'Still stuck?', body: 'Reach us directly through any of these contact channels.' },
+      { target: 'tr-help-contact', title: 'Still stuck?', body: 'Email us and we will help you.' },
     ],
     next: 'Next →', back: '← Back', skip: 'Skip tour', done: 'Got it', helpAria: 'Replay the guided tour', needHelp: 'Need Help',
   },
   si: {
     steps: [
       { target: 'tr-help-search', title: 'පිළිතුරක් සොයන්න', body: 'ඔබට අවශ්‍ය දේට FAQ පෙරහන් කිරීමට ඕනෑම මූලපදයක් ටයිප් කරන්න.' },
-      { target: 'tr-help-contact', title: 'තවමත් අතරමං ද?', body: 'මෙම සම්බන්ධතා නාලිකා ඕනෑම එකකින් අප හා සෘජුව සම්බන්ධ වන්න.' },
+      { target: 'tr-help-contact', title: 'තවමත් අතරමං ද?', body: 'අපට ඊමේල් කරන්න, අපි ඔබට උදව් කරන්නෙමු.' },
     ],
     next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
   },
   ta: {
     steps: [
       { target: 'tr-help-search', title: 'பதிலைத் தேடுங்கள்', body: 'உங்களுக்குத் தேவையானதற்கு FAQ-ஐ வடிகட்ட எந்த முக்கிய வார்த்தையையும் தட்டச்சு செய்யுங்கள்.' },
-      { target: 'tr-help-contact', title: 'இன்னும் சிக்கலா?', body: 'இந்தத் தொடர்பு வழிகள் மூலம் நேரடியாக எங்களைத் தொடர்பு கொள்ளுங்கள்.' },
+      { target: 'tr-help-contact', title: 'இன்னும் சிக்கலா?', body: 'எங்களுக்கு மின்னஞ்சல் அனுப்புங்கள், நாங்கள் உதவுகிறோம்.' },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
   },
@@ -131,7 +131,6 @@ export default function TraderHelp() {
           <div><span>{t.helpSysInfoPlatform}</span><strong>SmartAgri Web v1.0</strong></div>
           <div><span>{t.helpSysInfoWeather}</span><strong>Open-Meteo (open-meteo.com)</strong></div>
           <div><span>{t.helpSysInfoML}</span><strong>FastAPI + Scikit-learn</strong></div>
-          <div><span>{t.helpSysInfoHours}</span><strong>Mon – Fri, 8 AM – 5 PM</strong></div>
         </div>
       </div>
 

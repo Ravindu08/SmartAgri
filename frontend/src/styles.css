@@ -6090,7 +6090,7 @@
 
 .help-contact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 260px));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 320px));
   gap: 12px;
 }
 
