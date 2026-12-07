@@ -4,8 +4,9 @@ import useSWR, { mutate } from 'swr';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
+import { formatDate } from '../../utils/formatDate';
+import { singularUnit } from '../../utils/labels';
 
 const TRQ_TOUR_T = {
   en: {
@@ -56,7 +57,7 @@ const T = {
     noRequests: 'நிலுவை ஆர்டர்கள் இல்லை.', noRequestsSub: 'சந்தையில் பட்டியல்களைப் பார்த்து ஆர்டர் செய்யுங்கள்.',
     crop: 'பட்டியல்', qty: 'அளவு', offeredPrice: 'வழங்கிய விலை', seller: 'விற்பனையாளர்',
     placedOn: 'ஆர்டர் தேதி', yourNote: 'உங்கள் குறிப்பு',
-    cancelRequest: 'கோரிக்கையை ரத்து செய்', confirmCancel: 'இந்தக் கோரிக்கையை ரத்து செய்யவா? இதைத் திரும்பப் பெற முடியாது.',
+    cancelRequest: 'கோரிக்கையை ரத்து செய்யவும்', confirmCancel: 'இந்தக் கோரிக்கையை ரத்து செய்யவா? இதைத் திரும்பப் பெற முடியாது.',
     Pending: 'உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது',
   },
 };
@@ -71,7 +72,7 @@ export default function TraderRequests() {
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, { refreshInterval: 8000 });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
   const trqTourT = TRQ_TOUR_T[lang] || TRQ_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(trqTourT);
   const [cancelling, setCancelling] = useState(null);
   const [cancelError, setCancelError] = useState('');
 
@@ -164,7 +165,7 @@ export default function TraderRequests() {
                   {order.proposed_price && (
                     <div>
                       <div style={{ fontSize: '12.5px', color: 'var(--muted)', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.offeredPrice}</div>
-                      <div style={{ fontWeight: 600, color: 'var(--text)' }}>Rs. {order.proposed_price}/{order.unit ?? 'kg'}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--text)' }}>Rs. {order.proposed_price}/{singularUnit(order.unit ?? 'kg')}</div>
                     </div>
                   )}
                   <div style={{ minWidth: 0, maxWidth: '100%' }}>
@@ -194,7 +195,7 @@ export default function TraderRequests() {
 
               <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
                 <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                  {t.placedOn}: {order.created_at ? new Date(order.created_at).toLocaleDateString() : '—'}
+                  {t.placedOn}: {order.created_at ? formatDate(order.created_at) : '—'}
                 </span>
                 <button
                   type="button"
@@ -214,13 +215,6 @@ export default function TraderRequests() {
         </div>
       )}
 
-      <HelpButton label={trqTourT.needHelp} ariaLabel={trqTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={trqTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: trqTourT.next, back: trqTourT.back, skip: trqTourT.skip, done: trqTourT.done }}
-      />
     </div>
   );
 }

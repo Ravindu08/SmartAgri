@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../utils/labels';
 import { useEffect, useMemo, useState } from 'react';
 import useDialogDismiss from '../../hooks/useDialogDismiss';
 import { Link, useNavigate } from 'react-router';
@@ -8,8 +9,8 @@ import { CROP_EMOJI, getCropLabel } from '../../data/cropData';
 import { useApp } from '../../context/AppContext';
 import { LAND_T, CROP_STATUS_LABELS } from '../../data/translations';
 import Toast from '../../components/Toast';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
+import { formatDate } from '../../utils/formatDate';
 
 const MC_TOUR_T = {
   en: {
@@ -66,7 +67,7 @@ export default function MyCrops() {
   useDialogDismiss(Boolean(abandonTarget), () => setAbandonTarget(null));
   const [isAbandoning,  setIsAbandoning]  = useState(false);
   const mcTourT = MC_TOUR_T[lang] || MC_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(mcTourT);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -185,12 +186,12 @@ export default function MyCrops() {
                 <div className="crop-card__body">
                   <div className="crop-card__heading">
                     <p className="crop-card__name">{getCropLabel(crop.crop_name, lang)}</p>
-                    <p className="crop-card__meta">{getCropLabel(crop.crop_type, lang)}</p>
+                    <p className="crop-card__meta">{categoryLabel(getCropLabel(crop.crop_type, lang), lang)}</p>
                   </div>
                   <div className="crop-card__details">
                     <div><span>{lt.farmCardLabel}</span><strong>{crop.farm_name || '—'}</strong></div>
-                    <div><span>{lt.startedLabel}</span><strong>{new Date(crop.planting_date).toLocaleDateString()}</strong></div>
-                    <div><span>{lt.harvestCardLabel}</span><strong>{new Date(crop.expected_harvest_date).toLocaleDateString()}</strong></div>
+                    <div><span>{lt.startedLabel}</span><strong>{formatDate(crop.planting_date)}</strong></div>
+                    <div><span>{lt.harvestCardLabel}</span><strong>{formatDate(crop.expected_harvest_date)}</strong></div>
                   </div>
 
                   {session && prog && (
@@ -262,13 +263,6 @@ export default function MyCrops() {
 
       <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
 
-      <HelpButton label={mcTourT.needHelp} ariaLabel={mcTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={mcTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: mcTourT.next, back: mcTourT.back, skip: mcTourT.skip, done: mcTourT.done }}
-      />
     </section>
   );
 }

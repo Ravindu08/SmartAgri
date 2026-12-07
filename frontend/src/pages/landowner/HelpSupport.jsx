@@ -1,28 +1,27 @@
 import { useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import { LAND_T, HELP_FAQS, HELP_CONTACT_CHANNELS } from '../../data/translations';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const HS_TOUR_T = {
   en: {
     steps: [
       { target: 'help-search', title: 'Search for an answer', body: 'Type any keyword to filter the FAQ down to what you need.' },
-      { target: 'help-contact', title: 'Still stuck?', body: 'Reach us directly through any of these contact channels.' },
+      { target: 'help-contact', title: 'Still stuck?', body: 'Email us and we will help you.' },
     ],
     next: 'Next →', back: '← Back', skip: 'Skip tour', done: 'Got it', helpAria: 'Replay the guided tour', needHelp: 'Need Help',
   },
   si: {
     steps: [
       { target: 'help-search', title: 'පිළිතුරක් සොයන්න', body: 'ඔබට අවශ්‍ය දේට FAQ පෙරහන් කිරීමට ඕනෑම මූලපදයක් ටයිප් කරන්න.' },
-      { target: 'help-contact', title: 'තවමත් අතරමං ද?', body: 'මෙම සම්බන්ධතා නාලිකා ඕනෑම එකකින් අප හා සෘජුව සම්බන්ධ වන්න.' },
+      { target: 'help-contact', title: 'තවමත් අතරමං ද?', body: 'අපට ඊමේල් කරන්න, අපි ඔබට උදව් කරන්නෙමු.' },
     ],
     next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
   },
   ta: {
     steps: [
       { target: 'help-search', title: 'பதிலைத் தேடுங்கள்', body: 'உங்களுக்குத் தேவையானதற்கு FAQ-ஐ வடிகட்ட எந்த முக்கிய வார்த்தையையும் தட்டச்சு செய்யுங்கள்.' },
-      { target: 'help-contact', title: 'இன்னும் சிக்கலா?', body: 'இந்தத் தொடர்பு வழிகள் மூலம் நேரடியாக எங்களைத் தொடர்பு கொள்ளுங்கள்.' },
+      { target: 'help-contact', title: 'இன்னும் சிக்கலா?', body: 'எங்களுக்கு மின்னஞ்சல் அனுப்புங்கள், நாங்கள் உதவுகிறோம்.' },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
   },
@@ -32,7 +31,7 @@ export default function HelpSupport() {
   const { lang }               = useApp();
   const t                      = LAND_T[lang] || LAND_T.en;
   const hsTourT = HS_TOUR_T[lang] || HS_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(hsTourT);
   const faqs                   = HELP_FAQS[lang] || HELP_FAQS.en;
   const contactChannels        = HELP_CONTACT_CHANNELS[lang] || HELP_CONTACT_CHANNELS.en;
   const [openFaq, setOpenFaq]  = useState(null);
@@ -144,17 +143,9 @@ export default function HelpSupport() {
           <div><span>{t.helpSysInfoPlatform}</span><strong>SmartAgri Web v1.0</strong></div>
           <div><span>{t.helpSysInfoWeather}</span><strong>Open-Meteo (open-meteo.com)</strong></div>
           <div><span>{t.helpSysInfoML}</span><strong>FastAPI + Scikit-learn</strong></div>
-          <div><span>{t.helpSysInfoHours}</span><strong>Mon – Fri, 8 AM – 5 PM</strong></div>
         </div>
       </div>
 
-      <HelpButton label={hsTourT.needHelp} ariaLabel={hsTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={hsTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: hsTourT.next, back: hsTourT.back, skip: hsTourT.skip, done: hsTourT.done }}
-      />
     </section>
   );
 }

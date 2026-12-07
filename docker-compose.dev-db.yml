@@ -1,0 +1,41 @@
+# Optional local database for development (not used in production).
+#
+#   docker compose -f docker-compose.dev-db.yml up -d
+#
+# Runs the same PostgreSQL as the server on 127.0.0.1:5434, so it never clashes
+# with a PostgreSQL installed on port 5432. Copy .env.devdb.example to .env.devdb
+# and choose a password there; then point DATABASE_URL in backend/.env at
+# port 5434 if you want the app to use it. Databases inside:
+#   smartagri        everyday work
+#   smartagri_audit  a copy for audits and destructive testing
+#   smartagri_test   automated tests only (they drop every table)
+#
+# Stopping keeps the data: never add -v to "down", the volume IS the data.
+name: smartagri-dev
+
+services:
+  db:
+    image: postgres:16.15-alpine3.24
+    env_file: .env.devdb
+    environment:
+      POSTGRES_USER: smartagri
+      POSTGRES_DB: smartagri
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - smartagri_dev_pgdata:/var/lib/postgresql/data
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartagri -d smartagri"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  smartagri_dev_pgdata:

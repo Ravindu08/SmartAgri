@@ -3,6 +3,8 @@ import useDialogDismiss from '../../hooks/useDialogDismiss';
 import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
+import { formatDateTime, formatDate } from '../../utils/formatDate';
+import { feedbackTypeLabel, feedbackStatusLabel } from '../../utils/labels';
 
 const T = {
   en: {
@@ -28,9 +30,9 @@ const T = {
     tabOpen: 'திறந்திருக்கும்', tabResolved: 'தீர்க்கப்பட்டது', tabAll: 'அனைத்தும்',
     adminReply: 'நிர்வாகப் பதில்', replyResolve: 'பதிலளித்து தீர்க்கவும்',
     replyTo: '↩ பதில்:', replyPlaceholder: 'உங்கள் பதிலைத் தட்டச்சு செய்யுங்கள்...',
-    cancel: 'ரத்து செய்', sending: 'அனுப்புகிறது...', sendResolve: 'அனுப்பி தீர்க்கவும்',
+    cancel: 'ரத்து செய்யவும்', sending: 'அனுப்புகிறது...', sendResolve: 'அனுப்பி தீர்க்கவும்',
     resolvedOn: (date) => `தீர்க்கப்பட்டது ${date}`,
-    deleteItem: 'நீக்கு', confirmDelete: 'இந்தக் கருத்தை நீக்கவா? இதைத் திரும்பப் பெற முடியாது.', deletedUser: 'நீக்கப்பட்ட கணக்கு',
+    deleteItem: 'நீக்கவும்', confirmDelete: 'இந்தக் கருத்தை நீக்கவா? இதைத் திரும்பப் பெற முடியாது.', deletedUser: 'நீக்கப்பட்ட கணக்கு',
   },
 };
 
@@ -117,16 +119,16 @@ export default function AdminFeedback() {
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '4px' }}>
                     <span style={{ fontWeight: 700, fontSize: '17px', color: 'var(--text)' }}>{item.subject}</span>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (TYPE_COLOR[item.type] || '#888') + '18', color: TYPE_COLOR[item.type] || '#888' }}>{item.type}</span>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: item.status === 'open' ? '#e5393518' : '#2d6a4f18', color: item.status === 'open' ? '#e53935' : '#2d6a4f' }}>{item.status}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (TYPE_COLOR[item.type] || '#888') + '18', color: TYPE_COLOR[item.type] || '#888' }}>{feedbackTypeLabel(item.type, lang)}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: item.status === 'open' ? '#e5393518' : '#2d6a4f18', color: item.status === 'open' ? '#e53935' : '#2d6a4f' }}>{feedbackStatusLabel(item.status, lang)}</span>
                   </div>
                   <p style={{ margin: '0 0 8px', color: 'var(--muted)', fontSize: '16px', lineHeight: '1.5' }}>{item.message}</p>
                   <div style={{ fontSize: '14px', color: 'var(--muted)' }}>
                     {item.user_name
                       ? <><strong style={{ color: 'var(--text)' }}>{item.user_name}</strong> · {item.user_email}</>
                       : t.deletedUser}
-                    {' · '}{new Date(item.created_at).toLocaleString()}
-                    {item.resolved_at && ` · ${t.resolvedOn(new Date(item.resolved_at).toLocaleDateString())}`}
+                    {' · '}{formatDateTime(item.created_at)}
+                    {item.resolved_at && ` · ${t.resolvedOn(formatDate(item.resolved_at))}`}
                   </div>
                   {item.admin_reply && (
                     <div style={{ marginTop: '10px', padding: '10px', background: '#7c3aed18', borderRadius: '8px', borderLeft: '3px solid #7c3aed' }}>

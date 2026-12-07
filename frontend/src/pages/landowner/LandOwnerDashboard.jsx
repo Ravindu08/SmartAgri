@@ -1,3 +1,4 @@
+import { sizeUnitLabel } from '../../data/farmOptions';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { getFarms } from '../../services/farmService';
@@ -10,10 +11,11 @@ import { useApp } from '../../context/AppContext';
 import { LAND_T, SEA_LABELS, IRR_LABELS, GROWTH_STAGE_LABELS, CROP_STATUS_LABELS, DISTRICT_LABELS } from '../../data/translations';
 import { getSoilLabel } from '../../data/cropData';
 import CountUp from '../../components/CountUp';
-import SpotlightTour from '../../components/tour/SpotlightTour';
-import HelpButton from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, ProgressRing } from '../../components/dash/DashWidgets';
+import { formatDate } from '../../utils/formatDate';
+import { uiWord } from '../../utils/labels';
 
 const LO_TOUR_T = {
   en: {
@@ -93,7 +95,7 @@ function NotifCard({ type, icon, title, detail, onDismiss, onClick, viewTasksLab
           className="dash-notif-dismiss"
           type="button"
           onClick={e => { e.stopPropagation(); onDismiss(); }}
-          title="Dismiss"
+          title={uiWord('dismiss', document.documentElement.lang)}
         >✕</button>
       )}
     </div>
@@ -221,7 +223,7 @@ export default function LandOwnerDashboard() {
             type: 'warning',
             icon: '🧺',
             title: d === 0 ? lt.harvestTodayMsg(cropLabel) : lt.harvestInDaysMsg(d, cropLabel),
-            detail: lt.harvestDetailMsg(new Date(cr.expected_harvest_date).toLocaleDateString(lang === 'si' ? 'si-LK' : lang === 'ta' ? 'ta-LK' : 'en-GB')),
+            detail: lt.harvestDetailMsg(formatDate(cr.expected_harvest_date)),
           });
         });
 
@@ -277,8 +279,8 @@ export default function LandOwnerDashboard() {
     : 0;
 
   const tourT = LO_TOUR_T[lang] || LO_TOUR_T.en;
+  useHelpTour(tourT);
   const checklistT = LO_CHECKLIST_T[lang] || LO_CHECKLIST_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
   const checklistItems = [
     { id: 'farm', label: checklistT.addFarm, done: farms.length > 0, href: '/landowner/farms/add' },
     { id: 'crop', label: checklistT.addCrop, done: crops.length > 0, href: '/landowner/crops/add' },
@@ -387,7 +389,7 @@ export default function LandOwnerDashboard() {
       )}
 
       {/* ── My Farms ───────────────────────────────────────────────────── */}
-      <section className="lo-dash__section">
+      <section className="lo-dash__section lo-dash__section--farms">
         <div className="lo-dash__section-header">
           <h2>{t.myFarms}</h2>
           <Link className="lo-dash__see-all" to="/landowner/farms">{t.seeAll}</Link>
@@ -410,13 +412,13 @@ export default function LandOwnerDashboard() {
                     : <span className="lo-dash-farm-card__placeholder">🌾</span>
                   }
                   {farm.district && (
-                    <span className="lo-dash-farm-card__district">{farm.district}</span>
+                    <span className="lo-dash-farm-card__district">{DISTRICT_LABELS[lang]?.[farm.district] || farm.district}</span>
                   )}
                 </div>
                 <div className="lo-dash-farm-card__body">
                   <strong className="lo-dash-farm-card__name">{farm.farm_name}</strong>
                   <div className="lo-dash-farm-card__meta">
-                    <span>{farm.farm_size} {farm.size_unit}</span>
+                    <span>{farm.farm_size} {sizeUnitLabel(farm.size_unit, lang)}</span>
                     <span>{getSoilLabel(farm.soil_type, lang)}</span>
                     <span>{SEA_LABELS[lang]?.[farm.season] || farm.season}</span>
                   </div>
@@ -440,7 +442,7 @@ export default function LandOwnerDashboard() {
       </section>
 
       {/* ── My Cultivations ────────────────────────────────────────────── */}
-      <section className="lo-dash__section">
+      <section className="lo-dash__section lo-dash__section--cults">
         <div className="lo-dash__section-header">
           <h2>{t.dashMyCultivations}</h2>
           <Link className="lo-dash__see-all" to="/landowner/cultivations">{t.seeAll}</Link>
@@ -479,7 +481,7 @@ export default function LandOwnerDashboard() {
                             <span
                               key={s}
                               className={`lo-dash-cult-card__dot${i <= stageIdx ? ' lo-dash-cult-card__dot--active' : ''}`}
-                              title={s}
+                              title={GROWTH_STAGE_LABELS[lang]?.[s] || s}
                             />
                           ))}
                         </div>
@@ -516,13 +518,6 @@ export default function LandOwnerDashboard() {
         )}
       </section>
 
-      <HelpButton label={tourT.needHelp} ariaLabel={tourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={tourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: tourT.next, back: tourT.back, skip: tourT.skip, done: tourT.done }}
-      />
     </div>
   );
 }

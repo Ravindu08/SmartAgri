@@ -12,10 +12,11 @@ jobs:
     runs-on: ubuntu-latest
 
     # The tests run against PostgreSQL, the database production uses, so the
-    # foreign-key cascades and row locks SQLite ignores are exercised.
+    # foreign-key cascades and row locks SQLite ignores are exercised. Same
+    # Alpine image as docker-compose.yml: Debian and Alpine sort text differently.
     services:
       postgres:
-        image: postgres:16
+        image: postgres:16.15-alpine3.24
         env:
           POSTGRES_PASSWORD: ci-test-postgres-password
           POSTGRES_DB: smartagri_test
@@ -32,7 +33,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.11.18"
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
 
@@ -40,14 +41,24 @@ jobs:
         run: pip install -r requirements-dev.txt
         working-directory: backend
 
+      # The .pkl files are git-ignored; the ML tests need the released model.
+      - name: Download the trained model
+        run: gh release download "$MODEL_RELEASE" --dir backend/ai_models/training/models --pattern "*.pkl" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL_RELEASE: model-v1
+
+      # Every test file runs, and FAIL_ON_SKIP turns any skipped test into a
+      # failure, so a missing model or database can never look green.
       - name: Run backend tests
-        run: python -m pytest tests/test_main_api.py tests/test_payments.py tests/test_ml_endpoints.py tests/test_security_fixes.py -v --cov=app --cov=ml_service --cov-report=term
+        run: python -m pytest tests -v -rs --cov=app --cov=ml_service --cov-report=term
         working-directory: backend
         env:
           DATABASE_URL: sqlite:///./test_smartagri.db
           TEST_DATABASE_URL: postgresql://postgres:ci-test-postgres-password@localhost:5432/smartagri_test
           SECRET_KEY: ci-test-secret-key-for-github-actions!!
           EMAIL_ENABLED: "false"
+          FAIL_ON_SKIP: "1"
 
   frontend-build:
     name: Frontend build (Node)
@@ -58,7 +69,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "22.23.5"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
@@ -78,21 +89,55 @@ jobs:
           VITE_ML_URL: http://localhost:8001
 
   docker-smoke:
-    name: Docker stack smoke test
+    name: Docker stack smoke and browser tests
     runs-on: ubuntu-latest
     env:
       SECRET_KEY: ci-smoke-secret-key-for-github-actions!!
       POSTGRES_PASSWORD: ci-smoke-postgres-password
+      ADMIN_EMAIL: e2e.admin@example.com
       COMPOSE_FILE: docker-compose.yml:.github/docker-compose.smoke.yml
 
     steps:
       - uses: actions/checkout@v4
+
+      # A fresh random admin password for each run, never written in a file.
+      - name: Make a throwaway admin password
+        run: echo "ADMIN_PASSWORD=ci-$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
       - name: Build and start the stack
         run: docker compose up -d --build
 
       - name: Smoke test
         run: bash .github/scripts/smoke.sh
+
+      # Playwright against the built stack behind nginx: one journey per role
+      # and the page sweep (docs/audit.md lists what it allows for now).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.5"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Playwright
+        run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+
+      - name: Browser tests
+        run: npx playwright test
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost
+          E2E_API_URL: http://localhost
+          E2E_ADMIN_EMAIL: ${{ env.ADMIN_EMAIL }}
+          E2E_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+
+      - name: Browser test report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7
 
       - name: Container logs
         if: failure()

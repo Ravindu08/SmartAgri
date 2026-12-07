@@ -15,8 +15,9 @@ import {
 import { useApp } from '../context/AppContext';
 import { LAND_T } from '../data/translations';
 import Toast from './Toast';
-import SpotlightTour   from './tour/SpotlightTour';
-import HelpButton      from './tour/HelpButton';
+import { useHelpTour } from './tour/HelpProvider';
+import { formatMonthYear } from '../utils/formatDate';
+import { roleLabel, passwordToggleLabel } from '../utils/labels';
 
 const PHONE_T = {
   en: { label: 'Phone Number', hint: 'Shared with the other party once an order is confirmed.', invalid: 'Enter a valid phone number, for example +94 77 123 4567.' },
@@ -71,7 +72,7 @@ export default function AccountSettings() {
   const [activeTab, setActiveTab] = useState('Profile');
   const [toast, setToast]         = useState({ type: 'success', message: '' });
   const asTourT = AS_TOUR_T[lang] || AS_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(asTourT);
 
   // ── Profile form ──────────────────────────────────────────────────────────
   const [profileForm, setProfileForm] = useState({
@@ -214,7 +215,7 @@ export default function AccountSettings() {
   // ── Derived display values ────────────────────────────────────────────────
   const initial  = (user?.full_name?.charAt(0) || 'U').toUpperCase();
   const joinDate = user?.created_at
-    ? new Date(user.created_at).toLocaleDateString(undefined, { year: 'numeric', month: 'long' })
+    ? formatMonthYear(user.created_at, lang)
     : '—';
   const activeRole = getActiveRole();
   const prefix   = activeRole === 'Trader' ? 'TR' : 'LO';
@@ -230,14 +231,14 @@ export default function AccountSettings() {
             ? <img className="settings-avatar-img" src={user.profile_image} alt="avatar" />
             : <div className="settings-avatar">{initial}</div>
           }
-          <label className="settings-avatar-edit" title="Change photo (max 2MB)">
+          <label className="settings-avatar-edit" title={{ si: 'ඡායාරූපය වෙනස් කරන්න (උපරිම 2MB)', ta: 'புகைப்படத்தை மாற்றவும் (அதிகபட்சம் 2MB)' }[lang] || 'Change photo (max 2MB)'}>
             📷
             <input type="file" accept="image/*" className="settings-avatar-input" onChange={handleAvatarChange} disabled={avatarSaving} />
           </label>
         </div>
         <div style={{ flex: 1 }}>
           <div className="settings-user-name">{user?.full_name}</div>
-          <div className="settings-user-meta">{user?.email} · {activeRole} · {t.settingsJoined} {joinDate}</div>
+          <div className="settings-user-meta">{user?.email} · {roleLabel(activeRole, lang)} · {t.settingsJoined} {joinDate}</div>
           {user?.phone_number && (
             <div className="settings-user-meta" style={{ marginTop: '2px', opacity: 0.8 }}>📞 {user.phone_number}</div>
           )}
@@ -313,7 +314,7 @@ export default function AccountSettings() {
             </div>
             <div className="settings-field settings-field--readonly">
               <label>{t.settingsRole}</label>
-              <input type="text" value={activeRole || '—'} readOnly disabled />
+              <input type="text" value={roleLabel(activeRole, lang) || '—'} readOnly disabled />
               <span className="settings-field__hint">{t.settingsRoleHint}</span>
             </div>
             <div className="settings-field settings-field--readonly">
@@ -348,7 +349,7 @@ export default function AccountSettings() {
                   required
                   style={{ paddingRight: '38px', width: '100%', boxSizing: 'border-box' }}
                 />
-                <button type="button" onClick={() => setShowCurrentPw(p => !p)} tabIndex={-1} aria-label={showCurrentPw ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
+                <button type="button" onClick={() => setShowCurrentPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showCurrentPw, lang)} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
                   {showCurrentPw
                     ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                     : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -369,7 +370,7 @@ export default function AccountSettings() {
                   required
                   style={{ paddingRight: '38px', width: '100%', boxSizing: 'border-box' }}
                 />
-                <button type="button" onClick={() => setShowNewPw(p => !p)} tabIndex={-1} aria-label={showNewPw ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
+                <button type="button" onClick={() => setShowNewPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showNewPw, lang)} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
                   {showNewPw
                     ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                     : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -390,7 +391,7 @@ export default function AccountSettings() {
                   required
                   style={{ paddingRight: '38px', width: '100%', boxSizing: 'border-box' }}
                 />
-                <button type="button" onClick={() => setShowConfirmPw(p => !p)} tabIndex={-1} aria-label={showConfirmPw ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
+                <button type="button" onClick={() => setShowConfirmPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showConfirmPw, lang)} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
                   {showConfirmPw
                     ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                     : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -429,7 +430,7 @@ export default function AccountSettings() {
               <span>{t.settingsMemberSince}</span><strong>{joinDate}</strong>
             </div>
             <div className="settings-info-row">
-              <span>{t.settingsRole}</span><strong>{activeRole}</strong>
+              <span>{t.settingsRole}</span><strong>{roleLabel(activeRole, lang)}</strong>
             </div>
           </div>
 
@@ -493,13 +494,6 @@ export default function AccountSettings() {
 
       <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
 
-      <HelpButton label={asTourT.needHelp} ariaLabel={asTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={asTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: asTourT.next, back: asTourT.back, skip: asTourT.skip, done: asTourT.done }}
-      />
     </section>
   );
 }

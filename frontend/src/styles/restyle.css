@@ -1,0 +1,312 @@
+/* Restyle of the three sample pages (home, marketplace, land-owner dashboard).
+   Loaded after the page styles; selectors are doubled/prefixed to win ties.
+   Uses the farm palette tokens in globals.css (--leaf, --sun, --soil, --water). */
+
+/* ── Home ───────────────────────────────────────────────────────────────── */
+.home-page .home-about {
+  max-width: var(--page-w);
+  margin-inline: auto;
+  padding: 3.2rem var(--page-gutter);
+  gap: 2rem;
+  background: transparent;
+}
+.home-page .home-about__right { gap: 12px; }
+.home-page .home-features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.home-page .home-features-grid > * { border-top: 4px solid var(--leaf); }
+.home-page .home-features-grid > *:nth-child(2) { border-top-color: var(--sun); }
+.home-page .home-features-grid > *:nth-child(3) { border-top-color: var(--water); }
+@media (min-width: 1100px) {
+  .home-page .home-about { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; }
+}
+@media (max-width: 1099px) {
+  .home-page .home-about { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .home-page .home-features-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.home-page .home-stats-inner,
+.home-page .home-how-inner,
+.home-page .home-tools-inner { max-width: var(--page-w); }
+.home-page .home-stats { padding-inline: var(--page-gutter); }
+.home-page .home-how,
+.home-page .home-tools { padding-inline: var(--page-gutter); }
+.home-page .home-how   { background: linear-gradient(180deg, var(--sun-soft), transparent 85%); }
+.home-page .home-tools { background: linear-gradient(180deg, var(--leaf-soft), transparent 90%); }
+.home-page .home-how-steps { max-width: 1100px; margin-inline: auto; }
+.home-page .home-stat-num { color: var(--sun); }
+.home-page .home-tool-card { min-height: 100%; }
+
+/* ── Land-owner dashboard ───────────────────────────────────────────────── */
+.lo-dash { gap: 22px; }
+
+.lo-dash .lo-dash__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 14px;
+}
+.lo-dash .lo-dash-stat {
+  --tone: var(--leaf);
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  padding: 16px 18px;
+  text-align: left;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, var(--border));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--tone) 16%, var(--card)), var(--card) 70%);
+}
+.lo-dash .lo-dash-stat::before { scale: 1 1; height: 4px; background: var(--tone); }
+.lo-dash .lo-dash-stat:nth-child(2) { --tone: var(--sun); }
+.lo-dash .lo-dash-stat:nth-child(3) { --tone: var(--soil); }
+.lo-dash .lo-dash-stat:nth-child(4) { --tone: var(--water); }
+.lo-dash .lo-dash-stat--danger { --tone: var(--red); }
+.lo-dash .lo-dash-stat__icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  font-size: 1.5rem;
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.lo-dash .lo-dash-stat__val { font-size: 2rem; font-weight: 800; line-height: 1; color: var(--text); }
+.lo-dash .lo-dash-stat__lbl { flex-basis: 100%; }
+.lo-dash .lo-dash-stat__hint { flex-basis: 100%; }
+
+.lo-dash .lo-dash__farm-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.lo-dash .lo-dash-farm-card { border-top: 4px solid var(--leaf); }
+.lo-dash .lo-dash-farm-card__photo { height: 120px; background: linear-gradient(135deg, var(--leaf-soft), var(--sun-soft)); }
+
+.lo-dash .dash-notif-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--leaf-soft);
+  border: 1px dashed color-mix(in srgb, var(--leaf) 45%, transparent);
+}
+
+@media (min-width: 1500px) {
+  .lo-dash {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 22px;
+    align-items: start;
+  }
+  .lo-dash > * { grid-column: 1 / -1; }
+  .lo-dash > .lo-dash__section--farms { grid-column: 1; }
+  .lo-dash > .lo-dash__section--cults { grid-column: 2; }
+}
+
+/* ── Land-owner list pages: farms, crops, cultivations ───────────────────── */
+.farm-page, .crop-page { padding: 1.1rem var(--page-gutter, 1.25rem) 2rem; }
+.farm-page__header, .crop-page__header {
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 16%, var(--card)), var(--card) 65%);
+  align-items: center;
+}
+.farm-page__header h1, .crop-page__header h1 { margin: 2px 0; }
+.farm-page .section__copy, .crop-page .section__copy { margin: 0; }
+
+.farm-grid, .crop-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 420px));
+  gap: 16px;
+}
+.farm-card, .crop-card {
+  --tone: var(--leaf);
+  padding: 0 0 1rem;
+  gap: .7rem;
+  overflow: hidden;
+  border-top: 4px solid var(--tone);
+}
+.farm-card:nth-child(3n+2), .crop-card:nth-child(3n+2) { --tone: var(--sun); }
+.farm-card:nth-child(3n+3), .crop-card:nth-child(3n+3) { --tone: var(--water); }
+.farm-card > *, .crop-card > * { min-width: 0; }
+.farm-card__image, .crop-card__image { border-radius: 0; height: 130px; }
+.farm-card__details, .crop-card__details {
+  background: color-mix(in srgb, var(--tone) 12%, var(--card));
+  border-color: color-mix(in srgb, var(--tone) 35%, var(--border));
+}
+.farm-card__body, .crop-card__body { display: grid; gap: .6rem; }
+
+.cult-crop-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 14px;
+}
+.cult-crop-card { border-left: 5px solid var(--leaf); }
+.cult-crop-card:nth-child(3n+2) { border-left-color: var(--sun); }
+.cult-crop-card:nth-child(3n+3) { border-left-color: var(--water); }
+
+@media (max-width: 640px) {
+  .lo-main > * { --page-gutter: 4px; }
+  .farm-page, .crop-page { padding-inline: 0; }
+  .farm-page__header, .crop-page__header { padding: 12px 14px; }
+}
+@media (max-width: 640px) {
+  .lo-content { padding: 14px 12px; }
+}
+
+/* ── Land-owner detail pages: farm and crop ──────────────────────────────── */
+.farm-detail-page, .crop-detail-page, .farm-form-page, .crop-form-page { padding: 1.1rem var(--page-gutter, 1.25rem) 2rem; }
+.farm-detail-card, .crop-detail-card { border-top: 5px solid var(--leaf); overflow: hidden; }
+.farm-detail-header, .crop-detail-header {
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 18%, var(--card)), var(--card) 70%);
+}
+.crop-detail-card { border-top-color: var(--sun); }
+.crop-detail-header { background: linear-gradient(120deg, color-mix(in srgb, var(--sun) 20%, var(--card)), var(--card) 70%); }
+.detail-section:nth-child(2) h3 { color: var(--sun); }
+.detail-row:nth-child(even) { background: color-mix(in srgb, var(--leaf) 6%, transparent); }
+.detail-row { padding-inline: 8px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .farm-detail-page, .crop-detail-page, .farm-form-page, .crop-form-page { padding-inline: 0; }
+}
+.farm-form-header, .crop-form-header {
+  padding: 16px 20px;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 16%, var(--card)), var(--card) 65%);
+}
+.farm-form, .crop-form { border-top: 4px solid var(--leaf); }
+
+/* Long Sinhala/Tamil values wrap instead of being cut off with an ellipsis */
+.farm-card__details strong, .crop-card__details strong {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* ── Trader pages ────────────────────────────────────────────────────────── */
+/* Trader uses the same green hero as the land-owner dashboard (one colour family). */
+.dash-hero--blue {
+  background-image: linear-gradient(120deg, #072b14 0%, #0f5a2a 52%, #1f7a3c 100%);
+  box-shadow: 0 14px 40px rgba(7, 43, 20, 0.28);
+}
+
+/* Getting-started checklist: items side by side instead of a tall list */
+.getting-started-card__items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 4px 16px;
+}
+
+/* Stat tiles coloured by their own tone (set inline by the page) */
+.dash-tile {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--leaf)) 14%, var(--card)), var(--card) 72%) !important;
+  border: 1px solid color-mix(in srgb, var(--tone, var(--leaf)) 35%, var(--border)) !important;
+  border-top: 4px solid var(--tone, var(--leaf)) !important;
+}
+
+/* Quick actions: tinted by their colour, in one row on wide screens */
+.dash-action {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone, var(--leaf)) 12%, var(--card)), var(--card) 70%) !important;
+  border-left: 4px solid var(--tone, var(--leaf)) !important;
+}
+.dash-hero.dash-hero--blue {
+  background-image: linear-gradient(120deg, #072b14 0%, #0f5a2a 52%, #1f7a3c 100%);
+  box-shadow: 0 14px 40px rgba(7, 43, 20, 0.28);
+}
+
+/* Trader order / request / history cards */
+.fx-card { border-left: 4px solid var(--leaf) !important; min-width: 0; }
+
+/* ───────── Admin pages (violet accent) ───────── */
+.lo-shell--admin { --adm: #7c3aed; }
+.lo-shell--admin .lo-content h2 {
+  position: relative;
+  padding-left: 14px;
+  overflow-wrap: anywhere;
+}
+.lo-shell--admin .lo-content h2::before {
+  content: '';
+  position: absolute; left: 0; top: 0.12em; bottom: 0.12em;
+  width: 5px; border-radius: 4px;
+  background: linear-gradient(180deg, var(--adm), var(--leaf));
+}
+.lo-shell--admin .fx-card { border-left: 4px solid var(--adm) !important; }
+.lo-shell--admin table thead tr,
+.lo-shell--admin table thead {
+  background: color-mix(in srgb, var(--adm) 10%, var(--surface, transparent)) !important;
+}
+.lo-shell--admin table thead th { color: color-mix(in srgb, var(--adm) 60%, var(--text)) !important; }
+.lo-shell--admin table tbody tr { transition: background .15s; }
+.lo-shell--admin table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--adm) 4%, transparent); }
+.lo-shell--admin table tbody tr:hover { background: color-mix(in srgb, var(--adm) 9%, transparent); }
+.lo-shell--admin .dash-row {
+  padding-left: 12px !important; padding-right: 12px !important;
+  border-radius: 10px; transition: background .15s;
+}
+.lo-shell--admin .dash-row:hover { background: color-mix(in srgb, var(--adm) 8%, transparent); }
+.lo-shell--admin .dash-row:nth-child(even) { background: color-mix(in srgb, var(--adm) 4%, transparent); }
+
+/* ── Public pages: About ─────────────────────────────────────────────────── */
+.about-page .about-body { max-width: var(--page-w); padding-inline: var(--page-gutter); }
+.about-page .about-section-sub { max-width: 720px; }
+.about-page .about-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+}
+.about-page .about-module-card { border-left: 5px solid var(--leaf); min-width: 0; }
+.about-page .about-module-card:nth-child(4n+2) { border-left-color: var(--sun); }
+.about-page .about-module-card:nth-child(4n+3) { border-left-color: var(--water); }
+.about-page .about-module-card:nth-child(4n+4) { border-left-color: var(--soil); }
+.about-page .about-tech-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.about-page .about-impact-card { border-top: 4px solid var(--leaf); }
+.about-page .about-impact-card:nth-child(2) { border-top-color: var(--sun); }
+.about-page .about-impact-card:nth-child(3) { border-top-color: var(--water); }
+.about-page .about-impact-card:nth-child(4) { border-top-color: var(--soil); }
+.about-page .about-team-card { border-top: 4px solid var(--leaf); }
+.about-page .about-team-card:nth-child(2) { border-top-color: var(--sun); }
+.about-page .about-team-card:nth-child(3) { border-top-color: var(--water); }
+.about-page .about-team-card:nth-child(4) { border-top-color: var(--soil); }
+.about-page .about-contact-value { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .about-page .about-body { padding-inline: 14px; } }
+
+/* ── Public Help page ───────────────────────────────────────────────────── */
+.phelp { max-width: var(--page-w); margin-inline: auto; padding: calc(var(--nav-h) + 1.2rem) var(--page-gutter) 2rem; }
+.phelp__head {
+  padding: 20px 22px;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 18%, var(--card)), var(--card) 70%);
+}
+.phelp__head h1 { margin: 0 0 6px; }
+.phelp__head p { margin: 0; color: var(--text); }
+.phelp h2, .phelp h3 { margin: 24px 0 12px; font-size: 1.15rem; }
+.phelp__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.phelp__card {
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0;
+  padding: 16px; border-radius: var(--radius-md);
+  background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--leaf);
+  color: var(--text); text-decoration: none;
+}
+.phelp__card:nth-child(3n+2) { border-left-color: var(--sun); }
+.phelp__card:nth-child(3n+3) { border-left-color: var(--water); }
+.phelp__card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.phelp__card span:last-child { display: grid; gap: 2px; min-width: 0; }
+.phelp__card small { color: var(--muted); }
+.phelp__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--leaf-soft); }
+.phelp__mail { overflow-wrap: anywhere; }
+.phelp__mail a { color: var(--text); font-weight: 700; }
+
+/* ── Room for the Help button, so it never covers the last line ─────────── */
+a.tour-help-btn { text-decoration: none; color: var(--accent-text); }
+body:has(.tour-help-btn) .site-footer { padding-bottom: 84px; }
+body:has(.tour-help-btn) .lo-content { padding-bottom: 92px; }
+.snav__help { display: inline-grid; place-items: center; }
+
+/* Long Tamil "mark all as read" must not touch the panel title. */
+.lo-topbar__notif-panel-header { gap: 4px 10px; flex-wrap: wrap; }
+.lo-notif-mark-all { line-height: 1.5; }
+
+/* "No alerts" line: grey on the green box was below 4.5:1. */
+.dash-notif-empty, .dash-notif-empty span { color: var(--text); }

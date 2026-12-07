@@ -10,8 +10,7 @@ import ToolSwitcher from "../components/ToolSwitcher";
 import ToolIntro from "../components/ToolIntro";
 import { getCropLabel, CROP_EMOJI } from "../data/cropData";
 import { ZONE_LABELS, FERT_TIMING_LABELS, STAGE_NAME_LABELS, PROPAGATION_LABELS } from "../data/translations";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 const API_BASE = ML_BASE_URL;
 
@@ -32,11 +31,11 @@ const CG_TOUR_T = {
     steps: [
       { target: 'cg-mode-tabs', title: 'ප්‍රකාර දෙකක්', body: 'බෝග මාර්ගෝපදේශය පිරික්සීම සහ ඔබේම වගාවන් නිරීක්ෂණය කිරීම අතර මාරු වන්න.' },
       { target: 'cg-crop-select', title: "බෝගයක් තෝරන්න", body: "බෝග 41න් ඕනෑම එකක් සොයන්න හෝ තට්ටු කරන්න. එහි සම්පූර්ණ වගා මාර්ගෝපදේශය එසැණින් විවෘත වේ." },
-      { target: 'cg-date', title: "සිටුවූ දිනය (අත්‍යවශ්‍ය නොවේ)", body: "ඔබ සිටුවූ දිනය එක් කළ විට, ඔබේ බෝගය අද සිටින අදියර මාර්ගෝපදේශය පෙන්වයි." },
+      { target: 'cg-date', title: "සිටුවූ දිනය (අත්‍යවශ්‍ය නොවේ)", body: "ඔබ සිටුවූ දිනය එකතු කළ විට, ඔබේ බෝගය අද සිටින අවධිය මාර්ගෝපදේශය පෙන්වයි." },
       { target: 'cg-zones', title: 'සුදුසු වගා කලාප', body: 'ඔබේ ප්‍රදේශයේ කෘෂි-දේශගුණික කලාපය මෙම බෝගයට ගැලපෙනවාදැයි එක් බැල්මකින් බලන්න.' },
-      { target: 'cg-timeline', title: "ඔබ දැන් සිටින තැන", body: "බිම් සැකසීමේ සිට අස්වැන්න දක්වා බෝගයේ අදියර. සිටුවූ දිනයක් ඇති විට, වත්මන් අදියර සහ ඊළඟට එන දේ උද්දීපනය වේ." },
-      { target: 'cg-tab-nav', title: "සෑම මාතෘකාවක්ම බලන්න", body: "වර්ධන අදියර, පොහොර, ජලය, රෝග, පළිබෝධ, අවදානම් සහ අස්වැන්න අතර මාරු වන්න." },
-      { target: 'cg-tab-content', title: "එක් පුවරුවක්, මාතෘකා රැසක්", body: "මෙම පුවරුව ඔබ තෝරාගත් ටැබය පෙන්වයි: එක් එක් අදියරේ කළ යුතු දේ, පොහොර කාලසටහන, ජල සැපයුම, රෝග සහ පළිබෝධ පාලනය, හෝ අස්වැන්න නෙළන කාලය." },
+      { target: 'cg-timeline', title: "ඔබ දැන් සිටින තැන", body: "බිම් සැකසීමේ සිට අස්වැන්න දක්වා බෝගයේ අවධි. සිටුවූ දිනයක් ඇති විට, වත්මන් අවධිය සහ ඊළඟට එන දේ උද්දීපනය වේ." },
+      { target: 'cg-tab-nav', title: "සෑම මාතෘකාවක්ම බලන්න", body: "වර්ධන අවධි, පොහොර, ජලය, රෝග, පළිබෝධ, අවදානම් සහ අස්වැන්න අතර මාරු වන්න." },
+      { target: 'cg-tab-content', title: "එක් පුවරුවක්, මාතෘකා රැසක්", body: "මෙම පුවරුව ඔබ තෝරාගත් ටැබය පෙන්වයි: එක් එක් අවධියේ කළ යුතු දේ, පොහොර කාලසටහන, ජල සැපයුම, රෝග සහ පළිබෝධ පාලනය, හෝ අස්වැන්න නෙළන කාලය." },
     ],
     next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
   },
@@ -402,17 +401,17 @@ function HarvestTab({ harvest, t, daysSince, lang }) {
 
 // ── Empty info section (shown before a crop is selected) ───────────────────
 const GUIDE_TABS_INFO = [
-  { icon: "🌱", en: "Growth Stages",        si: "වර්ධන අදියර",        ta: "வளர்ச்சி நிலைகள்",
+  { icon: "🌱", en: "Growth Stages",        si: "වර්ධන අවධි",        ta: "வளர்ச்சி நிலைகள்",
     desc_en: "Track your crop's journey from germination to harvest with day-by-day stage guidance.",
-    desc_si: "දිනෙන් දින අදියර මඟපෙන්වීම් සමඟ පැළවීමේ සිට අස්වනු නෙළීම දක්වා ඔබේ බෝගයේ ගමන නිරීක්ෂණය කරන්න.",
+    desc_si: "දිනෙන් දින අවධි මඟපෙන්වීම් සමඟ පැළවීමේ සිට අස්වනු නෙළීම දක්වා ඔබේ බෝගයේ ගමන නිරීක්ෂණය කරන්න.",
     desc_ta: "நாள்தோறும் நிலை வழிகாட்டுதல்களுடன் முளைத்தலில் இருந்து அறுவடை வரை உங்கள் பயிரின் பயணத்தைக் கண்காணிக்கவும்." },
   { icon: "🌿", en: "Fertilization",        si: "පොහොර",               ta: "உரமிடல்",
     desc_en: "Receive a full fertilization schedule with materials, rates, and timing for each stage.",
-    desc_si: "සෑම අදියරක් සඳහාම ද්‍රව්‍ය, අනුපාත සහ කාලය සහිත සම්පූර්ණ පොහොර කාලසටහනක් ලබා ගන්න.",
+    desc_si: "සෑම අවධියක් සඳහාම ද්‍රව්‍ය, අනුපාත සහ කාලය සහිත සම්පූර්ණ පොහොර කාලසටහනක් ලබා ගන්න.",
     desc_ta: "ஒவ்வொரு நிலைக்கும் பொருட்கள், விகிதங்கள் மற்றும் நேரங்களுடன் முழுமையான உரமிடல் அட்டவணை பெறுங்கள்." },
   { icon: "💧", en: "Irrigation Guide",     si: "ජල කළමනාකරණය",      ta: "நீர்ப்பாசனம்",
     desc_en: "Learn watering frequency, method, critical stages, and how to spot stress signs.",
-    desc_si: "ජලය දිය යුතු වාර ගණන, ක්‍රමය, තීරණාත්මක අදියර සහ ජල ආතතියේ ලක්ෂණ හඳුනා ගන්නා ආකාරය දැන ගන්න.",
+    desc_si: "ජලය දිය යුතු වාර ගණන, ක්‍රමය, තීරණාත්මක අවධි සහ ජල ආතතියේ ලක්ෂණ හඳුනා ගන්නා ආකාරය දැන ගන්න.",
     desc_ta: "நீர் பாய்ச்சும் அதிர்வெண், முறை, முக்கிய நிலைகள் மற்றும் அழுத்த அறிகுறிகளைக் கண்டறியுங்கள்." },
   { icon: "🔴", en: "Disease Management",   si: "රෝග කළමනාකරණය",     ta: "நோய் மேலாண்மை",
     desc_en: "Identify threats early with symptoms, severity, prevention tips, and treatments.",
@@ -455,11 +454,11 @@ const CG2 = {
   },
   si: {
     pickT: "බෝගයක් තෝරන්න", pickS: "බෝග සඳහා සම්පූර්ණ වගා මාර්ගෝපදේශ", search: "බෝග සොයන්න", none: "එම සෙවුමට ගැලපෙන බෝගයක් නැත.",
-    dateL: "සිටුවූ දිනය (අත්‍යවශ්‍ය නොවේ)", dateH: "ඔබේ බෝගය අද කුමන අදියරේද යන්න බැලීමට එය එක් කරන්න.",
+    dateL: "සිටුවූ දිනය (අත්‍යවශ්‍ය නොවේ)", dateH: "ඔබේ බෝගය අද කුමන අවධියේද යන්න බැලීමට එය එකතු කරන්න.",
     getsT: "සෑම මාර්ගෝපදේශයකම ඇතුළත් දේ", getsS: "සිටුවීමේ සිට අස්වැන්න දක්වා කොටස් හයක්",
-    journey: "වගා ගමන", journeyS: "කියවීමට අදියරක් තට්ටු කරන්න",
-    nowT: "ඔබ දැන් සිටින තැන", dayOf: "දින {1}න් {0} වන දිනය", stageOf: "අදියර {1}න් {0}",
-    next: "ඊළඟට එන දේ", daysLeft: "මෙම අදියරේ ඉතිරි දින",
+    journey: "වගා ගමන", journeyS: "කියවීමට අවධියක් තට්ටු කරන්න",
+    nowT: "ඔබ දැන් සිටින තැන", dayOf: "දින {1}න් {0} වන දිනය", stageOf: "අවධි {1}න් {0}",
+    next: "ඊළඟට එන දේ", daysLeft: "මෙම අවධියේ ඉතිරි දින",
     notStarted: "තවම සිටුවා නැත", finished: "අස්වනු කාලය ඉක්මවා ඇත",
     duration: "කාලසීමාව", spacing: "පරතරය", propagation: "ප්‍රචාරණය", today: "අද", more: "තව කියවන්න", less: "අඩුවෙන් පෙන්වන්න",
   },
@@ -728,7 +727,7 @@ export default function CropGuidance({ lang, t }) {
   const handleBack = useCallback(() => setSelected(null), []);
 
   const cgTourT = CG_TOUR_T[lang] || CG_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(cgTourT);
 
   const c = CG2[lang] || CG2.en;
 
@@ -802,13 +801,6 @@ export default function CropGuidance({ lang, t }) {
         <CultivationTracker t={t} lang={lang} userId={String(user.id)} />
       )}
 
-      <HelpButton label={cgTourT.needHelp} ariaLabel={cgTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={cgTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: cgTourT.next, back: cgTourT.back, skip: cgTourT.skip, done: cgTourT.done }}
-      />
     </div>
   );
 }

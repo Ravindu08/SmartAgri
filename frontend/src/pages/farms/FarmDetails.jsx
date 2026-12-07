@@ -12,6 +12,7 @@ import { useApp } from '../../context/AppContext';
 import { LAND_T, SEA_LABELS, IRR_LABELS, GROWTH_STAGE_LABELS } from '../../data/translations';
 import Toast from '../../components/Toast';
 import CustomSelect from '../../components/CustomSelect';
+import { formatDateTime } from '../../utils/formatDate';
 
 export default function FarmDetails() {
   const { id } = useParams();
@@ -251,11 +252,11 @@ export default function FarmDetails() {
             <h3>{t.recordInfoSection}</h3>
             <div className="detail-row">
               <span className="detail-row__label">{t.createdRow}</span>
-              <span className="detail-row__value">{new Date(farm.created_at).toLocaleString()}</span>
+              <span className="detail-row__value">{formatDateTime(farm.created_at)}</span>
             </div>
             <div className="detail-row">
               <span className="detail-row__label">{t.lastUpdatedRow}</span>
-              <span className="detail-row__value">{new Date(farm.updated_at).toLocaleString()}</span>
+              <span className="detail-row__value">{formatDateTime(farm.updated_at)}</span>
             </div>
           </div>
         </div>

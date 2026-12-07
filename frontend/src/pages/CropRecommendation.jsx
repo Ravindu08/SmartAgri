@@ -20,8 +20,7 @@ import CompareCard    from "../components/CompareCard";
 import HistoryPanel, { saveToHistory, loadHistory, clearHistory }
                       from "../components/HistoryPanel";
 import CustomSelect   from "../components/CustomSelect";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 const API_BASE = ML_BASE_URL;
 
@@ -172,7 +171,7 @@ const SOIL_MODAL_T = {
   ta: {
     title: '🪨 உங்கள் மண் வகையை எவ்வாறு அடையாளம் காண்பது',
     intro: 'உங்கள் மண்ணை அடையாளம் காண இந்த எளிய வயல் சோதனைகளை மேற்கொள்ளுங்கள். 10-20 செ.மீ ஆழத்தில் மாதிரி எடுக்கவும். சோதனைக்கு முன் சிறிது ஈரப்படுத்துங்கள்.',
-    close: 'மூடு',
+    close: 'மூடவும்',
     colType: 'மண் வகை', colColour: 'நிறம்', colTexture: 'தன்மை / உணர்வு',
     colDrainage: 'நீர் வடிகால்', colIdentify: '🔍 வயலில் எப்படி அடையாளம் காண்பது',
     testTip: '💡 வயல் சோதனை குறிப்பு',
@@ -287,9 +286,9 @@ const CR2_T = {
     s3: "மண் ஊட்டச்சத்து மற்றும் காலநிலை", s3h: "ஸ்லைடரை இழுக்கவும் அல்லது மதிப்பை தட்டச்சு செய்யவும்",
     done: "முடிந்தது", todo: "நிலுவையில்", typical: "வழக்கமான மதிப்புகளைப் பயன்படுத்து",
     quick: "பொதுவான மண் வகைகள்", allSoils: "அனைத்து மண் வகைகள்",
-    cta: "எனது பயிர் பரிந்துரையைப் பெறு",
+    cta: "எனது பயிர் பரிந்துரையைப் பெறவும்",
     best: "சிறந்த பொருத்தம்", match: "பொருத்தம்", second: "2வது தேர்வு", third: "3வது தேர்வு",
-    guide: "வளர்ப்பு வழிகாட்டியைத் திற", yield: "மகசூல் மற்றும் விலையை மதிப்பிடு", print: "அச்சிடு",
+    guide: "வளர்ப்பு வழிகாட்டியைத் திற", yield: "மகசூல் மற்றும் விலையை மதிப்பிடவும்", print: "அச்சிடு",
     emptyT: "உங்கள் பரிந்துரை இங்கே தோன்றும்",
     emptyB: "மூன்று படிகளையும் முடித்து பொத்தானை அழுத்துங்கள். உங்களுக்குக் கிடைப்பவை:",
     e1: "நம்பிக்கை மதிப்பெண்ணுடன் சிறந்த பயிர்", e2: "ஒப்பிட இரண்டு மாற்றுகள்",
@@ -346,7 +345,7 @@ export default function CropRecommendation({ lang, setLang, setPage, weather, se
   const resRef = useRef(null);
   const navigate = useNavigate();
   const crTourT = CR_TOUR_T[lang] || CR_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(crTourT);
 
   const t   = T[lang];
   const dl  = DISTRICT_LABELS[lang];
@@ -991,13 +990,6 @@ export default function CropRecommendation({ lang, setLang, setPage, weather, se
       {/* ── Soil identification guide modal ─────────────────────────────── */}
       {showGuide && <SoilGuideModal lang={lang} t={t} onClose={() => setShowGuide(false)} />}
 
-      <HelpButton label={crTourT.needHelp} ariaLabel={crTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={crTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: crTourT.next, back: crTourT.back, skip: crTourT.skip, done: crTourT.done }}
-      />
     </div>
   );
 }

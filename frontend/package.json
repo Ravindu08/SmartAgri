@@ -8,7 +8,11 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "e2e:journeys": "playwright test --project=journeys",
+    "e2e:sweep": "playwright test --project=sweep",
+    "e2e:help": "playwright test --project=help"
   },
   "dependencies": {
     "jspdf": "^4.2.1",
@@ -19,6 +23,8 @@
     "swr": "^2.4.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
     "@vitejs/plugin-react": "^6.1.1",
     "autoprefixer": "^10.5.0",
     "tailwindcss": "^3.4.19",

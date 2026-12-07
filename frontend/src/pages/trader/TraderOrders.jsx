@@ -6,8 +6,9 @@ import { SkeletonRows } from '../../components/Skeleton';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { celebrate } from '../../utils/celebrate';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
+import { formatDate } from '../../utils/formatDate';
+import { singularUnit } from '../../utils/labels';
 
 const TRO_TOUR_T = {
   en: {
@@ -24,9 +25,9 @@ const TRO_TOUR_T = {
     steps: [
       { target: 'tr-orders-filters', title: 'ඔබේ ඇණවුම් පෙරහන් කරන්න', body: 'සියලුම ඇණවුම්, තහවුරු කළ, හෝ බෙදාහරින ලද අතර මාරු වන්න.' },
       { target: 'tr-orders-card', title: 'ඇණවුම් විස්තර', body: 'සෑම කාඩ්පතක්ම බෝගය, ප්‍රමාණය, මිල, සහ වත්මන් තත්ත්වය පෙන්වයි.' },
-      { target: 'tr-orders-status-tracker', title: 'ප්‍රගතිය නිරීක්ෂණය කරන්න', body: 'ඇණවුමක් තහවුරු කිරීමේ සිට බෙදාහැරීම හරහා සම්පූර්ණ වන තෙක් අනුගමනය කරන්න. ඔබේ වාරය එද්දී මුදල් ගෙවන්න හෝ ලැබීම තහවුරු කරන්න බොත්තම් මෙහි දිස්වේ.' },
-      { target: 'tr-orders-pay-btn', title: 'තහවුරු වූ පසු ගෙවන්න', body: 'විකුණුම්කරු ඔබේ ඇණවුම තහවුරු කළ පසු, බෙදාහැරීම දෙසට ගෙන යාමට මෙතැනින්ම ආරක්ෂිතව ගෙවන්න.' },
-      { target: 'tr-orders-confirm-btn', title: 'බෙදාහැරුණු පසු තහවුරු කරන්න', body: 'ඔබේ ඇණවුම ලැබුණු පසු, ගනුදෙනුව සම්පූර්ණ කිරීමට මෙහි ලැබීම තහවුරු කරන්න.' },
+      { target: 'tr-orders-status-tracker', title: 'ප්‍රගතිය නිරීක්ෂණය කරන්න', body: 'ඇණවුමක් තහවුරු කිරීමේ සිට භාර දීම හරහා සම්පූර්ණ වන තෙක් අනුගමනය කරන්න. ඔබේ වාරය එද්දී මුදල් ගෙවන්න හෝ ලැබීම තහවුරු කරන්න බොත්තම් මෙහි දිස්වේ.' },
+      { target: 'tr-orders-pay-btn', title: 'තහවුරු වූ පසු ගෙවන්න', body: 'විකුණුම්කරු ඔබේ ඇණවුම තහවුරු කළ පසු, භාර දීම දෙසට ගෙන යාමට මෙතැනින්ම ආරක්ෂිතව ගෙවන්න.' },
+      { target: 'tr-orders-confirm-btn', title: 'භාර දුන් පසු තහවුරු කරන්න', body: 'ඔබේ ඇණවුම ලැබුණු පසු, ගනුදෙනුව සම්පූර්ණ කිරීමට මෙහි ලැබීම තහවුරු කරන්න.' },
     ],
     next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
   },
@@ -35,7 +36,7 @@ const TRO_TOUR_T = {
       { target: 'tr-orders-filters', title: 'உங்கள் ஆர்டர்களை வடிகட்டவும்', body: 'அனைத்து ஆர்டர்கள், உறுதிசெய்யப்பட்டவை அல்லது வழங்கப்பட்டவை இடையே மாறவும்.' },
       { target: 'tr-orders-card', title: 'ஆர்டர் விவரங்கள்', body: 'ஒவ்வொரு அட்டையும் பயிர், அளவு, விலை மற்றும் தற்போதைய நிலையைக் காட்டுகிறது.' },
       { target: 'tr-orders-status-tracker', title: 'முன்னேற்றத்தைக் கண்காணிக்கவும்', body: 'உறுதிசெய்யப்பட்டதிலிருந்து வழங்கப்பட்டு முடிக்கப்படும் வரை ஒரு ஆர்டரைப் பின்தொடருங்கள். உங்கள் முறை வரும்போது இப்போது செலுத்து அல்லது பெறுதலை உறுதிப்படுத்து பொத்தான்கள் இங்கே தோன்றும்.' },
-      { target: 'tr-orders-pay-btn', title: 'உறுதிசெய்யப்பட்டதும் செலுத்துங்கள்', body: 'விற்பனையாளர் உங்கள் ஆர்டரை உறுதிப்படுத்திய பிறகு, டெலிவரிக்கு நகர்த்த இங்கேயே பாதுகாப்பாகச் செலுத்துங்கள்.' },
+      { target: 'tr-orders-pay-btn', title: 'உறுதிசெய்யப்பட்டதும் செலுத்துங்கள்', body: 'விற்பனையாளர் உங்கள் ஆர்டரை உறுதிப்படுத்திய பிறகு, விநியோகத்திற்கு நகர்த்த இங்கேயே பாதுகாப்பாகச் செலுத்துங்கள்.' },
       { target: 'tr-orders-confirm-btn', title: 'வழங்கியதும் உறுதிப்படுத்துங்கள்', body: 'உங்கள் ஆர்டரைப் பெற்ற பிறகு, பரிவர்த்தனையை முடிக்க இங்கே பெறுதலை உறுதிப்படுத்துங்கள்.' },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
@@ -79,8 +80,8 @@ const T = {
     filterAll: 'செயலில் உள்ள அனைத்தும்', filterPending: 'நிலுவை', filterConfirmed: 'உறுதிசெய்யப்பட்டவை', filterDelivered: 'வழங்கப்பட்டவை',
     statusTrackerTitle: 'ஆர்டர் முன்னேற்றம்',
     stepPending: 'ஆர்டர் வைக்கப்பட்டது', stepConfirmed: 'உறுதிசெய்யப்பட்டது', stepDelivered: 'வழங்கப்பட்டது', stepCompleted: 'முடிந்தது',
-    confirmReceipt: 'பெறுதலை உறுதிப்படுத்து', confirming: 'உறுதிப்படுத்துகிறது…',
-    payNow: 'இப்போது செலுத்து', paymentPaid: '✓ செலுத்தப்பட்டது', awaitingPayment: 'கட்டணத்திற்காகக் காத்திருக்கிறது',
+    confirmReceipt: 'பெறுதலை உறுதிப்படுத்தவும்', confirming: 'உறுதிப்படுத்துகிறது…',
+    payNow: 'இப்போது செலுத்தவும்', paymentPaid: '✓ செலுத்தப்பட்டது', awaitingPayment: 'கட்டணத்திற்காகக் காத்திருக்கிறது',
   },
 };
 
@@ -102,7 +103,7 @@ function StatusTracker({ status, t }) {
         const done   = i <= current;
         const active = i === current;
         return (
-          <div key={step} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
+          <div key={step} style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative' }}>
             {i > 0 && (
               <div className={i <= current ? 'trk-line--done' : undefined} style={{
                 '--i': i,
@@ -124,7 +125,7 @@ function StatusTracker({ status, t }) {
               {done ? '✓' : i + 1}
             </div>
             <div style={{
-              fontSize: '11.5px', marginTop: '4px', textAlign: 'center',
+              fontSize: '11.5px', marginTop: '4px', textAlign: 'center', overflowWrap: 'anywhere', maxWidth: '100%',
               color: done ? 'var(--accent)' : 'var(--muted)',
               fontWeight: active ? 700 : 400,
             }}>
@@ -162,7 +163,7 @@ export default function TraderOrders() {
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, { refreshInterval: 8000 });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
   const troTourT = TRO_TOUR_T[lang] || TRO_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(troTourT);
 
   const activeOrders = useMemo(
     () => allOrders.filter(o => o.buyer_id === user?.id && ['Confirmed', 'Delivered'].includes(o.status)),
@@ -270,7 +271,7 @@ export default function TraderOrders() {
                     {(order.agreed_price || order.proposed_price) && (
                       <div>
                         <div style={{ fontSize: '12.5px', color: 'var(--muted)', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.price}</div>
-                        <div style={{ fontWeight: 600, color: 'var(--text)' }}>Rs. {order.agreed_price || order.proposed_price}/{order.unit ?? 'kg'}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--text)' }}>Rs. {order.agreed_price || order.proposed_price}/{singularUnit(order.unit ?? 'kg')}</div>
                       </div>
                     )}
                     {(order.agreed_price || order.proposed_price) && (
@@ -341,11 +342,11 @@ export default function TraderOrders() {
 
                 <div style={{ marginTop: '12px', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
                   <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                    {t.orderedOn}: {order.created_at ? new Date(order.created_at).toLocaleDateString() : '—'}
+                    {t.orderedOn}: {order.created_at ? formatDate(order.created_at) : '—'}
                   </span>
                   {order.updated_at && order.updated_at !== order.created_at && (
                     <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                      {t.updatedOn}: {new Date(order.updated_at).toLocaleDateString()}
+                      {t.updatedOn}: {formatDate(order.updated_at)}
                     </span>
                   )}
                   {order.seller_note && (
@@ -368,13 +369,6 @@ export default function TraderOrders() {
         />
       )}
 
-      <HelpButton label={troTourT.needHelp} ariaLabel={troTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={troTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: troTourT.next, back: troTourT.back, skip: troTourT.skip, done: troTourT.done }}
-      />
     </div>
   );
 }

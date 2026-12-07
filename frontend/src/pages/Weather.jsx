@@ -7,8 +7,8 @@ import { DISTRICT_LABELS, SEA_LABELS } from "../data/translations";
 import ToolSwitcher from "../components/ToolSwitcher";
 import ToolIntro from "../components/ToolIntro";
 import "../styles/tool-wx.css";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
+import { formatWeekdayShort, formatLongDate } from '../utils/formatDate';
 
 const WT = {
   en: {
@@ -56,7 +56,7 @@ const WT = {
     zone2Districts: "Anuradhapura · Polonnaruwa · Hambantota · Vavuniya · Mannar",
     zone3Name: "Intermediate Zone",
     zone3Desc: "Rainfall 1750–2500 mm/yr. Versatile zone — paddy, vegetables, and cash crops all viable.",
-    zone3Districts: "Kurunegala · Matale · Badulla · Moneragala",
+    zone3Districts: "Kurunegala · Matale · Badulla · Monaragala",
     seasonsLabel: "SRI LANKA FARMING SEASONS",
     sea1Name: "Maha Season",
     sea1Months: "Oct — Feb",
@@ -166,7 +166,7 @@ const WT = {
     zone1Desc: "ஆண்டு மழை >2500mm. தேயிலை, ரப்பர், தென்னை பயிர்களுக்கு ஏற்றது. அதிக ஈரப்பதம் — பூஞ்சை நோய் கவனிக்கவும்.",
     zone1Districts: "கொழும்பு · கண்டி · காலி · இரத்தினபுரி · கேகாலை",
     zone2Name: "உலர் வலயம்",
-    zone2Desc: "ஆண்டு மழை <1750mm. நெல், வெங்காயம், மிளகாய் பயிர்களுக்கு ஏற்றது. வறண்ட மாதங்களில் பாசனம் முக்கியம்.",
+    zone2Desc: "ஆண்டு மழை <1750mm. நெல், வெங்காயம், மிளகாய் பயிர்களுக்கு ஏற்றது. வறண்ட மாதங்களில் நீர்ப்பாசனம் முக்கியம்.",
     zone2Districts: "அனுராதபுரம் · பொலன்னறுவை · அம்பாந்தோட்டை · வவுனியா · மன்னார்",
     zone3Name: "இடை வலயம்",
     zone3Desc: "ஆண்டு மழை 1750–2500mm. பல்துறை வலயம் — நெல், காய்கறிகள், பணப்பயிர்கள் அனைத்தும் சாத்தியம்.",
@@ -177,10 +177,10 @@ const WT = {
     sea1Desc: "முக்கிய நெல் பருவம். வடகிழக்கு பருவமழை மழையைக் கொண்டுவருகிறது. பெரும்பாலான வலயங்களில் நெல், காய்கறிகளுக்குச் சிறந்தது.",
     sea2Name: "சிறுபோகம்",
     sea2Months: "ஏப். — செப்.",
-    sea2Desc: "இரண்டாம் நெல் பருவம். தென்மேற்கு பருவமழை. உலர் வலயப் பயிர்களுக்கு நல்லது. பாசனம் முக்கியம்.",
+    sea2Desc: "இரண்டாம் நெல் பருவம். தென்மேற்கு பருவமழை. உலர் வலயப் பயிர்களுக்கு நல்லது. நீர்ப்பாசனம் முக்கியம்.",
     sea3Name: "ஆண்டு முழுவதும்",
     sea3Months: "அனைத்து மாதங்களும்",
-    sea3Desc: "பொருத்தமான வலயங்களில் பாசனத்துடன் காய்கறிகள், பழங்கள் மற்றும் பணப்பயிர்கள் ஆண்டு முழுவதும் வளர்க்கலாம்.",
+    sea3Desc: "பொருத்தமான வலயங்களில் நீர்ப்பாசனத்துடன் காய்கறிகள், பழங்கள் மற்றும் பணப்பயிர்கள் ஆண்டு முழுவதும் வளர்க்கலாம்.",
   },
 };
 
@@ -287,7 +287,6 @@ const ADVICE_LOOK = {
 // WMO weather code -> the colour mood of the "now" card.
 const skyMood = code => (code >= 95 ? "storm" : code >= 51 ? "rain" : code >= 2 ? "cloud" : "clear");
 
-const LOCALE = { en: "en-GB", si: "si-LK", ta: "ta-LK" };
 const num = (v, d = 0) => (v == null ? "–" : Number(v).toFixed(d));
 
 const API_BASE = ML_BASE_URL;
@@ -297,7 +296,7 @@ export default function Weather({ lang, onWeatherFetched }) {
   const x = WX2[lang] || WX2.en;
   const dl = DISTRICT_LABELS[lang] || {};
   const wxTourT = WX_TOUR_T[lang] || WX_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(wxTourT);
   const [district, setDistrict] = useState("");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -340,8 +339,7 @@ export default function Weather({ lang, onWeatherFetched }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const locale = LOCALE[lang] || LOCALE.en;
-  const dayName = (iso, i) => (i === 0 ? x.today : new Date(iso).toLocaleDateString(locale, { weekday: "short" }));
+  const dayName = (iso, i) => (i === 0 ? x.today : formatWeekdayShort(iso, lang));
   const forecast = data?.forecast || [];
   const maxRain = Math.max(1, ...forecast.map(d => d.rain_mm || 0));
   const day = forecast[dayIndex];
@@ -381,7 +379,7 @@ export default function Weather({ lang, onWeatherFetched }) {
                 <b>{num(data.current.temperature)}°</b>
                 <span className="wx2-glyph" aria-hidden="true">{data.current.condition_icon}</span>
                 <span>{data.current.condition}
-                  <small>{new Date().toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}</small>
+                  <small>{formatLongDate(new Date(), lang)}</small>
                 </span>
               </div>
             </div>
@@ -532,13 +530,6 @@ export default function Weather({ lang, onWeatherFetched }) {
         )}
       </section>
 
-      <HelpButton label={wxTourT.needHelp} ariaLabel={wxTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={wxTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: wxTourT.next, back: wxTourT.back, skip: wxTourT.skip, done: wxTourT.done }}
-      />
     </div>
   );
 }

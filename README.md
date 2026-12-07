@@ -105,7 +105,7 @@ The admin account is created automatically on first startup. Set `ADMIN_EMAIL` a
 python -m pytest backend/tests/test_main_api.py backend/tests/test_payments.py backend/tests/test_ml_endpoints.py -v --cov=app --cov=ml_service
 ```
 
-(`backend/tests/test_api.py` is the ML service's own suite — it requires trained model `.pkl` files to be present and is not run in CI; running the whole `backend/tests/` directory without them will error, not just skip.)
+(`backend/tests/test_api.py` is the ML service's own suite — it requires the trained model `.pkl` files, which CI downloads from the `model-v1` release before running every test file; without them those tests fail. CI also sets `FAIL_ON_SKIP=1`, so any skipped test fails the run.)
 
 ---
 

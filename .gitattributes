@@ -1,2 +1,5 @@
 *.sh text eol=lf
 frontend/nginx/* text eol=lf
+
+# Windows launchers need CRLF line endings to run reliably.
+*.bat text eol=crlf

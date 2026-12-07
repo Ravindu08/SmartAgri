@@ -1,49 +1,47 @@
 @echo off
-title SmartAgri ^| Stop Services
+setlocal
+title SmartAgri - Stop Services
 cls
 
 echo.
 echo  ============================================================
-echo    SmartAgri ^| Stopping All Services
+echo    SmartAgri - Stopping all services
 echo  ============================================================
 echo.
 
-REM ── Step 1: Kill the cmd windows by title (takes down the whole process tree) ─
+REM --- Step 1: stop the service windows by their command line ---------------
+REM (window titles change while a program runs, so they are not reliable)
 echo  Closing service windows...
-taskkill /F /T /FI "WINDOWTITLE eq SmartAgri - Backend :8000"   >nul 2>&1
-taskkill /F /T /FI "WINDOWTITLE eq SmartAgri - ML Service :8001" >nul 2>&1
-taskkill /F /T /FI "WINDOWTITLE eq SmartAgri - Frontend :5173"  >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \"Name='cmd.exe'\" | Where-Object { $_.CommandLine -match '_run_(backend|ml|frontend)\.bat' -and $_.CommandLine -like '*%~dp0*' } | ForEach-Object { taskkill /F /T /PID $_.ProcessId 2>$null | Out-Null }"
 
 timeout /t 1 /nobreak >nul
 
-REM ── Step 2: Port cleanup (catches any leftover workers from reload mode) ─────
+REM --- Step 2: stop anything still listening on the three ports -------------
 echo  Cleaning up leftover processes on ports 8000, 8001, 5173...
 for %%P in (8000 8001 5173) do (
-    for /f "tokens=5" %%i in ('netstat -ano 2^>nul ^| findstr /L ":%%P " ^| findstr /L "LISTENING"') do (
-        if not "%%i"=="" (
-            taskkill /F /T /PID %%i >nul 2>&1
-        )
+    for /f "tokens=5" %%i in ('netstat -ano 2^>nul ^| findstr /R /C:":%%P .*LISTENING"') do (
+        if not "%%i"=="0" taskkill /F /T /PID %%i >nul 2>&1
     )
 )
 
 timeout /t 1 /nobreak >nul
 
-REM ── Step 3: Verify ───────────────────────────────────────────────────────────
+REM --- Step 3: check -------------------------------------------------------
 echo.
 set "REMAINING=0"
 for %%P in (8000 8001 5173) do (
-    netstat -ano 2>nul | findstr /L ":%%P " | findstr /L "LISTENING" >nul
+    netstat -ano 2>nul | findstr /R /C:":%%P .*LISTENING" >nul
     if not errorlevel 1 (
-        echo  [!] Port %%P still in use.
+        echo  [!] Port %%P is still in use.
         set "REMAINING=1"
     )
 )
 
 if "%REMAINING%"=="0" (
-    echo  All SmartAgri services stopped cleanly.
+    echo  All SmartAgri services stopped.
 ) else (
     echo.
-    echo  Some ports are still occupied. Try running as Administrator.
+    echo  Some ports are still in use. Try running this as Administrator.
 )
 
 echo.

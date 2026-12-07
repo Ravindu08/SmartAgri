@@ -1,3 +1,5 @@
+import { showToast } from '../../components/Toast';
+import { downloadFailedText } from '../../utils/labels';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { adminRequest, downloadAdminCSV } from '../../services/api';
@@ -5,12 +7,14 @@ import { useApp } from '../../context/AppContext';
 import CustomSelect from '../../components/CustomSelect';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
+import { formatDate } from '../../utils/formatDate';
+import { roleLabel } from '../../utils/labels';
 
 const PAGE_SIZE = 10;
 
 const T = {
   en: {
-    title: 'Users', loading: 'Loading…', addUser: '+ Add User', importCsv: 'Import CSV',
+    title: 'Users', loading: 'Loading…', addUser: '+ Add User', importCsv: 'Import CSV', exportCsv: '⬇ Export CSV',
     searchPlaceholder: 'Search name or email…', allRoles: 'All roles', roleLandOwner: 'Land Owner', roleTrader: 'Trader', roleAdmin: 'Admin',
     colName: 'Name', colEmail: 'Email', colRoles: 'Role(s)',
     colJoined: 'Joined', colStatus: 'Status', colActions: 'Actions',
@@ -24,7 +28,7 @@ const T = {
   },
   si: {
     title: 'පරිශීලකයන්', loading: 'පූරණය වෙමින්...', addUser: '+ පරිශීලකයෙකු එකතු කරන්න', importCsv: 'CSV ආයාත කරන්න',
-    searchPlaceholder: 'නම හෝ ඊමේල් සොයන්න...', allRoles: 'සියලු භූමිකා', roleLandOwner: 'ඉඩම් හිමිකරු', roleTrader: 'වෙළෙන්දා', roleAdmin: 'පරිපාලක',
+    searchPlaceholder: 'නම හෝ ඊමේල් සොයන්න...', exportCsv: '⬇ CSV බාගන්න', allRoles: 'සියලු භූමිකා', roleLandOwner: 'ඉඩම් හිමිකරු', roleTrader: 'වෙළෙන්දා', roleAdmin: 'පරිපාලක',
     colName: 'නම', colEmail: 'ඊමේල්', colRoles: 'භූමිකා',
     colJoined: 'එක් වූ දිනය', colStatus: 'තත්ත්වය', colActions: 'ක්‍රියා',
     statusActive: 'ක්‍රියාකාරී', statusSuspended: 'අත්හිටුවා ඇත',
@@ -37,11 +41,11 @@ const T = {
   },
   ta: {
     title: 'பயனர்கள்', loading: 'ஏற்றுகிறது...', addUser: '+ பயனரைச் சேர்க்கவும்', importCsv: 'CSV இறக்குமதி',
-    searchPlaceholder: 'பெயர் அல்லது மின்னஞ்சல் தேடவும்...', allRoles: 'அனைத்துப் பாத்திரங்களும்', roleLandOwner: 'நில உரிமையாளர்', roleTrader: 'வணிகர்', roleAdmin: 'நிர்வாகி',
+    searchPlaceholder: 'பெயர் அல்லது மின்னஞ்சல் தேடவும்...', exportCsv: '⬇ CSV பதிவிறக்கவும்', allRoles: 'அனைத்துப் பாத்திரங்களும்', roleLandOwner: 'நில உரிமையாளர்', roleTrader: 'வணிகர்', roleAdmin: 'நிர்வாகி',
     colName: 'பெயர்', colEmail: 'மின்னஞ்சல்', colRoles: 'பாத்திரம்(கள்)',
     colJoined: 'இணைந்தது', colStatus: 'நிலை', colActions: 'நடவடிக்கைகள்',
     statusActive: 'செயலில்', statusSuspended: 'இடைநிறுத்தப்பட்டது',
-    suspend: 'இடைநிறுத்து', unsuspend: 'மீண்டும் செயல்படுத்து', delete: 'நீக்கு',
+    suspend: 'இடைநிறுத்தவும்', unsuspend: 'மீண்டும் செயல்படுத்தவும்', delete: 'நீக்கவும்',
     noUsers: 'பயனர்கள் கிடைக்கவில்லை',
     confirmDelete: (name) => `${name} ஐ நீக்கவா? இதைத் திரும்பப் பெற முடியாது.`,
     toastSuspended: (name) => `${name} இடைநிறுத்தப்பட்டது`,
@@ -128,10 +132,10 @@ export default function AdminUsers() {
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
-            onClick={() => downloadAdminCSV('users').catch(err => alert(err.message))}
+            onClick={() => downloadAdminCSV('users').catch(() => showToast(downloadFailedText(lang)))}
             style={{ padding: '8px 16px', borderRadius: '8px', background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', fontWeight: 600, fontSize: '15px', cursor: 'pointer' }}
           >
-            ⬇ Export CSV
+            {t.exportCsv}
           </button>
           <button
             type="button"
@@ -188,12 +192,12 @@ export default function AdminUsers() {
                         <span key={r} style={{
                           fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px',
                           background: (ROLE_COLOR[r] || '#888') + '18', color: ROLE_COLOR[r] || '#888', fontWeight: 600,
-                        }}>{r}</span>
+                        }}>{roleLabel(r, lang)}</span>
                       ))}
                     </div>
                   </td>
                   <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>
-                    {new Date(u.created_at).toLocaleDateString()}
+                    {formatDate(u.created_at)}
                   </td>
                   <td style={{ padding: '12px 16px' }}>
                     <span style={{

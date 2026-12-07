@@ -3,8 +3,7 @@ import { Link } from 'react-router';
 import FeatureCard from '../components/FeatureCard';
 import { fetchBackendHealth, getAuthSession } from '../services/api';
 import { useApp } from '../context/AppContext';
-import SpotlightTour from '../components/tour/SpotlightTour';
-import HelpButton from '../components/tour/HelpButton';
+import { useHelpTour } from '../components/tour/HelpProvider';
 import { ALL_CROPS, CROP_EMOJI, getCropLabel } from '../data/cropData';
 import heroBg from '../assets/hero-bg.jpeg';
 import '../styles/home.css';
@@ -115,13 +114,13 @@ const HOME_T = {
     howTitle: 'පියවර හතරකින් ස්මාර්ට් ගොවිතැන අරඹන්න',
     howSub: 'ලියාපදිංචියේ සිට AI මත පදනම් වූ විශ්ලේෂණ දක්වා — කිසිදු තාක්ෂණික දැනුමක් අවශ්‍ය නොවේ.',
     steps: [
-      { num: '01', icon: '👤', title: 'ගිණුම සාදන්න',         desc: 'නොමිලේ ලියාපදිංචි වී, මිනිත්තු 2කටත් අඩු කාලයකින් ඔබේ ගොවි හෝ ඉඩම් හිමි පැතිකඩ සකසන්න.' },
+      { num: '01', icon: '👤', title: 'ගිණුම සාදන්න',         desc: 'නොමිලේ ලියාපදිංචි වී, මිනිත්තු 2කටත් අඩු කාලයකින් ඔබේ ගොවි හෝ ඉඩම් හිමිකරු පැතිකඩ සකසන්න.' },
       { num: '02', icon: '🌍', title: 'ගොවිපළ විස්තර ඇතුළත් කරන්න', desc: 'ඔබේ පාංශු වර්ගය, දිස්ත්‍රික්කය, කන්නය, සහ ගොවිතැන් කොන්දේසි ඇතුළු කරන්න.' },
       { num: '03', icon: '🤖', title: 'AI විශ්ලේෂණ ලබාගන්න',  desc: 'බෝග නිර්දේශ, ක්‍රමවත් මාර්ගෝපදේශ, අස්වැන්න අනාවැකි, සහ කාලගුණ උපදෙස් ලබාගන්න.' },
       { num: '04', icon: '✅', title: 'ස්මාර්ට් තීරණ ගන්න',        desc: 'දත්ත මත පදනම් වූ, සැබෑකාලීන විශ්ලේෂණ භාවිතා කර ඔබේ ගොවිතැන් කන්නය සැලසුම් කරන්න.' },
     ],
     toolsLabel: 'AI මෙවලම්',
-    toolsTitle: 'ගොවිතැනේ සෑම අදියරකටම මෙවලම් හතරක්',
+    toolsTitle: 'ගොවිතැනේ සෑම අවධියකටම මෙවලම් හතරක්',
     toolsSub: 'සෑම මෙවලමක්ම ශ්‍රී ලාංකික කෘෂි-පාරිසරික කොන්දේසි සඳහා සැලසුම් කර ඇත.',
     tools: [
       { icon: '🌱', title: 'බෝග නිර්දේශ',    desc: 'පාංශු දත්ත, කාලගුණය, සහ කන්නය භාවිතා කර ඔබේ ඉඩමට හොඳම බෝගය ලබාගන්න.',     link: '/crop-recommendation', cta: 'නිර්දේශය →', color: 'green'  },
@@ -168,9 +167,9 @@ const HOME_T = {
     howTitle: 'நான்கு படிகளில் ஸ்மார்ட் விவசாயம்',
     howSub: 'பதிவு செய்வதில் இருந்து AI நுண்ணறிவு வரை — தொழில்நுட்ப அறிவு தேவையில்லை.',
     steps: [
-      { num: '01', icon: '👤', title: 'கணக்கு உருவாக்கு',    desc: 'இலவசமாகப் பதிவுசெய்து, 2 நிமிடங்களுக்குள் உங்கள் விவசாயி அல்லது நில உரிமையாளர் சுயவிவரத்தை அமைத்துக்கொள்ளுங்கள்.' },
+      { num: '01', icon: '👤', title: 'கணக்கு உருவாக்கவும்',    desc: 'இலவசமாகப் பதிவுசெய்து, 2 நிமிடங்களுக்குள் உங்கள் விவசாயி அல்லது நில உரிமையாளர் சுயவிவரத்தை அமைத்துக்கொள்ளுங்கள்.' },
       { num: '02', icon: '🌍', title: 'பண்ணை விவரங்களை உள்ளிடுங்கள்',     desc: 'மண் வகை, மாவட்டம், பருவகாலம் மற்றும் விவசாய நிலைமைகளை உள்ளிடுங்கள்.' },
-      { num: '03', icon: '🤖', title: 'AI பகுப்பாய்வு பெறு', desc: 'பயிர் பரிந்துரைகள், வழிகாட்டுதல், மகசூல் முன்னறிவிப்புகள் மற்றும் வானிலை ஆலோசனை பெறுங்கள்.' },
+      { num: '03', icon: '🤖', title: 'AI பகுப்பாய்வு பெறவும்', desc: 'பயிர் பரிந்துரைகள், வழிகாட்டுதல், மகசூல் முன்னறிவிப்புகள் மற்றும் வானிலை ஆலோசனை பெறுங்கள்.' },
       { num: '04', icon: '✅', title: 'சிறந்த முடிவுகளை எடுங்கள்',    desc: 'தரவு-இயக்கப்படும் நிகழ்நேர நுண்ணறிவைப் பயன்படுத்தி உங்கள் பருவத்தைத் திட்டமிடுங்கள்.' },
     ],
     toolsLabel: 'AI கருவிகள்',
@@ -179,18 +178,19 @@ const HOME_T = {
     tools: [
       { icon: '🌱', title: 'பயிர் பரிந்துரை', desc: 'மண் தரவு, காலநிலை மற்றும் பருவகாலம் பயன்படுத்தி சிறந்த பயிர் பரிந்துரையைப் பெறுங்கள்.', link: '/crop-recommendation', cta: 'பரிந்துரை →',  color: 'green'  },
       { icon: '📋', title: 'பயிர் வழிகாட்டி', desc: 'உரம், நீர், நோய் மற்றும் அறுவடை குறிப்புகளுடன் முழுமையான விவசாய திட்டம்.',                link: '/crop-guidance',       cta: 'வழிகாட்டல் →', color: 'blue'   },
-      { icon: '📊', title: 'மகசூல் & விலை',   desc: 'உற்பத்தி செலவு, விற்பனை விலை மற்றும் லாபத்தைக் கணக்கிட்டு மகசூலை மதிப்பிடுங்கள்.',          link: '/yield-price',         cta: 'மதிப்பிடு →', color: 'purple' },
+      { icon: '📊', title: 'மகசூல் & விலை',   desc: 'உற்பத்தி செலவு, விற்பனை விலை மற்றும் லாபத்தைக் கணக்கிட்டு மகசூலை மதிப்பிடுங்கள்.',          link: '/yield-price',         cta: 'மதிப்பிடவும் →', color: 'purple' },
       { icon: '🌤️', title: 'வானிலை ஆலோசனை', desc: 'இலங்கை மாவட்டங்களுக்கான நேரடி வானிலை தரவு மற்றும் விவசாய எச்சரிக்கைகள்.',                   link: '/wx',                  cta: 'வானிலை →',   color: 'orange' },
     ],
     ctaTitle: 'ஸ்மார்ட் விவசாயத்திற்குத் தயாரா?',
     ctaSub: 'இலங்கை முழுவதும் விவசாயிகள் AI பயன்படுத்தி மகசூலை அதிகரிக்கிறார்கள்.',
-    ctaBtn1: 'இலவசமாகத் தொடங்கு →',
+    ctaBtn1: 'இலவசமாகத் தொடங்கவும் →',
   },
 };
 
 const HOME_TOUR_T = {
   en: {
     steps: [
+      { target: 'nav-menu', title: 'The menu', body: 'All pages, the language switch and the light or dark mode are in this menu.' },
       { target: 'nav-tools', title: 'Farm Tools', body: 'Four tools: AI crop recommendation, step-by-step crop guidance, a yield and price calculator, and live weather advice.' },
       { target: 'nav-about', title: 'About SmartAgri', body: 'A smart agriculture platform connecting Sri Lankan farmers, land owners, and traders — with AI-powered crop planning, a live marketplace, and full administrative oversight.' },
       { target: 'nav-contact', title: 'Contact Us', body: "Have a question, feedback, or collaboration idea? We'd love to hear from you." },
@@ -204,8 +204,9 @@ const HOME_TOUR_T = {
   },
   si: {
     steps: [
+      { target: 'nav-menu', title: 'මෙනුව', body: 'සියලු පිටු, භාෂාව සහ ආලෝක හෝ අඳුරු ප්‍රකාරය මෙම මෙනුවේ ඇත.' },
       { target: 'nav-tools', title: 'ගොවි මෙවලම්', body: 'මෙවලම් හතරක්: AI බෝග නිර්දේශ, පියවරෙන් පියවර බෝග මාර්ගෝපදේශ, අස්වැන්න සහ මිල ගණක යන්ත්‍රය, සහ සජීවී කාලගුණ උපදෙස්.' },
-      { target: 'nav-about', title: 'SmartAgri ගැන', body: 'ශ්‍රී ලාංකික ගොවීන්, ඉඩම් හිමියන් සහ වෙළෙන්දන් සම්බන්ධ කරන AI මත පදනම් වූ ගොවිතැන් වේදිකාව.' },
+      { target: 'nav-about', title: 'SmartAgri ගැන', body: 'ශ්‍රී ලාංකික ගොවීන්, ඉඩම් හිමිකරුවන් සහ වෙළෙන්දන් සම්බන්ධ කරන AI මත පදනම් වූ ගොවිතැන් වේදිකාව.' },
       { target: 'nav-contact', title: 'සම්බන්ධ කරගන්න', body: 'ප්‍රශ්නයක්, ප්‍රතිචාරයක්, හෝ සහයෝගිතා අදහසක් ඇතිද? ඔබෙන් ඇසීමට සතුටු වෙමු.' },
       { target: 'nav-marketplace', title: 'වෙළඳසැල', body: 'ශ්‍රී ලංකාව පුරා සැබෑ ගොවීන් සහ වෙළෙන්දන්ගේ නිෂ්පාදන පිරික්සන්න.' },
       { target: 'nav-lang', title: 'ඔබේ භාෂාව තෝරන්න', body: 'ඕනෑම වේලාවක සිංහල, දෙමළ සහ ඉංග්‍රීසි අතර මාරු වන්න.' },
@@ -217,8 +218,9 @@ const HOME_TOUR_T = {
   },
   ta: {
     steps: [
+      { target: 'nav-menu', title: 'பட்டி', body: 'அனைத்துப் பக்கங்கள், மொழி, ஒளி அல்லது இருள் பயன்முறை இந்தப் பட்டியில் உள்ளன.' },
       { target: 'nav-tools', title: 'பண்ணை கருவிகள்', body: 'நான்கு கருவிகள்: AI பயிர் பரிந்துரை, படிப்படியான பயிர் வழிகாட்டி, மகசூல் மற்றும் விலை கணிப்பான், நேரடி வானிலை ஆலோசனை.' },
-      { target: 'nav-about', title: 'SmartAgri பற்றி', body: 'இலங்கை விவசாயிகள், நில உரிமையாளர்கள் மற்றும் வர்த்தகர்களை இணைக்கும் AI-இயக்கப்படும் விவசாய தளம்.' },
+      { target: 'nav-about', title: 'SmartAgri பற்றி', body: 'இலங்கை விவசாயிகள், நில உரிமையாளர்கள் மற்றும் வணிகர்களை இணைக்கும் AI-இயக்கப்படும் விவசாய தளம்.' },
       { target: 'nav-contact', title: 'தொடர்பு கொள்ளுங்கள்', body: 'கேள்வி, கருத்து அல்லது ஒத்துழைப்பு யோசனை உள்ளதா? உங்களிடமிருந்து கேட்க மகிழ்ச்சியாக இருக்கிறோம்.' },
       { target: 'nav-marketplace', title: 'சந்தை', body: 'இலங்கை முழுவதும் உள்ள உண்மையான விவசாயிகள் மற்றும் வணிகர்களின் விளைபொருட்களைப் பாருங்கள்.' },
       { target: 'nav-lang', title: 'உங்கள் மொழியைத் தேர்வு செய்யுங்கள்', body: 'எப்போது வேண்டுமானாலும் ஆங்கிலம், சிங்களம், தமிழ் மொழிகளுக்கு இடையே மாறலாம்.' },
@@ -282,11 +284,11 @@ export default function HomePage() {
   const tourT = HOME_TOUR_T[lang] || HOME_TOUR_T.en;
   const { user } = getAuthSession();
   const isSignedIn = Boolean(user);
+  useHelpTour(isSignedIn ? null : tourT);
   const [connectionState, setConnectionState] = useState('checking');
   const [statsInView, setStatsInView] = useState(false);
   const statsRef = useRef(null);
   const heroRef = useRef(null);
-  const [tourOpen, setTourOpen] = useState(false);
   const soilScore = useCountUp(82, 1600, true);
   const line1Words = wordCount(t.titleLine1);
   const line2Words = wordCount(t.titleLine2);
@@ -344,7 +346,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="home-page">
+    <div className="home-page">
 
       {/* ── Hero ── */}
       <section className="home-hero" ref={heroRef} onPointerMove={onHeroPointerMove} onPointerLeave={onHeroPointerLeave}>
@@ -496,18 +498,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {!isSignedIn && (
-        <>
-          <HelpButton label={tourT.needHelp} ariaLabel={tourT.helpAria} onClick={() => setTourOpen(true)} />
-          <SpotlightTour
-            steps={tourT.steps}
-            open={tourOpen}
-            onClose={() => setTourOpen(false)}
-            labels={{ next: tourT.next, back: tourT.back, skip: tourT.skip, done: tourT.done }}
-          />
-        </>
-      )}
-
-    </main>
+    </div>
   );
 }

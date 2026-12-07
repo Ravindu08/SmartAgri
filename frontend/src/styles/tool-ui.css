@@ -14,7 +14,7 @@
   --tu-shadow: 0 12px 34px rgba(40, 60, 30, 0.13);
   --tu-on: #10202b;            /* text on a bright accent fill */
 
-  --tu-green: #16a34a;  --tu-lime: #65a30d;  --tu-gold: #d97706;  --tu-sky: #0284c7;
+  --tu-green: #0e6f32;  --tu-lime: #65a30d;  --tu-gold: #d97706;  --tu-sky: #0284c7;
   --tu-violet: #7c3aed; --tu-coral: #ea580c; --tu-teal: #0d9488;  --tu-pink: #db2777; --tu-red: #dc2626;
 
   --tu-g-green: linear-gradient(135deg, #16a34a, #84cc16);
@@ -102,6 +102,7 @@
 .snav__lang { display: flex; padding: 3px; border-radius: 999px; background: var(--tu-card); border: 1px solid var(--tu-line); }
 .snav__lang button { border: 0; background: none; cursor: pointer; padding: 5px 10px; border-radius: 999px; font: 600 14px/1.3 var(--ff); color: var(--tu-muted); }
 .snav__lang button.on { background: var(--tu-green); color: #06210f; }
+:root:not([data-theme="dark"]) .snav__lang button.on { color: #fff; }
 .snav__icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; cursor: pointer; border: 1px solid var(--tu-line); background: var(--tu-card); color: var(--tu-text); transition: transform .2s; }
 .snav__icon:hover { transform: rotate(18deg); }
 .snav__btn { padding: 9px 18px; border-radius: 12px; cursor: pointer; text-decoration: none; white-space: nowrap; font: 600 16px/1.2 var(--ff); border: 1px solid var(--tu-line); background: var(--tu-card); color: var(--tu-text); }
@@ -130,6 +131,24 @@
   .snav__panel-row .snav__btn { flex: 1; text-align: center; }
   .snav__panel-row .snav__lang { display: flex; }
   .snav__panel-row .snav__icon { display: grid; }
+}
+
+/* Sinhala and Tamil words are longer: they need the menu button sooner. */
+@media (min-width: 1181px) and (max-width: 1365px) {
+  /* Only the page links move; the language switch and buttons stay in the bar. */
+  :is(.snav--si, .snav--ta) .snav__links { display: none; }
+  :is(.snav--si, .snav--ta) .snav__ctl { margin-left: auto; }
+  :is(.snav--si, .snav--ta) .snav__burger { display: grid; }
+  :is(.snav--si, .snav--ta) .snav__panel {
+    display: block; position: absolute; left: 0; right: 0; top: 100%;
+    max-height: calc(100vh - var(--nav-h)); overflow-y: auto;
+    background: var(--mobile-nav-bg); border-bottom: 1px solid var(--tu-line); box-shadow: var(--tu-shadow);
+    padding: 14px 28px 22px;
+  }
+  .snav__panel h6 { margin: 14px 4px 8px; font: 700 13px/1 var(--ff); letter-spacing: .1em; text-transform: uppercase; color: var(--tu-dim); }
+  .snav__panel .snav__link { padding: 12px; font-size: 17px; }
+  .snav__panel-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--tu-line); }
+  .snav__panel-row .snav__btn { flex: 1; text-align: center; }
 }
 
 /* ───────────────────── TOOL PAGE SHELL ───────────────────── */

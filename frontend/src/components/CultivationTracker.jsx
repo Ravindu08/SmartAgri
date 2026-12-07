@@ -1,3 +1,4 @@
+import { showToast } from './Toast';
 import { useState, useEffect, useCallback, useRef } from "react";
 import useDialogDismiss from "../hooks/useDialogDismiss";
 import { ML_BASE_URL } from "../services/api";
@@ -15,6 +16,7 @@ import CustomSelect from "./CustomSelect";
 // fully styled even when a user lands on /landowner/cultivations first —
 // Vite only fetches a lazy page's CSS chunk once that page has been visited.
 import "../styles/CropGuidance.css";
+import { formatDayMonth } from '../utils/formatDate';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 const ACT_META = {
@@ -84,17 +86,6 @@ function daysSince(plantingDate) {
   return Math.floor((Date.now() - new Date(plantingDate).getTime()) / 86400000);
 }
 
-// English keeps the browser's own date format; Tamil uses Intl. Chrome ships
-// no Sinhala date data (si-LK falls back to English), so Sinhala months are listed here.
-const SI_MONTHS = ["ජන.", "පෙබ.", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝ.", "සැප්.", "ඔක්.", "නොවැ.", "දෙසැ."];
-
-function fmtDate(dateStr, lang) {
-  // Parse as local midnight to avoid UTC shift
-  const [y, mo, d] = dateStr.split("-").map(Number);
-  if (lang === "si") return `${SI_MONTHS[mo - 1]} ${d}`;
-  return new Date(y, mo - 1, d).toLocaleDateString(lang === "ta" ? "ta-LK" : undefined, { month: "short", day: "numeric" });
-}
-
 // ── TaskModal ─────────────────────────────────────────────────────────────────
 function TaskModal({ task, t, lang, onClose, onUpdate }) {
   useDialogDismiss(true, onClose);
@@ -106,7 +97,7 @@ function TaskModal({ task, t, lang, onClose, onUpdate }) {
   function handlePhotoPick(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 2 * 1024 * 1024) { alert(t.photoTooLarge || "Image must be under 2 MB"); return; }
+    if (file.size > 2 * 1024 * 1024) { showToast(t.photoTooLarge || "Image must be under 2 MB"); return; }
     const reader = new FileReader();
     reader.onload = () => setPhotoPreview(reader.result);
     reader.readAsDataURL(file);
@@ -128,7 +119,7 @@ function TaskModal({ task, t, lang, onClose, onUpdate }) {
           </div>
         </div>
         <div className="cult-modal-meta">
-          <span>{t.scheduledFor}: <strong>{fmtDate(task.scheduled_date, lang)}</strong></span>
+          <span>{t.scheduledFor}: <strong>{formatDayMonth(task.scheduled_date, lang)}</strong></span>
           <span className={`cult-status-badge status-${status}`}>
             {t[`taskStatus_${status}`] || status}
           </span>
@@ -271,7 +262,7 @@ function WarningPanel({ session, t, lang, onTaskClick }) {
               <li key={task.id}>
                 <button type="button" className="cult-warn-task" onClick={() => onTaskClick?.(task)}>
                   <span>{ACT_META[task.type]?.icon || "📋"} {taskText(task, "title", lang)}</span>
-                  <span className="cult-warn-date">{fmtDate(task.scheduled_date, lang)}</span>
+                  <span className="cult-warn-date">{formatDayMonth(task.scheduled_date, lang)}</span>
                 </button>
               </li>
             ))}
@@ -286,7 +277,7 @@ function WarningPanel({ session, t, lang, onTaskClick }) {
               <li key={task.id}>
                 <button type="button" className="cult-warn-task" onClick={() => onTaskClick?.(task)}>
                   <span>{ACT_META[task.type]?.icon || "📋"} {taskText(task, "title", lang)}</span>
-                  <span className="cult-warn-date">{fmtDate(task.scheduled_date, lang)}</span>
+                  <span className="cult-warn-date">{formatDayMonth(task.scheduled_date, lang)}</span>
                 </button>
               </li>
             ))}
@@ -320,7 +311,7 @@ function WeeklyCalendar({ session, t, lang, onTaskClick }) {
       <div className="cult-cal-nav">
         <button className="cult-cal-nav-btn" onClick={() => setOffset(o => o - 1)}>‹</button>
         <span className="cult-cal-range">
-          {fmtDate(weekStart, lang)} – {fmtDate(weekEnd, lang)}
+          {formatDayMonth(weekStart, lang)} – {formatDayMonth(weekEnd, lang)}
         </span>
         <button className="cult-cal-nav-btn" onClick={() => setOffset(o => o + 1)}>›</button>
         {offset !== 0 && (
@@ -415,7 +406,7 @@ function CultivationDashboard({ session, guidanceData, t, onBack, onUpdateTask, 
           <div>
             <h2 className="cult-dash-crop">{getCropLabel(session.crop, lang)}</h2>
             <div className="cult-dash-meta">
-              📅 {t.plantingDate}: <strong>{fmtDate(session.planting_date, lang)}</strong>
+              📅 {t.plantingDate}: <strong>{formatDayMonth(session.planting_date, lang)}</strong>
               {elapsed !== null && (
                 <> · {t.stageDay} <strong>{elapsed}</strong></>
               )}
@@ -471,7 +462,7 @@ function SessionCard({ session, t, onOpen, onAbandon, lang }) {
         <div>
           <div className="cult-card-crop">{getCropLabel(session.crop, lang)}</div>
           <div className="cult-card-sub">
-            📅 {fmtDate(session.planting_date, lang)}
+            📅 {formatDayMonth(session.planting_date, lang)}
             {elapsed !== null && <> · {t.stageDay} {elapsed}</>}
             {session.district && <> · 📍 {DISTRICT_LABELS[lang]?.[session.district] || session.district}</>}
           </div>
@@ -808,7 +799,7 @@ export default function CultivationTracker({ t, userId, initialSessionId, initia
         }
       }
     } catch (err) {
-      alert(err.message || t.cultUpdateFailed || "Update failed");
+      showToast(t.cultUpdateFailed || "Update failed");
     }
   }
 
@@ -824,7 +815,7 @@ export default function CultivationTracker({ t, userId, initialSessionId, initia
       setView("list");
       if (onExternalBack) onExternalBack();
     } catch (err) {
-      alert(err.message || "Failed to abandon session");
+      showToast(t.cultUpdateFailed || "Update failed");
     }
   }
 

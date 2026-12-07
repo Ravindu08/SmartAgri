@@ -12,8 +12,7 @@ import CustomSelect from "../components/CustomSelect";
 import ToolSwitcher from "../components/ToolSwitcher";
 import ToolIntro from "../components/ToolIntro";
 import "../styles/tool-yp.css";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 // Sanity caps for this client-side calculator. Chosen to be far beyond any real
 // Sri Lankan smallholding while still rejecting obvious nonsense.
@@ -38,7 +37,7 @@ const YP_TOUR_T = {
       { target: 'yp-crop-select', title: 'ඔබේ බෝගය තෝරන්න', body: 'ඔබ සැලසුම් කරන බෝගය තෝරන්න — ආරම්භක ලක්ෂ්‍යයක් ලෙස එහි සාමාන්‍ය අක්කරයට අස්වැන්න භාවිතා කරන්නෙමු.' },
       { target: 'yp-land-size', title: 'ඔබේ ඉඩම් ප්‍රමාණය ඇතුළත් කරන්න', body: 'ඔබ වගා කරන ඉඩමේ ප්‍රමාණය සහ ඒකකය එකතු කරන්න.' },
       { target: 'yp-germ-rate', title: 'පැළවීමේ අනුපාතය', body: 'සෑම බීජයක්ම පැළ නොවේ — පෙරනිමි 90%ට වඩා අඩු හෝ වැඩි පැළවීමේ අනුපාතයක් අපේක්ෂා කරන්නේ නම් මෙය සකසන්න.' },
-      { target: 'yp-cost-inputs', title: "ඔබේ වියදම් එක් කරන්න", body: "බීජ, පොහොර, ශ්‍රමය සහ අනෙකුත් දේ සඳහා ඔබ වැය කරන මුදල ඇදගෙන හෝ ටයිප් කර ඇතුළත් කරන්න. සෑම වියදමක්ම සටහනේ දිස්වේ." },
+      { target: 'yp-cost-inputs', title: "ඔබේ වියදම් එකතු කරන්න", body: "බීජ, පොහොර, ශ්‍රමය සහ අනෙකුත් දේ සඳහා ඔබ වැය කරන මුදල ඇදගෙන හෝ ටයිප් කර ඇතුළත් කරන්න. සෑම වියදමක්ම සටහනේ දිස්වේ." },
       { target: 'yp-calc-yield-btn', title: "ඇස්තමේන්තුගත අස්වැන්න", body: "ඔබ ටයිප් කරන විටම ගණනය වේ: ඉඩම් ප්‍රමාණය × සාමාන්‍ය අස්වැන්න × පැළවීමේ අනුපාතය." },
       { target: 'yp-calc-price-btn', title: "ඔබේ සාධාරණ විකුණුම් මිල", body: "සියලු වියදම් සහ ඔබ තෝරාගත් ලාභය ආවරණය කරන කිලෝවක මිල. ඔබ ඕනෑම දෙයක් වෙනස් කරන විට එය සජීවීව යාවත්කාලීන වේ." },
     ],
@@ -50,7 +49,7 @@ const YP_TOUR_T = {
       { target: 'yp-land-size', title: 'உங்கள் நில அளவை உள்ளிடுங்கள்', body: 'நீங்கள் நடவு செய்யும் நிலத்தின் அளவு மற்றும் அலகைச் சேர்க்கவும்.' },
       { target: 'yp-germ-rate', title: 'முளைப்பு விகிதம்', body: 'ஒவ்வொரு விதையும் முளைக்காது — இயல்புநிலை 90%ஐ விட குறைவான அல்லது அதிகமான முளைப்பு விகிதத்தை எதிர்பார்த்தால் இதை மாற்றவும்.' },
       { target: 'yp-cost-inputs', title: "உங்கள் செலவுகளைச் சேர்க்கவும்", body: "விதை, உரம், உழைப்பு மற்றும் பிறவற்றுக்கு நீங்கள் செலவிடுவதை இழுத்து அல்லது தட்டச்சு செய்து உள்ளிடுங்கள். ஒவ்வொரு செலவும் விளக்கப்படத்தில் தோன்றும்." },
-      { target: 'yp-calc-yield-btn', title: "மதிப்பிடப்பட்ட அறுவடை", body: "நீங்கள் தட்டச்சு செய்யும்போதே கணக்கிடப்படும்: நில அளவு × வழக்கமான விளைச்சல் × முளைப்பு விகிதம்." },
+      { target: 'yp-calc-yield-btn', title: "மதிப்பிடப்பட்ட மகசூல்", body: "நீங்கள் தட்டச்சு செய்யும்போதே கணக்கிடப்படும்: நில அளவு × வழக்கமான விளைச்சல் × முளைப்பு விகிதம்." },
       { target: 'yp-calc-price-btn', title: "உங்கள் நியாயமான விற்பனை விலை", body: "எல்லாச் செலவுகளையும் நீங்கள் தேர்ந்த லாபத்தையும் ஈடுசெய்யும் ஒரு கிலோ விலை. எதை மாற்றினாலும் உடனே புதுப்பிக்கப்படும்." },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
@@ -122,9 +121,9 @@ const YP2 = {
     common: "බහුල බෝග", all: "සියලු බෝග",
     ownYield: "ඔබේ අස්වැන්න දැනටමත් දන්නවාද? එය මෙහි ඇතුළත් කරන්න (kg)", ownYieldHint: "ඉහත ඇස්තමේන්තුව භාවිතා කිරීමට හිස්ව තබන්න.",
     fair: "සාධාරණ විකුණුම් මිල", perKg: "කිලෝවකට · සියලු පිරිවැය සහ ඔබේ ලාභය ආවරණය කරයි",
-    idleT: "ඔබේ මිල මෙහි දිස්වේ", idleB: "බෝගයක් තෝරා, ඉඩම් ප්‍රමාණය ඇතුළත් කර, පිරිවැය එක් කරන්න.",
+    idleT: "ඔබේ මිල මෙහි දිස්වේ", idleB: "බෝගයක් තෝරා, ඉඩම් ප්‍රමාණය ඇතුළත් කර, පිරිවැය එකතු කරන්න.",
     harvest: "ඇස්තමේන්තුගත අස්වැන්න", profit: "අපේක්ෂිත ලාභය",
-    donut: "මුදල් යන්නේ කොහේටද", noCosts: "බෙදීම බැලීමට පිරිවැයක් එක් කරන්න.",
+    donut: "මුදල් යන්නේ කොහේටද", noCosts: "බෙදීම බැලීමට පිරිවැයක් එකතු කරන්න.",
     perKgT: "ඔබ විකුණන සෑම කිලෝවක්ම", breakEven: "පාඩු නොලබන මිල", cost: "පිරිවැය", gain: "ලාභය",
     market: "වෙළඳසැලේ ලැයිස්තුගත කරන්න", weather: "කාලගුණය පරීක්ෂා කරන්න", reset: "නැවත අරඹන්න",
   },
@@ -141,7 +140,7 @@ const YP2 = {
     harvest: "மதிப்பிடப்பட்ட மகசூல்", profit: "எதிர்பார்க்கப்படும் லாபம்",
     donut: "பணம் எங்கே செல்கிறது", noCosts: "பிரிவைக் காண ஒரு செலவைச் சேர்க்கவும்.",
     perKgT: "நீங்கள் விற்கும் ஒவ்வொரு கிலோவும்", breakEven: "நட்டமில்லா விலை", cost: "செலவு", gain: "லாபம்",
-    market: "சந்தையில் பட்டியலிடு", weather: "வானிலையைப் பார்க்கவும்", reset: "மீண்டும் தொடங்கு",
+    market: "சந்தையில் பட்டியலிடவும்", weather: "வானிலையைப் பார்க்கவும்", reset: "மீண்டும் தொடங்கவும்",
   },
 };
 
@@ -157,7 +156,7 @@ export default function YieldPrice({ lang }) {
   const t = T[lang] || T.en;
   const y = YP2[lang] || YP2.en;
   const ypTourT = YP_TOUR_T[lang] || YP_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(ypTourT);
 
   const [yf, setYf] = useState(DEFAULT_YIELD);
   const [pf, setPf] = useState(DEFAULT_PRICE);
@@ -401,13 +400,6 @@ export default function YieldPrice({ lang }) {
         </aside>
       </div>
 
-      <HelpButton label={ypTourT.needHelp} ariaLabel={ypTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={ypTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: ypTourT.next, back: ypTourT.back, skip: ypTourT.skip, done: ypTourT.done }}
-      />
     </div>
   );
 }

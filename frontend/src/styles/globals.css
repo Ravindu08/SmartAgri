@@ -36,26 +36,26 @@
   --yellow-dark: #F9A825;
 
   /* ── Core surfaces ── */
-  --bg: #E4DFC9;
-  --bg-soft: #D9D4BE;
-  --card: #EFEAD9;
+  --bg: #EEE6C8;
+  --bg-soft: #E4DAB4;
+  --card: #FAF4DE;
   --text: #1A2E1C;
   --text-mid: #374151;
-  --muted: #6B7280;
-  --border: #C2B898;
-  --border-soft: #D2C8A8;
+  --muted: #5A6371;
+  --border: #D1C08A;
+  --border-soft: #E0D3A6;
 
   /* ── Adaptive surfaces (used in farm/crop/auth cards) ── */
   --surface-1: rgba(0, 0, 0, 0.03);
   --surface-2: rgba(0, 0, 0, 0.05);
   --surface-hover: rgba(15, 90, 42, 0.07);
   --surface-border: rgba(0, 0, 0, 0.09);
-  --input-bg: #E4DFC9;
-  --input-border: #C2B898;
+  --input-bg: #F6EFD4;
+  --input-border: #D1C08A;
   --input-focus: #0F5A2A;
-  --nav-bg: rgba(239, 234, 217, 0.96);
-  --mobile-nav-bg: rgba(239, 234, 217, 0.99);
-  --modal-bg: #EFEAD9;
+  --nav-bg: rgba(250, 244, 222, 0.96);
+  --mobile-nav-bg: rgba(250, 244, 222, 0.99);
+  --modal-bg: #FAF4DE;
   --form-bg: rgba(46, 125, 50, 0.05);
   --about-section-bg: rgba(46, 125, 50, 0.03);
 
@@ -68,7 +68,7 @@
 
   /* ── Page gradient ── */
   --page-bg: radial-gradient(circle at top left, rgba(46, 125, 50, 0.07), transparent 35%),
-    linear-gradient(180deg, #E4DFC9 0%, #D9D4BE 100%);
+    linear-gradient(180deg, #EEE6C8 0%, #E4DAB4 100%);
 
   /* ── Semantic ── */
   --red: #DC2626;
@@ -95,8 +95,22 @@
     linear-gradient(rgba(2, 6, 23, 0.75), rgba(0, 0, 0, 0.75)),
     url('/src/assets/about-bg.png') center/cover no-repeat;
   --grad-farm-hero: linear-gradient(160deg, rgba(7, 58, 24, 0.93) 0%, rgba(15, 90, 42, 0.88) 55%, rgba(25, 77, 41, 0.84) 100%);
-  --grad-card: linear-gradient(145deg, #EFEAD9 0%, #E4DFC9 100%);
+  --grad-card: linear-gradient(145deg, #FAF4DE 0%, #F1E8C6 100%);
   --grad-yellow: linear-gradient(135deg, #FBC02D, #F9A825);
+
+  /* ── Farm palette (shared by the restyled pages) ── */
+  --sun: #F2B72B;
+  --sun-soft: rgba(242, 183, 43, 0.20);
+  --leaf: #2E9E4F;
+  --leaf-soft: rgba(46, 158, 79, 0.14);
+  --soil: #9A6234;
+  --soil-soft: rgba(154, 98, 52, 0.14);
+  --water: #2F7FA8;
+  --water-soft: rgba(47, 127, 168, 0.14);
+
+  /* ── Page width: one token for the restyled pages ── */
+  --page-w: 1720px;
+  --page-gutter: clamp(16px, 2.6vw, 44px);
 
   /* ── Shape ── */
   --radius: 20px;
@@ -112,12 +126,12 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0d1117;
-  --bg-soft: #161b22;
-  --card: #1c2432;
+  --bg: #0A130E;
+  --bg-soft: #0F1D15;
+  --card: #15261B;
   --text: #f0f6fc;
   --text-mid: #cdd9e5;
-  --muted: #8b949e;
+  --muted: #A9B3AC;
   --border: rgba(255, 255, 255, 0.13);
   --border-soft: rgba(255, 255, 255, 0.07);
 
@@ -128,9 +142,9 @@
   --input-bg: rgba(255, 255, 255, 0.04);
   --input-border: rgba(255, 255, 255, 0.14);
   --input-focus: #7cc576;
-  --nav-bg: rgba(10, 15, 24, 0.92);
-  --mobile-nav-bg: rgba(10, 15, 24, 0.98);
-  --modal-bg: #1c2432;
+  --nav-bg: rgba(8, 17, 12, 0.92);
+  --mobile-nav-bg: rgba(8, 17, 12, 0.98);
+  --modal-bg: #15261B;
   --form-bg: rgba(4, 10, 20, 0.40);
   --about-section-bg: rgba(255, 255, 255, 0.02);
 
@@ -140,7 +154,7 @@
   --accent-text: #07210d;
 
   --page-bg: radial-gradient(circle at top left, rgba(124, 197, 118, 0.12), transparent 35%),
-    linear-gradient(180deg, #060b16 0%, #0d172c 100%);
+    linear-gradient(180deg, #07100B 0%, #0D1C13 100%);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30), 0 1px 2px rgba(0, 0, 0, 0.20);
   --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.35), 0 2px 6px rgba(0, 0, 0, 0.20);
@@ -158,6 +172,15 @@
   --green-primary: #7cc576;
   --green-dark: #5ca45a;
   --green-mid: #86efac;
+
+  --sun: #F6C453;
+  --sun-soft: rgba(246, 196, 83, 0.16);
+  --leaf: #6FCF8A;
+  --leaf-soft: rgba(111, 207, 138, 0.14);
+  --soil: #D9A066;
+  --soil-soft: rgba(217, 160, 102, 0.16);
+  --water: #6DB8DE;
+  --water-soft: rgba(109, 184, 222, 0.16);
 }
 
 /* ML-page action buttons: now have light-green bg in dark mode, need dark text for contrast */
@@ -181,7 +204,7 @@
 
 /* ── Dark mode body ── */
 [data-theme="dark"] body {
-  background: linear-gradient(180deg, #0b1220 0%, #0f172a 100%);
+  background: linear-gradient(180deg, #08110C 0%, #0D1B12 100%);
   color: var(--text);
 }
 
@@ -241,7 +264,7 @@ select option {
 }
 
 [data-theme="dark"] select option {
-  background-color: #1c2432;
+  background-color: #15261B;
   color: #f0f6fc;
 }
 
@@ -678,4 +701,10 @@ select option {
   --notif-task-bg: rgba(76, 29, 149, 0.14);
   --notif-task-border: rgba(196, 181, 253, 0.28);
   --notif-task-color: #c4b5fd;
+}
+/* One page width for the restyled pages (replaces the old 1320px column). */
+.page-wrap {
+  width: min(var(--page-w), 100%);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }

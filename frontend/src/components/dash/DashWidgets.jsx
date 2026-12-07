@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useCountUp } from '../../hooks/useCountUp';
 import '../../styles/dashboard.css';
+import { formatLongDate } from '../../utils/formatDate';
 
 // Shared, animated building blocks for the Land Owner, Trader and Admin
 // dashboards: a greeting banner, a progress ring, a segmented pipeline bar and
@@ -11,7 +12,6 @@ const GREETINGS = {
   si: { morning: 'සුභ උදෑසනක්', afternoon: 'සුභ දහවලක්', evening: 'සුභ සන්ධ්‍යාවක්' },
   ta: { morning: 'காலை வணக்கம்', afternoon: 'மதிய வணக்கம்', evening: 'மாலை வணக்கம்' },
 };
-const DATE_LOCALE = { en: 'en-GB', si: 'si-LK', ta: 'ta-LK' };
 const DAY_ICON = { morning: '🌅', afternoon: '☀️', evening: '🌙' };
 
 function partOfDay() {
@@ -25,9 +25,7 @@ function partOfDay() {
 export function DashHero({ name, lang = 'en', tagline, children, tone = 'green' }) {
   const part = partOfDay();
   const greeting = (GREETINGS[lang] || GREETINGS.en)[part];
-  const date = new Date().toLocaleDateString(DATE_LOCALE[lang] || 'en-GB', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-  });
+  const date = formatLongDate(new Date(), lang, { year: true });
   return (
     <section className={`dash-hero dash-hero--${tone}`}>
       <span className="dash-hero__blob dash-hero__blob--a" aria-hidden="true" />

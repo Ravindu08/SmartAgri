@@ -5,10 +5,10 @@ import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import CountUp from '../../components/CountUp';
 import { relativeTime } from '../../utils/relativeTime';
-import SpotlightTour from '../../components/tour/SpotlightTour';
-import HelpButton from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, PipelineBar, ProgressRing } from '../../components/dash/DashWidgets';
+import { singularUnit } from '../../utils/labels';
 
 const TR_TOUR_T = {
   en: {
@@ -25,7 +25,7 @@ const TR_TOUR_T = {
       { target: 'tr-checklist', title: 'ආරම්භ කිරීම', body: 'ඔබේ පළමු ඇණවුමේ සිට පළමු සම්පූර්ණ මිලදී ගැනීම දක්වා මාර්ගය.' },
       { target: 'tr-quick-actions', title: 'ඉක්මන් ක්‍රියා', body: 'ඉල්ලීම්, ඇණවුම් හෝ ගනුදෙනු ඉතිහාසය වෙත සෘජුවම යන්න.' },
       { target: 'tr-recent-activity', title: 'මෑත ක්‍රියාකාරකම්', body: 'ඔබේ නවතම ඇණවුම් මෙහි දිස්වේ — විස්තර සඳහා ඇණවුම් හෝ ඉතිහාසය වෙත කෙලින්ම යාමට එකක් තට්ටු කරන්න.' },
-      { target: 'tr-notif-bell', title: 'දැනුම්දීම් ලබාගන්න', body: 'ඇණවුම් තහවුරු කිරීම් සහ බෙදාහැරීමේ යාවත්කාලීන කිරීම් මෙහි එයි.' },
+      { target: 'tr-notif-bell', title: 'දැනුම්දීම් ලබාගන්න', body: 'ඇණවුම් තහවුරු කිරීම් සහ භාර දීමේ යාවත්කාලීන කිරීම් මෙහි එයි.' },
     ],
     next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
   },
@@ -34,7 +34,7 @@ const TR_TOUR_T = {
       { target: 'tr-checklist', title: 'தொடங்குதல்', body: 'உங்கள் முதல் ஆர்டரிலிருந்து முதல் முழுமையான வாங்குதல் வரையிலான பாதை.' },
       { target: 'tr-quick-actions', title: 'விரைவு செயல்கள்', body: 'கோரிக்கைகள், ஆர்டர்கள் அல்லது பரிவர்த்தனை வரலாற்றுக்கு நேரடியாகச் செல்லுங்கள்.' },
       { target: 'tr-recent-activity', title: 'சமீபத்திய செயல்பாடு', body: 'உங்கள் சமீபத்திய ஆர்டர்கள் இங்கே தோன்றும் — விவரங்களுக்கு ஆர்டர்கள் அல்லது வரலாற்றுக்கு நேரடியாகச் செல்ல ஒன்றைத் தட்டவும்.' },
-      { target: 'tr-notif-bell', title: 'அறிவிப்புகளைப் பெறுங்கள்', body: 'ஆர்டர் உறுதிப்படுத்தல்கள் மற்றும் டெலிவரி புதுப்பிப்புகள் இங்கே வரும்.' },
+      { target: 'tr-notif-bell', title: 'அறிவிப்புகளைப் பெறுங்கள்', body: 'ஆர்டர் உறுதிப்படுத்தல்கள் மற்றும் விநியோகப் புதுப்பிப்புகள் இங்கே வரும்.' },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
   },
@@ -42,8 +42,8 @@ const TR_TOUR_T = {
 
 const TR_CHECKLIST_T = {
   en: { title: 'Getting started', placeOrder: 'Place your first order', getConfirmed: 'Get an order confirmed', trackDelivery: 'Track a delivery', completeTxn: 'Complete a transaction', dismissAria: 'Dismiss checklist' },
-  si: { title: 'ආරම්භ කිරීම', placeOrder: 'ඔබේ පළමු ඇණවුම දෙන්න', getConfirmed: 'ඇණවුමක් තහවුරු කරගන්න', trackDelivery: 'බෙදාහැරීමක් නිරීක්ෂණය කරන්න', completeTxn: 'ගනුදෙනුවක් සම්පූර්ණ කරන්න', dismissAria: 'පරීක්ෂා ලැයිස්තුව සඟවන්න' },
-  ta: { title: 'தொடங்குதல்', placeOrder: 'உங்கள் முதல் ஆர்டரை வையுங்கள்', getConfirmed: 'ஆர்டரை உறுதிப்படுத்துங்கள்', trackDelivery: 'டெலிவரியைக் கண்காணிக்கவும்', completeTxn: 'பரிவர்த்தனையை முடிக்கவும்', dismissAria: 'பட்டியலை மறைக்கவும்' },
+  si: { title: 'ආරම්භ කිරීම', placeOrder: 'ඔබේ පළමු ඇණවුම දෙන්න', getConfirmed: 'ඇණවුමක් තහවුරු කරගන්න', trackDelivery: 'භාර දීමක් නිරීක්ෂණය කරන්න', completeTxn: 'ගනුදෙනුවක් සම්පූර්ණ කරන්න', dismissAria: 'පරීක්ෂා ලැයිස්තුව සඟවන්න' },
+  ta: { title: 'தொடங்குதல்', placeOrder: 'உங்கள் முதல் ஆர்டரை வையுங்கள்', getConfirmed: 'ஆர்டரை உறுதிப்படுத்துங்கள்', trackDelivery: 'விநியோகத்தைக் கண்காணிக்கவும்', completeTxn: 'பரிவர்த்தனையை முடிக்கவும்', dismissAria: 'பட்டியலை மறைக்கவும்' },
 };
 
 const T = {
@@ -67,7 +67,7 @@ const T = {
     quickActions: 'ඉක්මන් ක්‍රියා', browseMarket: 'වෙළඳසැල බලන්න',
     browseMarketDesc: 'මිලදී ගත හැකි බෝග සහ නිෂ්පාදන සොයන්න',
     viewRequests: 'පොරොත්තුවෙන් ඇති ඇණවුම්', viewRequestsDesc: 'විකුණුම්කරු තහවුරු කිරීමට රැඳෙන ඇණවුම්',
-    viewOrders: 'ක්‍රියාත්මක ඇණවුම්', viewOrdersDesc: 'තහවුරු කළ සහ බෙදාහැරීමේ අදියරේ ඇති ඇණවුම්',
+    viewOrders: 'ක්‍රියාත්මක ඇණවුම්', viewOrdersDesc: 'තහවුරු කළ සහ භාර දීමේ අදියරේ ඇති ඇණවුම්',
     viewHistory: 'ගනුදෙනු ඉතිහාසය', viewHistoryDesc: 'පසුගිය ගනුදෙනු බලන්න',
     recentActivity: 'මෑත ක්‍රියාකාරකම්', noActivity: 'මෑත ක්‍රියාකාරකම් නොමැත.',
     Pending: 'පොරොත්තුවෙන්', Confirmed: 'තහවුරු', Delivered: 'භාර දුන්',
@@ -77,7 +77,7 @@ const T = {
     welcome: 'மீண்டும் வருக', trader: 'வணிகர்',
     statsRequests: 'நிலுவை ஆர்டர்கள்', statsOrders: 'செயலில் ஆர்டர்கள்',
     statsActive: 'மொத்த செயலில்', statsCompleted: 'முடிந்தவை',
-    quickActions: 'விரைவு செயல்கள்', browseMarket: 'சந்தையை உலாவுக',
+    quickActions: 'விரைவு செயல்கள்', browseMarket: 'சந்தையை உலாவவும்',
     browseMarketDesc: 'வாங்கக் கிடைக்கும் பயிர்கள் மற்றும் பொருட்களைக் கண்டறியவும்',
     viewRequests: 'நிலுவை ஆர்டர்கள்', viewRequestsDesc: 'விற்பனையாளர் உறுதிக்காகக் காத்திருக்கும் ஆர்டர்கள்',
     viewOrders: 'செயலில் ஆர்டர்கள்', viewOrdersDesc: 'உறுதிப்படுத்தப்பட்ட மற்றும் விநியோகத்தில் உள்ள ஆர்டர்கள்',
@@ -133,8 +133,8 @@ export default function TraderDashboard() {
   }));
 
   const tourT = TR_TOUR_T[lang] || TR_TOUR_T.en;
+  useHelpTour(tourT);
   const checklistT = TR_CHECKLIST_T[lang] || TR_CHECKLIST_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
   const checklistItems = [
     { id: 'firstOrder', label: checklistT.placeOrder, done: myOrders.length > 0, href: '/marketplace' },
     { id: 'confirmed', label: checklistT.getConfirmed, done: myOrders.some(o => o.status !== 'Pending'), href: '/trader/orders' },
@@ -284,9 +284,9 @@ export default function TraderDashboard() {
                       <div style={{ fontSize: '14px', color: 'var(--muted)' }}>
                         {item.requested_quantity} {item.unit ?? 'kg'}
                         {item.agreed_price
-                          ? ` · Rs. ${item.agreed_price}/${item.unit ?? 'kg'}`
+                          ? ` · Rs. ${item.agreed_price}/${singularUnit(item.unit ?? 'kg')}`
                           : item.proposed_price
-                          ? ` · Rs. ${item.proposed_price}/${item.unit ?? 'kg'}`
+                          ? ` · Rs. ${item.proposed_price}/${singularUnit(item.unit ?? 'kg')}`
                           : ''}
                         {' · from '}{item.seller_name}
                       </div>
@@ -311,13 +311,6 @@ export default function TraderDashboard() {
         </div>
       </div>
 
-      <HelpButton label={tourT.needHelp} ariaLabel={tourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={tourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: tourT.next, back: tourT.back, skip: tourT.skip, done: tourT.done }}
-      />
 
     </div>
   );

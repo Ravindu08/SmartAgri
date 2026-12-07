@@ -3,6 +3,8 @@ import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
+import { formatDateTime } from '../../utils/formatDate';
+import { activityText } from '../../utils/labels';
 
 const PAGE_SIZE = 15;
 
@@ -44,7 +46,8 @@ export default function AdminActivity() {
   const filtered = activity.filter(a => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return a.action?.toLowerCase().includes(q)
+    return activityText(a, lang).toLowerCase().includes(q)
+      || a.action?.toLowerCase().includes(q)
       || a.details?.toLowerCase().includes(q)
       || a.user_name?.toLowerCase().includes(q)
       || a.actor_name?.toLowerCase().includes(q)
@@ -80,20 +83,18 @@ export default function AdminActivity() {
               }}>
                 {ACTION_ICON[a.action] || '📋'}
               </div>
-              <div style={{ flex: 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
-                  <div>
+              <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
+                  <div style={{ minWidth: 0 }}>
                     <span style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text)' }}>
-                      {a.action.replace(/_/g, ' ')}
+                      {activityText(a, lang)}
                     </span>
-                    {a.entity_type && <span style={{ fontSize: '14px', color: '#7c3aed', marginLeft: '8px', padding: '1px 6px', background: '#7c3aed18', borderRadius: '4px' }}>{a.entity_type}</span>}
                   </div>
-                  <span style={{ fontSize: '14px', color: 'var(--muted)', whiteSpace: 'nowrap' }}>{new Date(a.created_at).toLocaleString()}</span>
+                  <span style={{ fontSize: '14px', color: 'var(--muted)', whiteSpace: 'nowrap' }}>{formatDateTime(a.created_at)}</span>
                 </div>
-                {a.details && <div style={{ fontSize: '15px', color: 'var(--muted)', marginTop: '2px' }}>{a.details}</div>}
                 <div style={{ fontSize: '14px', color: 'var(--muted)', marginTop: '4px' }}>
                   {a.user_id && <span>{a.user_name || `${t.user}${a.user_id}`}</span>}
-                  {a.actor_id && <span style={{ marginLeft: '8px' }}>{a.actor_name ? `· ${a.actor_name}` : `${t.byAdmin}${a.actor_id}`}</span>}
+                  {a.actor_id && <span style={{ marginLeft: a.user_id ? '8px' : 0 }}>{a.actor_name ? `${a.user_id ? '· ' : ''}${a.actor_name}` : `${t.byAdmin}${a.actor_id}`}</span>}
                 </div>
               </div>
             </div>

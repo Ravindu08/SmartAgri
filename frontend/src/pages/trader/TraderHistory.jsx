@@ -4,8 +4,9 @@ import useSWR from 'swr';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
+import { formatDate } from '../../utils/formatDate';
+import { singularUnit } from '../../utils/labels';
 
 const TRH_TOUR_T = {
   en: {
@@ -37,7 +38,7 @@ const TRH_TOUR_T = {
 const RATE_T = {
   en: { rate: 'Rate the seller', rated: 'Rated' },
   si: { rate: 'විකුණුම්කරුට ඇගයීමක් දෙන්න', rated: 'ඇගයුවා' },
-  ta: { rate: 'விற்பனையாளரை மதிப்பிடு', rated: 'மதிப்பிடப்பட்டது' },
+  ta: { rate: 'விற்பனையாளரை மதிப்பிடவும்', rated: 'மதிப்பிடப்பட்டது' },
 };
 
 const T = {
@@ -66,7 +67,7 @@ const T = {
   ta: {
     title: 'பரிவர்த்தனை வரலாறு', subtitle: 'உங்கள் அனைத்துப் பரிவர்த்தனைகளின் பதிவு',
     noHistory: 'பரிவர்த்தனை வரலாறு இல்லை.', noHistorySub: 'முடிந்த மற்றும் ரத்தான ஆர்டர்கள் இங்கே தோன்றும்.',
-    goToMarket: 'சந்தையை உலாவுக',
+    goToMarket: 'சந்தையை உலாவவும்',
     crop: 'பயிர்', qty: 'அளவு', price: 'அலகு விலை', totalSpent: 'மொத்த செலவு',
     seller: 'விற்பனையாளர்', orderedOn: 'தேதி', status: 'நிலை',
     Completed: 'முடிந்தது', Cancelled: 'ரத்து', Rejected: 'நிராகரிக்கப்பட்டது',
@@ -106,7 +107,7 @@ export default function TraderHistory() {
     [historyOrders, filter],
   );
   const trhTourT = TRH_TOUR_T[lang] || TRH_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(trhTourT);
 
   const completedOrders = historyOrders.filter(o => o.status === 'Completed');
   const totalValue      = completedOrders.reduce((sum, o) => sum + ((o.agreed_price || o.proposed_price || 0) * (o.requested_quantity || 0)), 0);
@@ -254,9 +255,9 @@ export default function TraderHistory() {
                   <div style={{ fontSize: '14px', color: 'var(--muted)', marginTop: '2px' }}>
                     {order.seller_name} ·{' '}
                     {order.updated_at
-                      ? new Date(order.updated_at).toLocaleDateString()
+                      ? formatDate(order.updated_at)
                       : order.created_at
-                      ? new Date(order.created_at).toLocaleDateString()
+                      ? formatDate(order.created_at)
                       : '—'}
                   </div>
                   {/* Rating and the receipt live on the marketplace's history tab */}
@@ -270,7 +271,7 @@ export default function TraderHistory() {
                 </div>
                 <div style={{ fontSize: '16px', color: 'var(--text)' }}>{order.requested_quantity} {order.unit ?? 'kg'}</div>
                 <div style={{ fontSize: '16px', color: 'var(--text)' }}>
-                  {price ? `Rs. ${price}/${order.unit ?? 'kg'}` : '—'}
+                  {price ? `Rs. ${price}/${singularUnit(order.unit ?? 'kg')}` : '—'}
                 </div>
                 <div style={{ fontSize: '16px', fontWeight: 600, color: order.status === 'Completed' ? 'var(--green)' : 'var(--muted)' }}>
                   {order.status === 'Completed' ? `Rs. ${total}` : '—'}
@@ -289,13 +290,6 @@ export default function TraderHistory() {
         </div>
       )}
 
-      <HelpButton label={trhTourT.needHelp} ariaLabel={trhTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={trhTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: trhTourT.next, back: trhTourT.back, skip: trhTourT.skip, done: trhTourT.done }}
-      />
     </div>
   );
 }
