@@ -64,7 +64,7 @@ export default function AdminLayout() {
   return (
     <>
       <Navbar />
-      <div className="lo-shell">
+      <div className="lo-shell lo-shell--admin">
       {sidebarOpen && <div className="lo-sidebar-overlay" onClick={() => setSidebarOpen(false)} />}
       {/* Admin sidebar — reuses lo-sidebar CSS but with admin accent color */}
       <aside className={`lo-sidebar${sidebarOpen ? ' lo-sidebar--open' : ''}`} style={{ '--sidebar-accent': '#7c3aed' }}>

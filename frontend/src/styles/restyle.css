@@ -217,3 +217,32 @@
 
 /* Trader order / request / history cards */
 .fx-card { border-left: 4px solid var(--leaf) !important; min-width: 0; }
+
+/* ───────── Admin pages (violet accent) ───────── */
+.lo-shell--admin { --adm: #7c3aed; }
+.lo-shell--admin .lo-content h2 {
+  position: relative;
+  padding-left: 14px;
+  overflow-wrap: anywhere;
+}
+.lo-shell--admin .lo-content h2::before {
+  content: '';
+  position: absolute; left: 0; top: 0.12em; bottom: 0.12em;
+  width: 5px; border-radius: 4px;
+  background: linear-gradient(180deg, var(--adm), var(--leaf));
+}
+.lo-shell--admin .fx-card { border-left: 4px solid var(--adm) !important; }
+.lo-shell--admin table thead tr,
+.lo-shell--admin table thead {
+  background: color-mix(in srgb, var(--adm) 10%, var(--surface, transparent)) !important;
+}
+.lo-shell--admin table thead th { color: color-mix(in srgb, var(--adm) 60%, var(--text)) !important; }
+.lo-shell--admin table tbody tr { transition: background .15s; }
+.lo-shell--admin table tbody tr:nth-child(even) { background: color-mix(in srgb, var(--adm) 4%, transparent); }
+.lo-shell--admin table tbody tr:hover { background: color-mix(in srgb, var(--adm) 9%, transparent); }
+.lo-shell--admin .dash-row {
+  padding-left: 12px !important; padding-right: 12px !important;
+  border-radius: 10px; transition: background .15s;
+}
+.lo-shell--admin .dash-row:hover { background: color-mix(in srgb, var(--adm) 8%, transparent); }
+.lo-shell--admin .dash-row:nth-child(even) { background: color-mix(in srgb, var(--adm) 4%, transparent); }
