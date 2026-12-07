@@ -351,7 +351,7 @@ export default function About({ lang }) {
               <div className="about-contact-icon">📧</div>
               <div className="about-contact-label">{t.contactEmail}</div>
               <a className="about-contact-value" href="mailto:admin.smartagri@gmail.com">
-                hello@<wbr />smartagri.lk
+                admin.smartagri<wbr />@gmail.com
               </a>
             </div>
             <div className="about-contact-card">

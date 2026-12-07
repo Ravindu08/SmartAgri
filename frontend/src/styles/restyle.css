@@ -246,3 +246,27 @@
 }
 .lo-shell--admin .dash-row:hover { background: color-mix(in srgb, var(--adm) 8%, transparent); }
 .lo-shell--admin .dash-row:nth-child(even) { background: color-mix(in srgb, var(--adm) 4%, transparent); }
+
+/* ── Public pages: About ─────────────────────────────────────────────────── */
+.about-page .about-body { max-width: var(--page-w); padding-inline: var(--page-gutter); }
+.about-page .about-section-sub { max-width: 720px; }
+.about-page .about-modules {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 14px;
+}
+.about-page .about-module-card { border-left: 5px solid var(--leaf); min-width: 0; }
+.about-page .about-module-card:nth-child(4n+2) { border-left-color: var(--sun); }
+.about-page .about-module-card:nth-child(4n+3) { border-left-color: var(--water); }
+.about-page .about-module-card:nth-child(4n+4) { border-left-color: var(--soil); }
+.about-page .about-tech-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); }
+.about-page .about-impact-card { border-top: 4px solid var(--leaf); }
+.about-page .about-impact-card:nth-child(2) { border-top-color: var(--sun); }
+.about-page .about-impact-card:nth-child(3) { border-top-color: var(--water); }
+.about-page .about-impact-card:nth-child(4) { border-top-color: var(--soil); }
+.about-page .about-team-card { border-top: 4px solid var(--leaf); }
+.about-page .about-team-card:nth-child(2) { border-top-color: var(--sun); }
+.about-page .about-team-card:nth-child(3) { border-top-color: var(--water); }
+.about-page .about-team-card:nth-child(4) { border-top-color: var(--soil); }
+.about-page .about-contact-value { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .about-page .about-body { padding-inline: 14px; } }
