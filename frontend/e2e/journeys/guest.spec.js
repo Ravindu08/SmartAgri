@@ -15,7 +15,7 @@ test('guest: language switch keeps the theme and typed filters, then signs in', 
   await page.getByRole('button', { name: 'Switch to dark mode' }).first().click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'සිං', exact: true }).first().click();
-  // <html lang> is not updated yet (audit X-8), so read the active button.
+  await expect(page.locator('html')).toHaveAttribute('lang', 'si');
   await expect(page.locator('.snav__lang button.on').first()).toHaveText('සිං');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 

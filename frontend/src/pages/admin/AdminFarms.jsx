@@ -4,6 +4,9 @@ import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
+import { formatDate } from '../../utils/formatDate';
+import { DISTRICT_LABELS } from '../../data/translations';
+import { sizeUnitLabel } from '../../data/farmOptions';
 
 const PAGE_SIZE = 10;
 
@@ -82,10 +85,10 @@ export default function AdminFarms() {
             {pageFarms.map(f => (
               <tr key={f.id} style={{ borderBottom: '1px solid var(--border)' }}>
                 <td style={{ padding: '12px 16px', fontWeight: 600, fontSize: '16px', color: 'var(--text)' }}>🌾 {f.name}</td>
-                <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>{f.district}</td>
-                <td style={{ padding: '12px 16px', fontSize: '15px' }}>{f.size} {f.size_unit}</td>
+                <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>{DISTRICT_LABELS[lang]?.[f.district] || f.district}</td>
+                <td style={{ padding: '12px 16px', fontSize: '15px' }}>{f.size} {sizeUnitLabel(f.size_unit, lang)}</td>
                 <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>{f.owner_name || `#${f.owner_id}`}</td>
-                <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--muted)' }}>{f.created_at ? new Date(f.created_at).toLocaleDateString() : '—'}</td>
+                <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--muted)' }}>{f.created_at ? formatDate(f.created_at) : '—'}</td>
               </tr>
             ))}
             {filtered.length === 0 && <tr><td colSpan={5} style={{ padding: '32px', textAlign: 'center', color: 'var(--muted)' }}>{t.noFarms}</td></tr>}

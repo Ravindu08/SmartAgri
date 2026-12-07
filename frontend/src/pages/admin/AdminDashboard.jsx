@@ -6,6 +6,8 @@ import { SkeletonStatCards } from '../../components/Skeleton';
 import { useCountUp } from '../../hooks/useCountUp';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { BarList, DashHero, ProgressRing } from '../../components/dash/DashWidgets';
+import { formatDateTime } from '../../utils/formatDate';
+import { activityText } from '../../utils/labels';
 
 const ADMIN_TOUR_T = {
   en: {
@@ -175,11 +177,10 @@ export default function AdminDashboard() {
             <div key={a.id} className="dash-row" style={{ '--i': i, padding: '12px 20px', borderBottom: '1px solid var(--border)', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
               <span style={{ fontSize: '21px' }}>📋</span>
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text)' }}>{a.action.replace(/_/g, ' ')}</div>
-                {a.details && <div style={{ fontSize: '15px', color: 'var(--muted)' }}>{a.details}</div>}
+                <div style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text)' }}>{activityText(a, lang)}</div>
               </div>
               <div style={{ fontSize: '14px', color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-                {new Date(a.created_at).toLocaleString()}
+                {formatDateTime(a.created_at)}
               </div>
             </div>
           ))

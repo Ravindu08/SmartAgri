@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../utils/labels';
 import { useEffect, useState } from 'react';
 import useDialogDismiss from '../../hooks/useDialogDismiss';
 import { Link, useNavigate, useParams } from 'react-router';
@@ -8,6 +9,7 @@ import { useApp } from '../../context/AppContext';
 import { getCropLabel } from '../../data/cropData';
 import { LAND_T, CROP_STATUS_LABELS } from '../../data/translations';
 import Toast from '../../components/Toast';
+import { formatDate } from '../../utils/formatDate';
 
 function resolveCultStatus(match) {
   if (!match) return null;
@@ -99,7 +101,7 @@ export default function CropDetails() {
           <div>
             <p className="section__label">{t.cropDetailsLabel}</p>
             <h1>{getCropLabel(crop.crop_name, lang)}</h1>
-            <p className="crop-detail-header__meta">{getCropLabel(crop.crop_type, lang)}</p>
+            <p className="crop-detail-header__meta">{categoryLabel(getCropLabel(crop.crop_type, lang), lang)}</p>
           </div>
           <span className={`crop-card__status-badge crop-card__status-badge--${statusCls}`}>
             {displayStatus}
@@ -118,7 +120,7 @@ export default function CropDetails() {
             </div>
             <div className="detail-row">
               <span className="detail-row__label">{t.cropTypeRow}</span>
-              <span className="detail-row__value">{getCropLabel(crop.crop_type, lang)}</span>
+              <span className="detail-row__value">{categoryLabel(getCropLabel(crop.crop_type, lang), lang)}</span>
             </div>
             <div className="detail-row">
               <span className="detail-row__label">{t.statusRow}</span>
@@ -127,13 +129,13 @@ export default function CropDetails() {
             <div className="detail-row">
               <span className="detail-row__label">{t.startedLabel}</span>
               <span className="detail-row__value">
-                {crop.planting_date ? new Date(crop.planting_date).toLocaleDateString() : '—'}
+                {crop.planting_date ? formatDate(crop.planting_date) : '—'}
               </span>
             </div>
             <div className="detail-row">
               <span className="detail-row__label">{t.expectedHarvestRow}</span>
               <span className="detail-row__value">
-                {crop.expected_harvest_date ? new Date(crop.expected_harvest_date).toLocaleDateString() : '—'}
+                {crop.expected_harvest_date ? formatDate(crop.expected_harvest_date) : '—'}
               </span>
             </div>
           </div>

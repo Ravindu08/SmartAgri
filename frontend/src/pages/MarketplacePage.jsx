@@ -23,6 +23,8 @@ import {
 import '../styles/marketplace.css';
 import '../styles/marketplace-motion.css';
 import { useHelpTour } from '../components/tour/HelpProvider';
+import { formatDate, formatDayMonth } from '../utils/formatDate';
+import { singularUnit } from '../utils/labels';
 
 // ── constants ─────────────────────────────────────────────────────────────────
 const ORDER_STATUS_FLOW = ['Pending', 'Confirmed', 'Delivered', 'Completed'];
@@ -142,8 +144,8 @@ const M = {
     actAs: 'ලෙස ක්‍රියා කිරීම', loggedInRole: 'මෙම භූමිකාවට පිවිසී ඇත.',
     agriProduct: 'කෘෂි නිෂ්පාදනය', loginLink: 'පිවිසෙන්න', registerLink: 'ලියාපදිංචි වන්න',
     demoWarning: '⚠️ ඔබ ආගන්තුකයෙකු ලෙස පිරික්සමින් සිටී. මිලදී ගැනීමට හෝ නිෂ්පාදන ලැයිස්තුගත කිරීමට පිවිසෙන්න හෝ ලියාපදිංචි වන්න.',
-    addListingTitle: 'බෝග ලැයිස්තුවක් එක් කරන්න', addListingSub: 'වෙළෙන්දන්ට බලා මිලදී ගැනීමට ඔබේ අස්වැන්න ලැයිස්තුගත කරන්න.',
-    addProductTitle: 'නිෂ්පාදන ලැයිස්තුව එක් කරන්න', addProductSub: 'පොහොර, කෘමිනාශක, බීජ හෝ වෙනත් කෘෂි ද්‍රව්‍ය ලැයිස්තුගත කරන්න.',
+    addListingTitle: 'බෝග ලැයිස්තුවක් එකතු කරන්න', addListingSub: 'වෙළෙන්දන්ට බලා මිලදී ගැනීමට ඔබේ අස්වැන්න ලැයිස්තුගත කරන්න.',
+    addProductTitle: 'නිෂ්පාදන ලැයිස්තුව එකතු කරන්න', addProductSub: 'පොහොර, කෘමිනාශක, බීජ හෝ වෙනත් කෘෂි ද්‍රව්‍ය ලැයිස්තුගත කරන්න.',
     cropName: 'බෝග නම', productName: 'නිෂ්පාදන නම', cropType: 'බෝග වර්ගය', productCategory: 'කාණ්ඩය',
     quantity: 'ප්‍රමාණය', unit: 'ඒකකය', pricePerUnit: 'මිල / ඒකකය (රු.)',
     location: 'ස්ථානය', description: 'විස්තරය',
@@ -152,9 +154,9 @@ const M = {
     requiredFields: 'නම, ප්‍රමාණය සහ මිල අවශ්‍යයි.',
     listed: 'වෙළඳසැලේ ලැයිස්තුගත කරන ලදී.',
     yourListing: 'ඔබේ ලැයිස්තුව', cannotBuyOwn: 'ඔබේම ලැයිස්තුව මිලදී ගත නොහැක',
-    noListingsOwner: 'ලැයිස්තු නොමැත. ඉහතින් ඔබේ පළමු ලැයිස්තුව එක් කරන්න.',
+    noListingsOwner: 'ලැයිස්තු නොමැත. ඉහතින් ඔබේ පළමු ලැයිස්තුව එකතු කරන්න.',
     noListingsTrader: 'තවම බෝග ලැයිස්තුගත කර නැත. ඉක්මනින් නැවත බලන්න.',
-    noProductsTrader: 'නිෂ්පාදන නොමැත. ඉහතින් ඔබේ පළමු නිෂ්පාදනය එක් කරන්න.',
+    noProductsTrader: 'නිෂ්පාදන නොමැත. ඉහතින් ඔබේ පළමු නිෂ්පාදනය එකතු කරන්න.',
     noProductsOwner: 'තවම කෘෂි නිෂ්පාදන ලැයිස්තුගත කර නැත. ඉක්මනින් නැවත බලන්න.',
     loadingCrops: 'ලැයිස්තු පූරණය වෙමින්…',
     sendRequest: 'මිලදී ගැනීමේ ඉල්ලීම යවන්න', sendBuyRequest: 'මිලදී ගැනීමේ ඉල්ලීම යවන්න',
@@ -163,7 +165,7 @@ const M = {
     estimatedTotal: 'ඇස්තමේන්තුගත මුළු මුදල',
     available: 'ලබා ගත හැකි', soldLabel: 'විකිණී', reservedLabel: 'වෙන් කළ',
     ownerTabs: ['මගේ ලැයිස්තු', 'පිරික්සන්න', 'ලැබෙන ඇණවුම්', 'ඉතිහාසය', 'මගේ මිලදී ගැනීම්'],
-    buyersOfCrops: 'බෝග මිලදී ගන්නේ වෙළෙන්දන්ය.', buyersOfProducts: 'කෘෂි ද්‍රව්‍ය මිලදී ගන්නේ ඉඩම් හිමියන්ය.',
+    buyersOfCrops: 'බෝග මිලදී ගන්නේ වෙළෙන්දන්ය.', buyersOfProducts: 'කෘෂි ද්‍රව්‍ය මිලදී ගන්නේ ඉඩම් හිමිකරුවන්ය.',
     traderTabs: ['පිරික්සන්න', 'මගේ නිෂ්පාදන', 'මගේ ඇණවුම්', 'ඉතිහාසය', 'එන ඉල්ලීම්'],
     availableCrops: 'බෝග ලැයිස්තු', availableProducts: 'කෘෂි නිෂ්පාදන',
     loadingOrders: 'ඇණවුම් පූරණය වෙමින්…',
@@ -178,7 +180,7 @@ const M = {
     yourNote: 'ඔබේ සටහන…', yourCounter: 'ප්‍රති-දීමනා මිල (අත්‍යවශ්‍ය නොවේ)',
     saving: 'සුරකිමින්…', save: 'යවන්න',
     deleteListing: 'මකන්න', deleteConfirm: 'මෙම ලැයිස්තුව මකන්නද? මෙය ආපසු හැරවිය නොහැක.',
-    archiveListing: 'සංරක්ෂණය', restoreListing: 'නැවත සක්‍රිය කරන්න', archivedToast: 'සංරක්ෂණය කළා — ගැනුම්කරුවන්ට නොපෙනේ.', restoredToast: 'නැවත වෙළඳපොළේ සක්‍රියයි.',
+    archiveListing: 'සංරක්ෂණය', restoreListing: 'නැවත සක්‍රිය කරන්න', archivedToast: 'සංරක්ෂණය කළා — ගැනුම්කරුවන්ට නොපෙනේ.', restoredToast: 'නැවත වෙළඳසැලේ සක්‍රියයි.',
     accept: 'පිළිගන්න', reject: 'ප්‍රතික්ෂේප', cancel: 'අවලංගු',
     confirmCancelOrder: 'මෙම ඇණවුම අවලංගු කරන්නද? මෙය ආපසු හැරවිය නොහැක.', confirmRejectOrder: 'මෙම ඉල්ලීම ප්‍රතික්ෂේප කරන්නද? මෙය ආපසු හැරවිය නොහැක.',
     switchRole: 'භූමිකාව මාරු කරන්න',
@@ -203,7 +205,7 @@ const M = {
     quantity: 'அளவு', unit: 'அலகு', pricePerUnit: 'விலை / அலகு (ரூ.)',
     location: 'இடம்', description: 'விவரம்',
     imageLabel: 'படம் (விருப்பம்)', imageHint: 'படம் பதிவேற்று (அதிகபட்சம் 2MB)',
-    publishListing: 'பட்டியலை வெளியிடு', listingInProgress: 'வெளியிடுகிறது…',
+    publishListing: 'பட்டியலை வெளியிடவும்', listingInProgress: 'வெளியிடுகிறது…',
     requiredFields: 'பெயர், அளவு மற்றும் விலை அவசியம்.',
     listed: 'சந்தையில் பட்டியலிடப்பட்டது.',
     yourListing: 'உங்கள் பட்டியல்', cannotBuyOwn: 'உங்கள் பட்டியலை வாங்க முடியாது',
@@ -212,37 +214,37 @@ const M = {
     noProductsTrader: 'இன்னும் தயாரிப்புகள் இல்லை. மேலே உங்கள் முதல் தயாரிப்பைச் சேர்க்கவும்.',
     noProductsOwner: 'இன்னும் விவசாயப் பொருட்கள் பட்டியலிடப்படவில்லை. விரைவில் மீண்டும் பாருங்கள்.',
     loadingCrops: 'பட்டியல்கள் ஏற்றுகிறது…',
-    sendRequest: 'வாங்கும் கோரிக்கையை அனுப்பு', sendBuyRequest: 'வாங்கும் கோரிக்கையை அனுப்பு',
-    soldOut: 'விற்றுத் தீர்ந்தது', sending: 'அனுப்புகிறது…', sendRequestBtn: 'கோரிக்கை அனுப்பு',
+    sendRequest: 'வாங்கும் கோரிக்கையை அனுப்பவும்', sendBuyRequest: 'வாங்கும் கோரிக்கையை அனுப்பவும்',
+    soldOut: 'விற்றுத் தீர்ந்தது', sending: 'அனுப்புகிறது…', sendRequestBtn: 'கோரிக்கை அனுப்பவும்',
     requestInvalid: 'சரியான அளவு மற்றும் விலையை உள்ளிடவும்.',
     estimatedTotal: 'மதிப்பிடப்பட்ட மொத்தம்',
     available: 'கிடைக்கிறது', soldLabel: 'விற்கப்பட்டது', reservedLabel: 'ஒதுக்கப்பட்டது',
-    ownerTabs: ['என் பட்டியல்கள்', 'உலாவு', 'வரும் ஆர்டர்கள்', 'வரலாறு', 'என் கொள்முதல்கள்'],
+    ownerTabs: ['என் பட்டியல்கள்', 'உலாவவும்', 'வரும் ஆர்டர்கள்', 'வரலாறு', 'என் கொள்முதல்கள்'],
     buyersOfCrops: 'பயிர்களை வணிகர்கள் வாங்குகிறார்கள்.', buyersOfProducts: 'விவசாயப் பொருட்களை நில உரிமையாளர்கள் வாங்குகிறார்கள்.',
-    traderTabs: ['உலாவு', 'என் தயாரிப்புகள்', 'என் ஆர்டர்கள்', 'வரலாறு', 'வரும் கோரிக்கைகள்'],
+    traderTabs: ['உலாவவும்', 'என் தயாரிப்புகள்', 'என் ஆர்டர்கள்', 'வரலாறு', 'வரும் கோரிக்கைகள்'],
     availableCrops: 'பயிர் பட்டியல்கள்', availableProducts: 'விவசாய தயாரிப்புகள்',
     loadingOrders: 'ஆர்டர்கள் ஏற்றுகிறது…',
     noOrdersYet: 'ஆர்டர்கள் இல்லை.', noHistoryYet: 'முடிந்த ஆர்டர்கள் இல்லை.',
-    buyer: 'வாங்குபவர்', seller: 'விற்பவர்', qty: 'அளவு',
+    buyer: 'வாங்குபவர்', seller: 'விற்பனையாளர்', qty: 'அளவு',
     price: 'விலை', total: 'மொத்தம்', status: 'நிலை', orderDate: 'தேதி',
-    markAs: 'என்று குறி', confirmComplete: 'பெற்றதை உறுதிப்படுத்து',
+    markAs: 'என்று குறி', confirmComplete: 'பெற்றதை உறுதிப்படுத்தவும்',
     histTotal: 'மொத்த ஆர்டர்கள்', histCompleted: 'முடிந்தவை', histValue: 'மொத்த மதிப்பு',
-    negotiate: 'விலை பேசு / குறிப்பு', viewNotes: 'குறிப்புகளைக் காண்', ratedLabel: 'மதிப்பிடப்பட்டது', noNotes: 'குறிப்புகள் இல்லை.',
-    buyerNote: 'வாங்குபவர் குறிப்பு', sellerNote: 'விற்பவர் பதில்',
+    negotiate: 'விலை பேசு / குறிப்பு', viewNotes: 'குறிப்புகளைக் காணவும்', ratedLabel: 'மதிப்பிடப்பட்டது', noNotes: 'குறிப்புகள் இல்லை.',
+    buyerNote: 'வாங்குபவர் குறிப்பு', sellerNote: 'விற்பனையாளர் பதில்',
     counterOffer: 'எதிர் விலை', addNote: 'குறிப்பு சேர்க்கவும்',
     yourNote: 'உங்கள் குறிப்பு…', yourCounter: 'எதிர் விலை (விருப்பம்)',
-    saving: 'சேமிக்கிறது…', save: 'அனுப்பு',
-    deleteListing: 'நீக்கு', deleteConfirm: 'இந்தப் பட்டியலை நீக்கவா? இதைத் திரும்பப் பெற முடியாது.',
-    archiveListing: 'காப்பகப்படுத்து', restoreListing: 'மீட்டமை', archivedToast: 'காப்பகப்படுத்தப்பட்டது — வாங்குபவர்களுக்குத் தெரியாது.', restoredToast: 'மீண்டும் சந்தையில் செயலில் உள்ளது.',
-    accept: 'ஏற்கவும்', reject: 'நிராகரி', cancel: 'ரத்து',
+    saving: 'சேமிக்கிறது…', save: 'அனுப்பவும்',
+    deleteListing: 'நீக்கவும்', deleteConfirm: 'இந்தப் பட்டியலை நீக்கவா? இதைத் திரும்பப் பெற முடியாது.',
+    archiveListing: 'காப்பகப்படுத்தவும்', restoreListing: 'மீட்டமைக்கவும்', archivedToast: 'காப்பகப்படுத்தப்பட்டது — வாங்குபவர்களுக்குத் தெரியாது.', restoredToast: 'மீண்டும் சந்தையில் செயலில் உள்ளது.',
+    accept: 'ஏற்கவும்', reject: 'நிராகரி', cancel: 'ரத்து செய்யவும்',
     confirmCancelOrder: 'இந்த ஆர்டரை ரத்து செய்யவா? இதைத் திரும்பப் பெற முடியாது.', confirmRejectOrder: 'இந்தக் கோரிக்கையை நிராகரிக்கவா? இதைத் திரும்பப் பெற முடியாது.',
-    switchRole: 'பாத்திரத்தை மாற்று',
+    switchRole: 'பாத்திரத்தை மாற்றவும்',
     pendingStatus: 'நிலுவை', confirmedStatus: 'உறுதிசெய்யப்பட்டது',
     deliveredStatus: 'வழங்கப்பட்டது', completedStatus: 'முடிந்தது',
     rejectedStatus: 'நிராகரிக்கப்பட்டது', cancelledStatus: 'ரத்தானது',
     phoneAfterConfirm: 'ஆர்டர் உறுதிசெய்யப்பட்டதும் தொடர்பு எண் தெரியும்',
-    payNow: 'இப்போது செலுத்து', paymentPaid: '✓ செலுத்தப்பட்டது', awaitingPayment: 'கட்டணத்திற்காகக் காத்திருக்கிறது',
-    downloadReceipt: 'ரசீதைப் பதிவிறக்கு',
+    payNow: 'இப்போது செலுத்தவும்', paymentPaid: '✓ செலுத்தப்பட்டது', awaitingPayment: 'கட்டணத்திற்காகக் காத்திருக்கிறது',
+    downloadReceipt: 'ரசீதைப் பதிவிறக்கவும்',
   },
 };
 
@@ -290,7 +292,7 @@ const MARKET_TOUR_T = {
   ta: {
     guest: [
       { target: 'mp-role-pill', title: 'சந்தைக்கு வரவேற்கிறோம்', body: 'உண்மையான விவசாயிகள் மற்றும் வணிகர்களின் பயிர்கள் மற்றும் பொருட்களைப் பாருங்கள். வாங்க அல்லது விற்க உள்நுழையவும்.' },
-      { target: 'mp-filters', title: 'தேடு & வடிகட்டு', body: 'பெயர், விலை வரம்பு, மாவட்டம் அல்லது வகை மூலம் பட்டியல்களைக் குறுக்கவும், புதியது அல்லது விலை அடிப்படையில் வரிசைப்படுத்தவும்.' },
+      { target: 'mp-filters', title: 'தேடவும் & வடிகட்டவும்', body: 'பெயர், விலை வரம்பு, மாவட்டம் அல்லது வகை மூலம் பட்டியல்களைக் குறுக்கவும், புதியது அல்லது விலை அடிப்படையில் வரிசைப்படுத்தவும்.' },
       { target: 'mp-listings-grid', title: 'கிடைக்கும் பட்டியல்கள்', body: 'இவை இப்போது நீங்கள் பார்க்கக்கூடிய நேரடி பட்டியல்கள் — சுதந்திரமாக வடிகட்டவும், தேடவும், விலைகளைச் சரிபார்க்கவும்.' },
     ],
     owner: [
@@ -302,7 +304,7 @@ const MARKET_TOUR_T = {
     trader: [
       { target: 'mp-role-pill', title: 'நீங்கள் வணிகராகப் பார்க்கிறீர்கள்', body: 'உங்கள் கணக்கிற்கு நில உரிமையாளர் அணுகலும் இருந்தால் எப்போது வேண்டுமானாலும் இங்கே பாத்திரங்களை மாற்றவும்.' },
       { target: 'mp-trader-tabs', title: 'உங்கள் வாங்குதல் கருவிகள்', body: 'வாங்க உலாவு, விற்க என் தயாரிப்புகள், வரும் கோரிக்கைகள், அனைத்தையும் கண்காணிக்க எனது ஆர்டர்கள் மற்றும் வரலாறு.' },
-      { target: 'mp-filters', title: 'தேடு & வடிகட்டு', body: 'பெயர், விலை வரம்பு, மாவட்டம் அல்லது வகை மூலம் பட்டியல்களைக் குறுக்கவும், புதியது அல்லது விலை அடிப்படையில் வரிசைப்படுத்தவும்.' },
+      { target: 'mp-filters', title: 'தேடவும் & வடிகட்டவும்', body: 'பெயர், விலை வரம்பு, மாவட்டம் அல்லது வகை மூலம் பட்டியல்களைக் குறுக்கவும், புதியது அல்லது விலை அடிப்படையில் வரிசைப்படுத்தவும்.' },
       { target: 'mp-listings-grid', title: 'கிடைப்பவற்றைப் பாருங்கள்', body: 'எந்தவொரு பட்டியல் அட்டையிலிருந்தும் நேரடியாக வாங்குதல் கோரிக்கையை அனுப்பவும்.' },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
@@ -333,7 +335,7 @@ async function exportReceiptPDF(order) {
   doc.text(`Order: ${order.listing_name}`, 14, 28);
   doc.text(`Seller: ${order.seller_name}`, 14, 35);
   doc.text(`Buyer: ${order.buyer_name}`, 14, 42);
-  doc.text(`Paid on: ${order.paid_at ? new Date(order.paid_at).toLocaleDateString() : '—'}`, 14, 49);
+  doc.text(`Paid on: ${order.paid_at ? formatDate(order.paid_at) : '—'}`, 14, 49);
 
   doc.setDrawColor(200); doc.line(14, 55, pageW - 14, 55);
 
@@ -594,7 +596,7 @@ function ImageUpload({ value, onChange, m }) {
 // exists (step 1 = order placed); the rest are only set once that step happens.
 function stepDate(order, i) {
   const field = [order.created_at, order.accepted_at, order.delivered_at, order.completed_at][i];
-  return field ? new Date(field).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : null;
+  return field ? formatDayMonth(field, CUR_LANG) : null;
 }
 
 function StatusTracker({ order }) {
@@ -743,14 +745,14 @@ function OrderDialog({ listing, currentUserId, m }) {
       </Btn>
       <Modal open={open} onClose={() => setOpen(false)}
         title={btnLabel + ' — ' + listing.crop_name}
-        desc={`Listed by ${listing.owner_name} · Rs. ${Number(listing.price_per_unit).toLocaleString()}/${listing.unit}`}>
+        desc={`Listed by ${listing.owner_name} · Rs. ${Number(listing.price_per_unit).toLocaleString()}/${singularUnit(listing.unit)}`}>
         <div className="grid gap-3">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={`${m.quantity} (${listing.unit})`}>
               <Input type="number" min="0.01" max={listing.quantity} value={qty} onChange={e => setQty(e.target.value)} />
               <p className="text-xs text-muted-foreground">{listing.quantity} {listing.unit} {m.available}</p>
             </Field>
-            <Field label={`${m.pricePerUnit.replace(/ ?\/ ?[^(]*\(/, ' (')} / ${listing.unit}`}>
+            <Field label={`${m.pricePerUnit.replace(/ ?\/ ?[^(]*\(/, ' (')} / ${singularUnit(listing.unit)}`}>
               <Input type="number" min="0.01" step="0.01" value={proposedPrice} onChange={e => setProposedPrice(e.target.value)} />
             </Field>
           </div>
@@ -860,7 +862,7 @@ function SellerReviewsButton({ userId, rating, count }) {
                 <span style={{ color: 'var(--amber, #f59e0b)', fontSize: '15px', fontWeight: 600 }}>{'⭐'.repeat(r.score)}</span>
               </div>
               {r.comment && <p className="text-sm text-muted-foreground mt-1">{r.comment}</p>}
-              <p className="text-xs text-muted-foreground mt-1">{new Date(r.created_at).toLocaleDateString()}</p>
+              <p className="text-xs text-muted-foreground mt-1">{formatDate(r.created_at)}</p>
             </div>
           ))}
         </div>
@@ -901,7 +903,7 @@ function ListingCard({ listing, currentUserId, isAuthenticated, m, showDelete = 
         {listing.description && <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{listing.description}</p>}
         <div className="text-2xl font-bold text-primary mb-1">
           Rs. {Number(listing.price_per_unit).toLocaleString()}
-          <span className="text-sm font-normal text-muted-foreground">/{listing.unit}</span>
+          <span className="text-sm font-normal text-muted-foreground">/{singularUnit(listing.unit)}</span>
         </div>
         <p className="text-xs text-muted-foreground mb-1">
           {mx().sellerLbl}: {listing.owner_name}
@@ -1062,7 +1064,7 @@ function MyListingsGrid({ listingType, currentUserId, m }) {
               <span>{l.quantity} {l.unit}</span>
               {l.location && <span className="flex items-center gap-1"><MapPin size={10} />{l.location}</span>}
             </div>
-            <div className="text-xl font-bold text-primary mb-1">Rs. {Number(l.price_per_unit).toLocaleString()}<span className="text-xs font-normal text-muted-foreground">/{l.unit}</span></div>
+            <div className="text-xl font-bold text-primary mb-1">Rs. {Number(l.price_per_unit).toLocaleString()}<span className="text-xs font-normal text-muted-foreground">/{singularUnit(l.unit)}</span></div>
             <div className="mt-auto pt-2 flex justify-end gap-2">
               <ArchiveButton listing={l} m={m} />
               <DeleteDialog listingId={l.id} cropName={l.crop_name} m={m} />
@@ -1206,7 +1208,7 @@ function RatingModal({ order, onClose }) {
               style={{ width: '100%', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', fontSize: '15px', fontFamily: 'inherit', resize: 'vertical', marginBottom: '12px', boxSizing: 'border-box' }}
             />
             <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-              <button type="button" onClick={onClose} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '15px' }}>{CUR_LANG === 'si' ? 'අවලංගු කරන්න' : CUR_LANG === 'ta' ? 'ரத்து செய்' : 'Cancel'}</button>
+              <button type="button" onClick={onClose} style={{ padding: '8px 16px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '15px' }}>{CUR_LANG === 'si' ? 'අවලංගු කරන්න' : CUR_LANG === 'ta' ? 'ரத்து செய்யவும்' : 'Cancel'}</button>
               <button type="button" onClick={submit} disabled={busy || !score} style={{ padding: '8px 16px', borderRadius: '8px', border: 'none', background: 'var(--green-primary)', color: '#fff', cursor: 'pointer', fontSize: '15px', fontWeight: 600, opacity: (!score || busy) ? 0.6 : 1 }}>
                 {busy ? mx().submitting : mx().submitRating}
               </button>
@@ -1271,7 +1273,7 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {order.requested_quantity} {order.unit ?? 'units'} · Rs. {Number(effectivePrice).toLocaleString()} ea. ={' '}
+              {order.requested_quantity} {order.unit ?? 'units'} · Rs. {Number(effectivePrice).toLocaleString()}/{singularUnit(order.unit)} ={' '}
               <span className="font-medium text-foreground">Rs. {totalVal.toLocaleString()}</span>
             </p>
             {(order.status === 'Confirmed' || order.status === 'Delivered' || order.status === 'Completed') && (
@@ -1281,7 +1283,7 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
             )}
             <p className="text-xs text-muted-foreground mt-0.5">
               {isSeller ? `${m.buyer}: ${order.buyer_name}` : `${m.seller}: ${order.seller_name}`}
-              {' · '}{new Date(order.created_at).toLocaleDateString()}
+              {' · '}{formatDate(order.created_at)}
             </p>
             {isSeller && (order.buyer_phone
               ? <p className="text-xs mt-0.5" style={{ color: 'var(--green-primary)' }}>📞 {order.buyer_phone}</p>

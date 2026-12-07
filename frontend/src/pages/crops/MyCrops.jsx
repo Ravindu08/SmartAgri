@@ -1,3 +1,4 @@
+import { categoryLabel } from '../../utils/labels';
 import { useEffect, useMemo, useState } from 'react';
 import useDialogDismiss from '../../hooks/useDialogDismiss';
 import { Link, useNavigate } from 'react-router';
@@ -9,6 +10,7 @@ import { useApp } from '../../context/AppContext';
 import { LAND_T, CROP_STATUS_LABELS } from '../../data/translations';
 import Toast from '../../components/Toast';
 import { useHelpTour } from '../../components/tour/HelpProvider';
+import { formatDate } from '../../utils/formatDate';
 
 const MC_TOUR_T = {
   en: {
@@ -184,12 +186,12 @@ export default function MyCrops() {
                 <div className="crop-card__body">
                   <div className="crop-card__heading">
                     <p className="crop-card__name">{getCropLabel(crop.crop_name, lang)}</p>
-                    <p className="crop-card__meta">{getCropLabel(crop.crop_type, lang)}</p>
+                    <p className="crop-card__meta">{categoryLabel(getCropLabel(crop.crop_type, lang), lang)}</p>
                   </div>
                   <div className="crop-card__details">
                     <div><span>{lt.farmCardLabel}</span><strong>{crop.farm_name || '—'}</strong></div>
-                    <div><span>{lt.startedLabel}</span><strong>{new Date(crop.planting_date).toLocaleDateString()}</strong></div>
-                    <div><span>{lt.harvestCardLabel}</span><strong>{new Date(crop.expected_harvest_date).toLocaleDateString()}</strong></div>
+                    <div><span>{lt.startedLabel}</span><strong>{formatDate(crop.planting_date)}</strong></div>
+                    <div><span>{lt.harvestCardLabel}</span><strong>{formatDate(crop.expected_harvest_date)}</strong></div>
                   </div>
 
                   {session && prog && (

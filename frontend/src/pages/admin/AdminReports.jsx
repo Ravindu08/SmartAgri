@@ -1,3 +1,5 @@
+import { showToast } from '../../components/Toast';
+import { downloadFailedText } from '../../utils/labels';
 import { useEffect, useState } from 'react';
 import { adminRequest, downloadAdminCSV } from '../../services/api';
 import { useApp } from '../../context/AppContext';
@@ -6,7 +8,7 @@ import { SkeletonStatCards } from '../../components/Skeleton';
 const T = {
   en: {
     title: 'Reports', loading: 'Loading…', failedLoad: 'Failed to load reports',
-    exportCsv: '⬇ Export CSV', exportFarms: '⬇ Farm Data CSV', exportHarvest: '⬇ Harvest CSV',
+    exportCsv: '⬇ Export CSV', exportFarms: '⬇ Farm Data CSV', exportHarvest: '⬇ Harvest CSV', exportStats: '⬇ Stats CSV', exportOrders: '⬇ Orders CSV', exportActivity: '⬇ Activity CSV',
     userDist: 'User Distribution', landOwners: 'Land Owners', traders: 'Traders', suspended: 'Suspended',
     totalUsers: 'Total users:',
     farms: 'Farms', totalFarmsReg: 'Total farms registered',
@@ -15,7 +17,7 @@ const T = {
   },
   si: {
     title: 'වාර්තා', loading: 'පූරණය වෙමින්...', failedLoad: 'වාර්තා පූරණය කිරීමට අසමත් විය',
-    exportCsv: '⬇ CSV ලෙස බාගන්න', exportFarms: '⬇ ගොවිපළ CSV', exportHarvest: '⬇ අස්වනු CSV',
+    exportCsv: '⬇ CSV ලෙස බාගන්න', exportFarms: '⬇ ගොවිපළ CSV', exportHarvest: '⬇ අස්වනු CSV', exportStats: '⬇ සංඛ්‍යාලේඛන CSV', exportOrders: '⬇ ඇණවුම් CSV', exportActivity: '⬇ ක්‍රියාකාරකම් CSV',
     userDist: 'පරිශීලක බෙදාහැරීම', landOwners: 'ඉඩම් හිමිකරුවන්', traders: 'වෙළෙන්දන්', suspended: 'අත්හිටුවා ඇත',
     totalUsers: 'මුළු පරිශීලකයන්:',
     farms: 'ගොවිපළ', totalFarmsReg: 'ලියාපදිංචි ගොවිපළ',
@@ -24,7 +26,7 @@ const T = {
   },
   ta: {
     title: 'அறிக்கைகள்', loading: 'ஏற்றுகிறது...', failedLoad: 'அறிக்கைகளை ஏற்ற முடியவில்லை',
-    exportCsv: '⬇ CSV ஆகப் பதிவிறக்கு', exportFarms: '⬇ பண்ணை CSV', exportHarvest: '⬇ அறுவடை CSV',
+    exportCsv: '⬇ CSV ஆகப் பதிவிறக்கவும்', exportFarms: '⬇ பண்ணை CSV', exportHarvest: '⬇ அறுவடை CSV', exportStats: '⬇ புள்ளிவிவர CSV', exportOrders: '⬇ ஆர்டர் CSV', exportActivity: '⬇ செயல்பாடு CSV',
     userDist: 'பயனர் விநியோகம்', landOwners: 'நில உரிமையாளர்கள்', traders: 'வணிகர்கள்', suspended: 'இடைநிறுத்தப்பட்டது',
     totalUsers: 'மொத்த பயனர்கள்:',
     farms: 'பண்ணைகள்', totalFarmsReg: 'பதிவு செய்யப்பட்ட பண்ணைகள்',
@@ -99,21 +101,21 @@ export default function AdminReports() {
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button onClick={handleExportCSV}
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #7c3aed', background: 'none', color: '#7c3aed', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
-            ⬇ Stats CSV
+            {t.exportStats}
           </button>
-          <button onClick={() => downloadAdminCSV('orders').catch(e => alert(e.message))}
+          <button onClick={() => downloadAdminCSV('orders').catch(() => showToast(downloadFailedText(lang)))}
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
-            ⬇ Orders CSV
+            {t.exportOrders}
           </button>
-          <button onClick={() => downloadAdminCSV('activity').catch(e => alert(e.message))}
+          <button onClick={() => downloadAdminCSV('activity').catch(() => showToast(downloadFailedText(lang)))}
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
-            ⬇ Activity CSV
+            {t.exportActivity}
           </button>
-          <button onClick={() => downloadAdminCSV('farms').catch(e => alert(e.message))}
+          <button onClick={() => downloadAdminCSV('farms').catch(() => showToast(downloadFailedText(lang)))}
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
             {t.exportFarms}
           </button>
-          <button onClick={() => downloadAdminCSV('harvest').catch(e => alert(e.message))}
+          <button onClick={() => downloadAdminCSV('harvest').catch(() => showToast(downloadFailedText(lang)))}
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
             {t.exportHarvest}
           </button>

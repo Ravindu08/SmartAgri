@@ -4,6 +4,7 @@ import { ChevronDown, CircleHelp, LayoutDashboard, LayoutGrid, Leaf, LogOut, Men
 import { clearAuthSession, getAuthSession, getActiveRole, ACTIVE_ROLE_EVENT } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { TOOLS, toolText, toolUi } from '../data/tools';
+import { roleLabel } from '../utils/labels';
 
 const NAV_T = {
   en: {
@@ -44,11 +45,11 @@ const NAV_T = {
     marketplace: 'சந்தை',
     myDashboard: 'என் டாஷ்போர்டு',
     more: 'மேலும்',
-    logout: 'வெளியேறு',
+    logout: 'வெளியேறவும்',
     login: 'உள்நுழை',
     register: 'பதிவு செய்',
-    toLight: 'ஒளி பயன்முறைக்கு மாறு',
-    toDark: 'இருள் பயன்முறைக்கு மாறு',
+    toLight: 'ஒளி பயன்முறைக்கு மாறவும்',
+    toDark: 'இருள் பயன்முறைக்கு மாறவும்',
     menu: 'பட்டி',
   },
 };
@@ -133,7 +134,7 @@ export default function Navbar() {
       {user.profile_image
         ? <img src={user.profile_image} alt="" />
         : <span className="snav__avatar">{user.full_name.charAt(0).toUpperCase()}</span>}
-      <span>{user.full_name.split(' ')[0]}<small>{activeRole}</small></span>
+      <span>{user.full_name.split(' ')[0]}<small>{roleLabel(activeRole, lang)}</small></span>
     </span>
   );
 

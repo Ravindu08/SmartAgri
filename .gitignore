@@ -41,6 +41,7 @@ Thumbs.db
 docs/*
 !docs/baseline.md
 !docs/audit.md
+!docs/glossary.md
 !docs/adr/
 !docs/model-card.md
 

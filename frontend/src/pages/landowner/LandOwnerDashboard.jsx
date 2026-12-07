@@ -1,3 +1,4 @@
+import { sizeUnitLabel } from '../../data/farmOptions';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { getFarms } from '../../services/farmService';
@@ -13,6 +14,8 @@ import CountUp from '../../components/CountUp';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, ProgressRing } from '../../components/dash/DashWidgets';
+import { formatDate } from '../../utils/formatDate';
+import { uiWord } from '../../utils/labels';
 
 const LO_TOUR_T = {
   en: {
@@ -92,7 +95,7 @@ function NotifCard({ type, icon, title, detail, onDismiss, onClick, viewTasksLab
           className="dash-notif-dismiss"
           type="button"
           onClick={e => { e.stopPropagation(); onDismiss(); }}
-          title="Dismiss"
+          title={uiWord('dismiss', document.documentElement.lang)}
         >✕</button>
       )}
     </div>
@@ -220,7 +223,7 @@ export default function LandOwnerDashboard() {
             type: 'warning',
             icon: '🧺',
             title: d === 0 ? lt.harvestTodayMsg(cropLabel) : lt.harvestInDaysMsg(d, cropLabel),
-            detail: lt.harvestDetailMsg(new Date(cr.expected_harvest_date).toLocaleDateString(lang === 'si' ? 'si-LK' : lang === 'ta' ? 'ta-LK' : 'en-GB')),
+            detail: lt.harvestDetailMsg(formatDate(cr.expected_harvest_date)),
           });
         });
 
@@ -409,13 +412,13 @@ export default function LandOwnerDashboard() {
                     : <span className="lo-dash-farm-card__placeholder">🌾</span>
                   }
                   {farm.district && (
-                    <span className="lo-dash-farm-card__district">{farm.district}</span>
+                    <span className="lo-dash-farm-card__district">{DISTRICT_LABELS[lang]?.[farm.district] || farm.district}</span>
                   )}
                 </div>
                 <div className="lo-dash-farm-card__body">
                   <strong className="lo-dash-farm-card__name">{farm.farm_name}</strong>
                   <div className="lo-dash-farm-card__meta">
-                    <span>{farm.farm_size} {farm.size_unit}</span>
+                    <span>{farm.farm_size} {sizeUnitLabel(farm.size_unit, lang)}</span>
                     <span>{getSoilLabel(farm.soil_type, lang)}</span>
                     <span>{SEA_LABELS[lang]?.[farm.season] || farm.season}</span>
                   </div>
@@ -478,7 +481,7 @@ export default function LandOwnerDashboard() {
                             <span
                               key={s}
                               className={`lo-dash-cult-card__dot${i <= stageIdx ? ' lo-dash-cult-card__dot--active' : ''}`}
-                              title={s}
+                              title={GROWTH_STAGE_LABELS[lang]?.[s] || s}
                             />
                           ))}
                         </div>

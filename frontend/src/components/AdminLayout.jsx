@@ -4,25 +4,29 @@ import { useApp } from '../context/AppContext';
 import { getAuthSession, clearAuthSession } from '../services/api';
 import Navbar from './Navbar';
 import ErrorBoundary from './ErrorBoundary';
+import { uiWord } from '../utils/labels';
 
 const ADMIN_T = {
   en: {
+    panel: 'Admin Panel',
     dashboard: 'Dashboard', users: 'Users', marketplace: 'Marketplace',
     farms: 'All Farms', activity: 'Activity Log', feedback: 'Feedback',
     reports: 'Reports', harvestForecast: 'Harvest Forecast', admin: 'Admin', profileSettings: 'Profile Settings',
     logout: 'Log Out', systemAdmin: 'System Administrator',
   },
   si: {
+    panel: 'පරිපාලක පුවරුව',
     dashboard: 'ඩැෂ්බෝඩ්', users: 'පරිශීලකයන්', marketplace: 'වෙළඳසැල',
     farms: 'සියලු ගොවිපළ', activity: 'ක්‍රියාකාරකම් සටහන', feedback: 'ප්‍රතිචාර',
     reports: 'වාර්තා', harvestForecast: 'අස්වනු අනාවැකිය', admin: 'පරිපාලක', profileSettings: 'පැතිකඩ සැකසීම්',
     logout: 'පිටවන්න', systemAdmin: 'පද්ධති පරිපාලක',
   },
   ta: {
+    panel: 'நிர்வாகப் பலகை',
     dashboard: 'டாஷ்போர்டு', users: 'பயனர்கள்', marketplace: 'சந்தை',
     farms: 'அனைத்துப் பண்ணைகள்', activity: 'செயல்பாட்டு பதிவு', feedback: 'கருத்து',
     reports: 'அறிக்கைகள்', harvestForecast: 'அறுவடை முன்னறிவிப்பு', admin: 'நிர்வாகி', profileSettings: 'சுயவிவர அமைப்புகள்',
-    logout: 'வெளியேறு', systemAdmin: 'கணினி நிர்வாகி',
+    logout: 'வெளியேறவும்', systemAdmin: 'கணினி நிர்வாகி',
   },
 };
 
@@ -76,7 +80,7 @@ export default function AdminLayout() {
           }}>🛡️</div>
           <div>
             <div style={{ fontWeight: 700, fontSize: '16px', color: '#fff' }}>SmartAgri</div>
-            <div style={{ fontSize: '12.5px', color: 'rgba(200,170,255,0.9)', fontWeight: 600 }}>Admin Panel</div>
+            <div style={{ fontSize: '12.5px', color: 'rgba(200,170,255,0.9)', fontWeight: 600 }}>{t.panel}</div>
           </div>
         </div>
 
@@ -112,7 +116,7 @@ export default function AdminLayout() {
           <div className="lo-topbar__right">
             <div style={{ position: 'relative' }} ref={profileRef}>
               <button className="lo-topbar__profile-btn" type="button"
-                onClick={() => setProfileOpen(o => !o)} aria-label="Profile">
+                onClick={() => setProfileOpen(o => !o)} aria-label={uiWord('profile', lang)}>
                 <div className="lo-topbar__profile-avatar"
                   style={{ background: '#7c3aed', color: '#fff' }}>
                   {user?.profile_image ? <img src={user.profile_image} alt="avatar" /> : initials}

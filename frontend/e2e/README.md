@@ -6,7 +6,8 @@ Two parts, both run on a **production build** and on a **copy of the data**, nev
   land owner and trader finishing one order together (list with a photo, lower offer, note, accept, pay, deliver,
   confirm, rate), dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user).
 - **Sweep** (`sweep.spec.js`): every page in `pages.js`, in English, Sinhala and Tamil, light and dark. Checks sideways
-  scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, console errors and
+  scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, English left on
+  Sinhala and Tamil pages (`english.js`), console errors and
   axe (WCAG 2.1 AA). Problems already listed in `docs/audit.md` are allowed through `known-issues.js`; a new problem
   fails, and so does a known one that has gone (delete its entry when the fix lands).
 

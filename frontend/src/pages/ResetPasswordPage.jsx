@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useApp } from '../context/AppContext';
 import { resetPassword } from '../services/api';
+import { passwordToggleLabel } from '../utils/labels';
 
 const T = {
   en: {
@@ -53,13 +54,13 @@ const T = {
     errMatch: 'கடவுச்சொற்கள் பொருந்தவில்லை.',
     errShort: 'கடவுச்சொல் குறைந்தது 8 எழுத்துகள் இருக்க வேண்டும்.',
     errInvalid: 'இந்த மீட்டமைப்பு இணைப்பு தவறானது அல்லது காலாவதியானது.',
-    btnReset: 'கடவுச்சொல்லை மீட்டமை',
+    btnReset: 'கடவுச்சொல்லை மீட்டமைக்கவும்',
     btnLoading: 'மீட்டமைக்கிறது…',
     successTitle: 'கடவுச்சொல் மீட்டமைக்கப்பட்டது!',
     successSub: 'உங்கள் கடவுச்சொல் புதுப்பிக்கப்பட்டது. இப்போது உள்நுழையலாம்.',
     btnLogin: 'உள்நுழைவுக்குச் செல்லுங்கள்',
     noToken: 'URL இல் மீட்டமைப்பு டோக்கன் இல்லை. புதிய இணைப்பைக் கோருங்கள்.',
-    requestNew: 'புதிய இணைப்பை கோரு',
+    requestNew: 'புதிய இணைப்பைக் கோரவும்',
   },
 };
 
@@ -135,7 +136,7 @@ export default function ResetPasswordPage() {
                       onChange={e => setForm(f => ({ ...f, password: e.target.value }))}
                       placeholder={t.passPlaceholder} minLength={8} required style={{ paddingRight: '42px' }}
                     />
-                    <button type="button" onClick={() => setShowPw(p => !p)} tabIndex={-1} aria-label={showPw ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
+                    <button type="button" onClick={() => setShowPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showPw, lang)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
                       {showPw
                         ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                         : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -152,7 +153,7 @@ export default function ResetPasswordPage() {
                       onChange={e => setForm(f => ({ ...f, confirm: e.target.value }))}
                       placeholder={t.confirmPlaceholder} required style={{ paddingRight: '42px' }}
                     />
-                    <button type="button" onClick={() => setShowConfirm(p => !p)} tabIndex={-1} aria-label={showConfirm ? 'Hide password' : 'Show password'} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
+                    <button type="button" onClick={() => setShowConfirm(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showConfirm, lang)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
                       {showConfirm
                         ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
                         : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>

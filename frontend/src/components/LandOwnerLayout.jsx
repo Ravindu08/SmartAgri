@@ -12,6 +12,8 @@ import { taskText } from '../utils/taskText';
 import { getCropLabel } from '../data/cropData';
 import { LAND_T } from '../data/translations';
 import { relativeTime } from '../utils/relativeTime';
+import { formatDate } from '../utils/formatDate';
+import { notificationTitle, notificationBody, uiWord } from '../utils/labels';
 
 const LO_LAYOUT_T = {
   en: {
@@ -45,12 +47,12 @@ const LO_LAYOUT_T = {
     myCultivations: 'என் சாகுபடிகள்', advisories: 'ஆலோசனைகள்',
     marketplace: 'சந்தை', settings: 'அமைப்புகள்',
     helpSupport: 'உதவி & ஆதரவு', landOwner: 'நில உரிமையாளர்',
-    profileSettings: 'சுயவிவர அமைப்புகள்', logout: 'வெளியேறு',
+    profileSettings: 'சுயவிவர அமைப்புகள்', logout: 'வெளியேறவும்',
     notifications: 'அறிவிப்புகள்', noNotifications: 'புதிய அறிவிப்புகள் இல்லை.',
     markAllSeen: 'அனைத்தையும் பார்த்ததாகக் குறி', markSeen: 'பார்த்ததாகக் குறி', seenLabel: 'பார்த்தது',
-    switchRole: 'வணிகருக்கு மாறு', sendFeedback: 'கருத்து அனுப்பு',
-    fbTitle: 'கருத்து அனுப்பு', fbType: 'வகை', fbSubject: 'தலைப்பு',
-    fbMessage: 'செய்தி', fbSend: 'அனுப்பு', fbSending: 'அனுப்புகிறது…', fbSent: 'அனுப்பப்பட்டது!',
+    switchRole: 'வணிகருக்கு மாறவும்', sendFeedback: 'கருத்து அனுப்பவும்',
+    fbTitle: 'கருத்து அனுப்பவும்', fbType: 'வகை', fbSubject: 'தலைப்பு',
+    fbMessage: 'செய்தி', fbSend: 'அனுப்பவும்', fbSending: 'அனுப்புகிறது…', fbSent: 'அனுப்பப்பட்டது!',
     fbTypes: { feedback: 'கருத்து', complaint: 'புகார்', bug: 'பிழை அறிக்கை' },
   },
 };
@@ -244,7 +246,7 @@ export default function LandOwnerLayout() {
             allNotifs.push({
               id: `harvest-${cr.id}`, type: 'warning', icon: '🧺',
               title: d === 0 ? lt.harvestTodayMsg(cropLabel) : lt.harvestInDaysMsg(d, cropLabel),
-              detail: lt.harvestDetailMsg(new Date(cr.expected_harvest_date).toLocaleDateString()),
+              detail: lt.harvestDetailMsg(formatDate(cr.expected_harvest_date)),
             });
           });
 
@@ -431,15 +433,15 @@ export default function LandOwnerLayout() {
                           onClick={() => { if (n.href) { navigate(n.href); setNotifOpen(false); } }}>
                           <span className="dash-notif-icon">{n.icon}</span>
                           <div className="dash-notif-body">
-                            <strong className="dash-notif-strong">{n.title}</strong>
-                            <p>{n.detail}</p>
+                            <strong className="dash-notif-strong">{notificationTitle(n.title, lang)}</strong>
+                            <p>{notificationBody(n.detail, lang)}</p>
                             {n.createdAt && <span className="dash-notif-time">{relativeTime(n.createdAt)}</span>}
                           </div>
                           {n.seen
                             ? <span className="dash-notif-seen-tag">{t.seenLabel}</span>
                             : <button className="dash-notif-dismiss" type="button"
                                 onClick={e => { e.stopPropagation(); dismissNotif(n.id); }}
-                                title={n._apiId ? t.markSeen : 'Dismiss'}>{n._apiId ? '✓' : '✕'}</button>}
+                                title={n._apiId ? t.markSeen : uiWord('dismiss', lang)}>{n._apiId ? '✓' : '✕'}</button>}
                         </div>
                       ))}
                   </div>
@@ -449,7 +451,7 @@ export default function LandOwnerLayout() {
 
             <div className="lo-topbar__profile-wrap" ref={profileRef}>
               <button className="lo-topbar__profile-btn" type="button"
-                onClick={() => { setProfileOpen(o => !o); setNotifOpen(false); }} aria-label="Profile">
+                onClick={() => { setProfileOpen(o => !o); setNotifOpen(false); }} aria-label={uiWord('profile', lang)}>
                 <div className="lo-topbar__profile-avatar">
                   {user?.profile_image ? <img src={user.profile_image} alt={user.full_name || 'avatar'} /> : initials}
                 </div>

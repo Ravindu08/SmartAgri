@@ -1,4 +1,5 @@
 import "../styles/About.css";
+import { teamRoleLabel, aboutWord } from '../utils/labels';
 
 const ABOUT_T = {
   en: {
@@ -45,9 +46,9 @@ const ABOUT_T = {
   si: {
     heroBadge:      "අප ගැන",
     heroTitle:      "SmartAgri ගැන",
-    heroSub:        "ශ්‍රී ලාංකික ගොවීන්, ඉඩම් හිමියන් සහ වෙළෙන්දන් සම්බන්ධ කරන AI මත පදනම් වූ ගොවිතැන් වේදිකාව.",
+    heroSub:        "ශ්‍රී ලාංකික ගොවීන්, ඉඩම් හිමිකරුවන් සහ වෙළෙන්දන් සම්බන්ධ කරන AI මත පදනම් වූ ගොවිතැන් වේදිකාව.",
     problemTitle:   "ගැටළුව",
-    problemText:    "බොහෝ ගොවීන් සහ ඉඩම් හිමියන් ඔවුන්ගේ ඉඩමට වඩාත් සුදුසු බෝගය තෝරා ගැනීමේ දුෂ්කරතාවන්ට මුහුණ දෙති. නිවැරදි රෝපණ කන්නය, පසෙහි අවශ්‍යතා, පොහොර අවශ්‍යතා, අපේක්ෂිත අස්වැන්න, නිෂ්පාදන පිරිවැය හෝ විකුණුම් මිල ඔවුන් නොදන්නා විය හැක. විශ්වාසදායක තොරතුරු නොමැතිව ගන්නා ගොවිතැන් තීරණ දුර්වල අස්වනු සහ මූල්‍ය අලාභ ඇති කළ හැක.",
+    problemText:    "බොහෝ ගොවීන් සහ ඉඩම් හිමිකරුවන් ඔවුන්ගේ ඉඩමට වඩාත් සුදුසු බෝගය තෝරා ගැනීමේ දුෂ්කරතාවන්ට මුහුණ දෙති. නිවැරදි රෝපණ කන්නය, පසෙහි අවශ්‍යතා, පොහොර අවශ්‍යතා, අපේක්ෂිත අස්වැන්න, නිෂ්පාදන පිරිවැය හෝ විකුණුම් මිල ඔවුන් නොදන්නා විය හැක. විශ්වාසදායක තොරතුරු නොමැතිව ගන්නා ගොවිතැන් තීරණ දුර්වල අස්වනු සහ මූල්‍ය අලාභ ඇති කළ හැක.",
     solutionTitle:  "අපගේ විසඳුම",
     solutionText:   "SmartAgri, AI-පදනම් බෝග නිර්දේශය, ක්‍රමානුකූල බෝග මාර්ගෝපදේශය, අස්වැන්න ගණනය, කාලගුණ උපදෙස් සහ සම්පූර්ණ වෙළඳ වේදිකාව ලබා දෙයි.",
     modulesTitle:   "පද්ධති මොඩියුල",
@@ -86,7 +87,7 @@ const ABOUT_T = {
   ta: {
     heroBadge:      "எங்களைப் பற்றி",
     heroTitle:      "SmartAgri பற்றி",
-    heroSub:        "இலங்கை விவசாயிகள், நில உரிமையாளர்கள் மற்றும் வர்த்தகர்களை இணைக்கும் AI-இயக்கப்படும் விவசாய தளம்.",
+    heroSub:        "இலங்கை விவசாயிகள், நில உரிமையாளர்கள் மற்றும் வணிகர்களை இணைக்கும் AI-இயக்கப்படும் விவசாய தளம்.",
     problemTitle:   "பிரச்சனை",
     problemText:    "பல விவசாயிகள் மற்றும் நில உரிமையாளர்கள் தங்கள் நிலத்திற்கு மிகவும் பொருத்தமான பயிரைத் தேர்வு செய்வதில் சிரமப்படுகிறார்கள். சரியான நடவுப் பருவம், மண் தேவைகள், உரத் தேவைகள், எதிர்பார்க்கப்படும் மகசூல், உற்பத்திச் செலவு அல்லது விற்பனை விலை ஆகியவை அவர்களுக்குத் தெரியாமல் இருக்கலாம். நம்பகமான தகவல் இல்லாமல் எடுக்கப்படும் விவசாய முடிவுகள் மோசமான அறுவடைக்கும் நிதி இழப்புக்கும் வழிவகுக்கும்.",
     solutionTitle:  "எங்கள் தீர்வு",
@@ -137,7 +138,7 @@ const MODULES = [
   {
     icon: "📋",
     en: { name: "Crop Guidance", desc: "Provides stage-wise farming guidance including growth stages, activities, fertilization schedule, irrigation, disease and pest management, and harvest information." },
-    si: { name: "බෝග මාර්ගෝපදේශය", desc: "වර්ධන අදියර, ක්‍රියාකාරකම්, පොහොර කාලසටහන, ජලය, රෝග සහ කෘමි කළමනාකරණය, සහ අස්වනු නෙළීමේ තොරතුරු ඇතුළු ක්‍රමවත් ගොවිතැන් මාර්ගෝපදේශය." },
+    si: { name: "බෝග මාර්ගෝපදේශය", desc: "වර්ධන අවධි, ක්‍රියාකාරකම්, පොහොර කාලසටහන, ජලය, රෝග සහ කෘමි කළමනාකරණය, සහ අස්වනු නෙළීමේ තොරතුරු ඇතුළු ක්‍රමවත් ගොවිතැන් මාර්ගෝපදේශය." },
     ta: { name: "பயிர் வழிகாட்டி", desc: "வளர்ச்சி நிலைகள், நடவடிக்கைகள், உர அட்டவணை, நீர்ப்பாசனம், நோய் மற்றும் பூச்சி மேலாண்மை மற்றும் அறுவடை தகவல் உட்பட படிப்படியான விவசாய வழிகாட்டுதல்." },
     ready: true,
   },
@@ -158,8 +159,8 @@ const MODULES = [
   {
     icon: "🏪",
     en: { name: "Crop Marketplace", desc: "A full peer-to-peer trading platform connecting land owners and traders. Supports live crop listings, purchase request negotiation, order tracking, and complete transaction history." },
-    si: { name: "ගොවිතැන් වෙළඳ වේදිකාව", desc: "ඉඩම් හිමියන් සහ වෙළෙන්දන් සම්බන්ධ කරන සම්පූර්ණ P2P වෙළඳ වේදිකාවක්. සජීවී බෝග ලැයිස්තු, මිල ගනුදෙනු, ඇණවුම් කළමනාකරණය සහ ගනුදෙනු ඉතිහාසය." },
-    ta: { name: "பயிர் சந்தை", desc: "நில உரிமையாளர்கள் மற்றும் வர்த்தகர்களை இணைக்கும் முழுமையான P2P வர்த்தக தளம். நேரடி பயிர் பட்டியல்கள், விலை பேரம், ஆர்டர் மேலாண்மை மற்றும் பரிவர்த்தனை வரலாறு." },
+    si: { name: "ගොවිතැන් වෙළඳ වේදිකාව", desc: "ඉඩම් හිමිකරුවන් සහ වෙළෙන්දන් සම්බන්ධ කරන සම්පූර්ණ P2P වෙළඳ වේදිකාවක්. සජීවී බෝග ලැයිස්තු, මිල ගනුදෙනු, ඇණවුම් කළමනාකරණය සහ ගනුදෙනු ඉතිහාසය." },
+    ta: { name: "பயிர் சந்தை", desc: "நில உரிமையாளர்கள் மற்றும் வணிகர்களை இணைக்கும் முழுமையான P2P வர்த்தக தளம். நேரடி பயிர் பட்டியல்கள், விலை பேரம், ஆர்டர் மேலாண்மை மற்றும் பரிவர்த்தனை வரலாறு." },
     ready: true,
   },
 ];
@@ -310,11 +311,11 @@ export default function About({ lang }) {
                     : member.initial}
                 </div>
                 <div className="about-team-name">{member.name}</div>
-                <div className="about-team-role">{member.role}</div>
+                <div className="about-team-role">{teamRoleLabel(member.role, lang)}</div>
                 {member.built && (
                   <div className="about-team-chips">
                     {member.built.map((chip, j) => (
-                      <span key={j} className="about-team-chip">{chip}</span>
+                      <span key={j} className="about-team-chip">{aboutWord(chip, lang)}</span>
                     ))}
                   </div>
                 )}
@@ -334,7 +335,7 @@ export default function About({ lang }) {
               <div key={i} className="about-tech-card">
                 <div className="about-tech-icon">{tech.icon}</div>
                 <div className="about-tech-name">{tech.name}</div>
-                <div className="about-tech-desc">{tech.desc}</div>
+                <div className="about-tech-desc">{aboutWord(tech.desc, lang)}</div>
               </div>
             ))}
           </div>

@@ -7,6 +7,7 @@ import ErrorBoundary from './ErrorBoundary';
 import { useApp } from '../context/AppContext';
 import { getAuthSession, clearAuthSession, getActiveRole, isDualRole, submitFeedback, fetchNotifications, markNotificationRead, markAllNotificationsRead } from '../services/api';
 import { relativeTime } from '../utils/relativeTime';
+import { notificationTitle, notificationBody, uiWord } from '../utils/labels';
 
 const TR_LAYOUT_T = {
   en: {
@@ -40,12 +41,12 @@ const TR_LAYOUT_T = {
     myRequests: 'என் கோரிக்கைகள்', myOrders: 'என் ஆர்டர்கள்',
     history: 'பரிவர்த்தனை வரலாறு', settings: 'அமைப்புகள்',
     helpSupport: 'உதவி & ஆதரவு', trader: 'வணிகர்',
-    profileSettings: 'சுயவிவர அமைப்புகள்', logout: 'வெளியேறு',
+    profileSettings: 'சுயவிவர அமைப்புகள்', logout: 'வெளியேறவும்',
     notifications: 'அறிவிப்புகள்', noNotifications: 'புதிய அறிவிப்புகள் இல்லை.',
     markAllSeen: 'அனைத்தையும் பார்த்ததாகக் குறி', markSeen: 'பார்த்ததாகக் குறி', seenLabel: 'பார்த்தது',
-    switchRole: 'நில உரிமையாளருக்கு மாறு', sendFeedback: 'கருத்து அனுப்பு',
-    fbTitle: 'கருத்து அனுப்பு', fbType: 'வகை', fbSubject: 'தலைப்பு',
-    fbMessage: 'செய்தி', fbSend: 'அனுப்பு', fbSending: 'அனுப்புகிறது…', fbSent: 'அனுப்பப்பட்டது!',
+    switchRole: 'நில உரிமையாளருக்கு மாறவும்', sendFeedback: 'கருத்து அனுப்பவும்',
+    fbTitle: 'கருத்து அனுப்பவும்', fbType: 'வகை', fbSubject: 'தலைப்பு',
+    fbMessage: 'செய்தி', fbSend: 'அனுப்பவும்', fbSending: 'அனுப்புகிறது…', fbSent: 'அனுப்பப்பட்டது!',
     fbTypes: { feedback: 'கருத்து', complaint: 'புகார்', bug: 'பிழை அறிக்கை' },
   },
 };
@@ -317,8 +318,8 @@ export default function TraderLayout() {
                           onClick={() => { if (n.link) { navigate(n.link); setNotifOpen(false); } }}>
                           <span className="dash-notif-icon">{n.icon}</span>
                           <div className="dash-notif-body">
-                            <strong className="dash-notif-strong">{n.title}</strong>
-                            {n.body && <p>{n.body}</p>}
+                            <strong className="dash-notif-strong">{notificationTitle(n.title, lang)}</strong>
+                            {n.body && <p>{notificationBody(n.body, lang)}</p>}
                             {n.createdAt && <span className="dash-notif-time">{relativeTime(n.createdAt)}</span>}
                           </div>
                           {n.seen
@@ -335,7 +336,7 @@ export default function TraderLayout() {
 
             <div className="lo-topbar__profile-wrap" ref={profileRef}>
               <button className="lo-topbar__profile-btn" type="button"
-                onClick={() => { setProfileOpen(o => !o); setNotifOpen(false); }} aria-label="Profile">
+                onClick={() => { setProfileOpen(o => !o); setNotifOpen(false); }} aria-label={uiWord('profile', lang)}>
                 <div className="lo-topbar__profile-avatar">
                   {user?.profile_image ? <img src={user.profile_image} alt={user.full_name || 'avatar'} /> : initials}
                 </div>

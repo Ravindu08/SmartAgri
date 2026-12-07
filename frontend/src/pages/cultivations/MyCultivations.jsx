@@ -10,8 +10,9 @@ import { T, LAND_T } from '../../data/translations';
 import CultivationTracker from '../../components/CultivationTracker';
 import Toast from '../../components/Toast';
 import { useHelpTour } from '../../components/tour/HelpProvider';
+import { formatDate } from '../../utils/formatDate';
 
-const EXPORT_T = { en: 'Export PDF', si: 'PDF බාගන්න', ta: 'PDF பதிவிறக்கு' };
+const EXPORT_T = { en: 'Export PDF', si: 'PDF බාගන්න', ta: 'PDF பதிவிறக்கவும்' };
 
 const MCV_TOUR_T = {
   en: {
@@ -26,7 +27,7 @@ const MCV_TOUR_T = {
   },
   si: {
     steps: [
-      { target: 'cult-start-btn', title: 'වගාවක් නිරීක්ෂණය කිරීම ආරම්භ කරන්න', body: 'බෝගයක් අදියරෙන් අදියර අනුගමනය කරන්න — කාර්යයන්, ඡායාරූප සහ ප්‍රගතිය සියල්ල එකම තැනක.' },
+      { target: 'cult-start-btn', title: 'වගාවක් නිරීක්ෂණය කිරීම ආරම්භ කරන්න', body: 'බෝගයක් අවධියෙන් අවධිය අනුගමනය කරන්න — කාර්යයන්, ඡායාරූප සහ ප්‍රගතිය සියල්ල එකම තැනක.' },
       { target: 'cult-crop-card', title: 'ඔබේ ක්‍රියාකාරී බෝග', body: 'සෑම කාඩ්පතක්ම රෝපණය/අස්වනු දින සහ ඔබ එකක් ආරම්භ කර ඇත්නම් සජීවී නිරීක්ෂණ ප්‍රගතිය පෙන්වයි.' },
       { target: 'cult-progress', title: 'ඔබේ ප්‍රගතිය නිරීක්ෂණය කරන්න', body: 'කී කාර්යයන් අවසන් වී ඇත්දැයි බලන්න, කාලසටහනට පසුබට වී ඇත්නම් ප්‍රමාද ඇඟවීමක් ලැබේ.' },
       { target: 'cult-export-pdf', title: 'PDF වාර්තාවක් බාගන්න', body: 'සම්පූර්ණ කාර්ය ලැයිස්තුව සහ ප්‍රගතිය PDF ලෙස බාගන්න — වාර්තා තබා ගැනීමට හෝ බෙදාගැනීමට පහසුයි.' },
@@ -60,7 +61,7 @@ async function exportSessionPDF(session, cropLabel) {
   doc.text(`Crop: ${cropLabel}`, 14, 28);
   doc.text(`Planting Date: ${session.planting_date || '—'}`, 14, 35);
   doc.text(`Status: ${session.status || '—'}`, 14, 42);
-  doc.text(`Exported: ${new Date().toLocaleDateString()}`, 14, 49);
+  doc.text(`Exported: ${formatDate(new Date())}`, 14, 49);
 
   // Divider
   doc.setDrawColor(200); doc.line(14, 53, pageW - 14, 53);
@@ -252,9 +253,9 @@ export default function MyCultivations() {
                   </div>
 
                   <div className="cult-crop-card__meta">
-                    {lt.startedLabel}: <strong>{new Date(crop.planting_date).toLocaleDateString()}</strong>
+                    {lt.startedLabel}: <strong>{formatDate(crop.planting_date)}</strong>
                     &nbsp;·&nbsp;
-                    {lt.harvestCardLabel}: <strong>{new Date(crop.expected_harvest_date).toLocaleDateString()}</strong>
+                    {lt.harvestCardLabel}: <strong>{formatDate(crop.expected_harvest_date)}</strong>
                     {prog?.elapsed !== null && prog?.elapsed !== undefined && (
                       <>&nbsp;·&nbsp;{lt.dayPrefix} <strong>{prog.elapsed}</strong></>
                     )}

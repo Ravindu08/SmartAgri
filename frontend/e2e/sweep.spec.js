@@ -16,6 +16,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { LANGS, WIDTHS, openAs, readRun, settle } from './helpers.js';
 import { PAGES, pageKey } from './pages.js';
+import { isUntranslated } from './english.js';
 import { AXE_OFF_EVERYWHERE, CONTRAST_CHECKED, KNOWN, matchKnown } from './known-issues.js';
 
 const REPORT = process.env.E2E_SWEEP_REPORT === '1';
@@ -73,8 +74,22 @@ function measure() {
     if (by > 1) clipped.push({ what: describe(el), text: el.innerText.trim().replace(/\s+/g, ' ').slice(0, 40), by });
   }
 
+  // English left on a Sinhala or Tamil page: text, names and hints with Latin
+  // words and no Sinhala or Tamil letter.
+  const english = new Set();
+  const note = text => {
+    const t = (text || '').trim().replace(/\s+/g, ' ');
+    if (/[A-Za-z]{3,}/.test(t) && !/[஀-௿඀-෿]/.test(t)) english.add(t.slice(0, 60));
+  };
+  for (const el of document.body.querySelectorAll('*')) {
+    if (/^(SCRIPT|STYLE)$/.test(el.tagName) || !visible(el)) continue;
+    for (const n of el.childNodes) if (n.nodeType === 3) note(n.textContent);
+    for (const a of ['aria-label', 'title', 'placeholder', 'alt']) note(el.getAttribute(a));
+  }
+
   return {
-    scroll: Math.max(0, document.documentElement.scrollWidth - vw),
+    english: [...english],
+    scroll:Math.max(0, document.documentElement.scrollWidth - vw),
     past: past.map(o => ({ what: describe(o.el), by: o.by })).slice(0, 8),
     clipped: clipped.slice(0, 8),
   };
@@ -113,6 +128,9 @@ for (const p of PAGES) {
           await page.setViewportSize({ width, height: 900 });
           await page.waitForTimeout(150);
           const got = await page.evaluate(measure);
+          if (lang !== 'en' && theme === 'light' && width === 1280) {
+            for (const text of got.english.filter(isUntranslated)) findings.push({ kind: 'english', theme, width, detail: text });
+          }
           if (got.scroll > 0) findings.push({ kind: 'scroll', theme, width, detail: `+${got.scroll}px` });
           for (const o of got.past) findings.push({ kind: 'past-edge', theme, width, detail: `${o.what} +${o.by}px` });
           for (const c of got.clipped) findings.push({ kind: 'clipped', theme, width, detail: `${c.what} "${c.text}"` });

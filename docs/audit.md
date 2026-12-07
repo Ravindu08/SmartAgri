@@ -58,6 +58,13 @@ All of these were done end to end and worked:
 
 ### Translation
 
+**Fixed 2026-12-07 (PR 5, wording):** L1, L2, L3, G3, G4, A2, A3, F1, F3, X1, W6, and X-8, W2 and W10 below. The page
+sweep now fails on English from our own code left on a Sinhala or Tamil page. PDF exports stay English. Stored rows were checked on the local audit copy, not on the live database. Words
+follow `docs/glossary.md`.
+
+**Also fixed 2026-12-07 (L10):** the "No alerts" line on the land owner dashboard was 4.24:1 (needs 4.5:1). It shows only
+when there is no weather alert, which explains the contrast failure that did not reproduce earlier.
+
 | ID | Where | What |
 |---|---|---|
 | L1 | All dashboards, Sinhala | The date stays English (Tamil is translated) |
@@ -135,7 +142,7 @@ Not found: links without a name, images without text, or form fields without a l
 Since 2026-12-06 `frontend/e2e/` checks the layout, clipped-text, font, console and axe findings above on every page
 and run. `known-issues.js` lists each one by ID: a new problem fails, and a listed one that has gone fails until its
 entry is deleted. Not checked automatically (still by hand): G5 (empty sides on wide screens), L6/A6 (the glow did not
-show as past the edge in the test's measurement), untranslated English in Sinhala and Tamil, the translation findings,
+show as past the edge in the test's measurement), server text and typed data left in English (English from our own code is checked),
 and anything inside menus or dialogs that are closed when the page loads.
 
 ## Help by page and role

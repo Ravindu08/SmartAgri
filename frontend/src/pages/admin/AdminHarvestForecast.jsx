@@ -1,3 +1,7 @@
+import { sizeUnitLabel } from '../../data/farmOptions';
+import { DISTRICT_LABELS } from '../../data/translations';
+import { showToast } from '../../components/Toast';
+import { downloadFailedText } from '../../utils/labels';
 import { useEffect, useState } from 'react';
 import { adminRequest, downloadAdminCSV } from '../../services/api';
 import { useApp } from '../../context/AppContext';
@@ -38,7 +42,7 @@ const T = {
   ta: {
     title: 'அறுவடை முன்னறிவிப்பு',
     allDistricts: 'அனைத்து மாவட்டங்கள்',
-    exportCsv: '⬇ CSV பதிவிறக்கு',
+    exportCsv: '⬇ CSV பதிவிறக்கவும்',
     loading: 'முன்னறிவிப்பு ஏற்றுகிறது...',
     noData: 'செயலில் உள்ள சாகுபடி அமர்வுகள் இல்லை.',
     colFarm: 'பண்ணை', colFarmer: 'விவசாயி', colDistrict: 'மாவட்டம்',
@@ -111,7 +115,7 @@ export default function AdminHarvestForecast() {
           </CustomSelect>
           <button
             type="button"
-            onClick={() => downloadAdminCSV('harvest').catch(e => alert(e.message))}
+            onClick={() => downloadAdminCSV('harvest').catch(() => showToast(downloadFailedText(lang)))}
             style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid var(--border)', background: 'none', color: 'var(--text)', fontWeight: 600, fontSize: '14px', cursor: 'pointer', whiteSpace: 'nowrap' }}>
             {t.exportCsv}
           </button>
@@ -140,7 +144,7 @@ export default function AdminHarvestForecast() {
                   <tr key={r.session_id || i} style={{ borderBottom: '1px solid var(--border)', background: rowBg(r.estimated_harvest_date) }}>
                     <td style={{ padding: '12px 16px', fontWeight: 600, fontSize: '16px', color: 'var(--text)', whiteSpace: 'nowrap' }}>🌾 {r.farm_name}</td>
                     <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>{r.farmer_name}</td>
-                    <td style={{ padding: '12px 16px', fontSize: '15px' }}>{r.district}</td>
+                    <td style={{ padding: '12px 16px', fontSize: '15px' }}>{DISTRICT_LABELS[lang]?.[r.district] || r.district}</td>
                     <td style={{ padding: '12px 16px', fontSize: '15px', fontWeight: 600, color: 'var(--green-primary)' }}>{r.crop}</td>
                     <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--muted)' }}>{r.planting_date || '—'}</td>
                     <td style={{ padding: '12px 16px' }}>
@@ -152,7 +156,7 @@ export default function AdminHarvestForecast() {
                       </div>
                     </td>
                     <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-                      {r.farm_size ? `${r.farm_size} ${r.size_unit}` : '—'}
+                      {r.farm_size ? `${r.farm_size} ${sizeUnitLabel(r.size_unit, lang)}` : '—'}
                     </td>
                   </tr>
                 ))}

@@ -303,3 +303,10 @@ a.tour-help-btn { text-decoration: none; color: var(--accent-text); }
 body:has(.tour-help-btn) .site-footer { padding-bottom: 84px; }
 body:has(.tour-help-btn) .lo-content { padding-bottom: 92px; }
 .snav__help { display: inline-grid; place-items: center; }
+
+/* Long Tamil "mark all as read" must not touch the panel title. */
+.lo-topbar__notif-panel-header { gap: 4px 10px; flex-wrap: wrap; }
+.lo-notif-mark-all { line-height: 1.5; }
+
+/* "No alerts" line: grey on the green box was below 4.5:1. */
+.dash-notif-empty, .dash-notif-empty span { color: var(--text); }

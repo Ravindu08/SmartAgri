@@ -14,7 +14,11 @@ function getInitialTheme() {
 function getInitialLang() {
   try {
     const stored = localStorage.getItem('smartagri_lang');
-    if (['en', 'si', 'ta'].includes(stored)) return stored;
+    if (['en', 'si', 'ta'].includes(stored)) {
+      // Set before the first render: date and time helpers read it.
+      document.documentElement.lang = stored;
+      return stored;
+    }
   } catch (_) {}
   return 'en';
 }
@@ -65,7 +69,13 @@ export function AppProvider({ children }) {
     }
   };
 
+  // Screen readers and the date helpers read the language from <html lang>.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const changeLang = (code) => {
+    document.documentElement.lang = code;
     setLang(code);
     try { localStorage.setItem('smartagri_lang', code); } catch (_) {}
   };

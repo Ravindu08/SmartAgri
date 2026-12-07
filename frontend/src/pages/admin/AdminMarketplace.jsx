@@ -3,6 +3,8 @@ import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
+import { formatDate } from '../../utils/formatDate';
+import { listingStatusLabel, categoryLabel } from '../../utils/labels';
 
 const PAGE_SIZE = 10;
 
@@ -27,19 +29,19 @@ const T = {
     colStatus: 'තත්ත්වය', colCreated: 'සාදන ලද', colAction: 'ක්‍රියාව',
     archive: 'සංරක්ෂණය කරන්න', noListings: 'ලැයිස්තු නොමැත',
     confirmArchive: 'මෙම ලැයිස්තුව බලෙන් සංරක්ෂණය කරන්නද?', toastArchived: 'ලැයිස්තුව සංරක්ෂණය කරන ලදී',
-    colOrderId: 'ඇණවුම් ID', colBuyer: 'ගැනුම්කරු', colSeller: 'විකුණන්නා',
+    colOrderId: 'ඇණවුම් ID', colBuyer: 'ගැනුම්කරු', colSeller: 'විකුණුම්කරු',
     colQtyReq: 'ඉල්ලූ ප්‍රමාණය', colAgreedPrice: 'එකඟ වූ මිල', colDate: 'දිනය',
     noOrders: 'ඇණවුම් නොමැත', proposed: '(යෝජිත)',
   },
   ta: {
     title: 'சந்தை கண்காணிப்பு', loading: 'ஏற்றுகிறது...',
     tabListings: 'பட்டியல்கள்', tabOrders: 'ஆர்டர்கள்',
-    searchListings: 'பயிர் பெயர் அல்லது வகையைத் தேடவும்…', searchOrders: 'பொருள், வாங்குபவர் அல்லது விற்பவரைத் தேடவும்…',
+    searchListings: 'பயிர் பெயர் அல்லது வகையைத் தேடவும்…', searchOrders: 'பொருள், வாங்குபவர் அல்லது விற்பனையாளரைத் தேடவும்…',
     colCrop: 'பயிர் பெயர்', colType: 'வகை', colQty: 'அளவு', colPrice: 'விலை/அலகு',
     colStatus: 'நிலை', colCreated: 'உருவாக்கப்பட்டது', colAction: 'நடவடிக்கை',
-    archive: 'காப்பகப்படுத்து', noListings: 'பட்டியல்கள் இல்லை',
+    archive: 'காப்பகப்படுத்தவும்', noListings: 'பட்டியல்கள் இல்லை',
     confirmArchive: 'இந்தப் பட்டியலை வலுக்கட்டாயமாகக் காப்பகப்படுத்தவா?', toastArchived: 'பட்டியல் காப்பகப்படுத்தப்பட்டது',
-    colOrderId: 'ஆர்டர் ID', colBuyer: 'வாங்குபவர்', colSeller: 'விற்பவர்',
+    colOrderId: 'ஆர்டர் ID', colBuyer: 'வாங்குபவர்', colSeller: 'விற்பனையாளர்',
     colQtyReq: 'கோரிய அளவு', colAgreedPrice: 'ஒப்புக்கொண்ட விலை', colDate: 'தேதி',
     noOrders: 'ஆர்டர்கள் இல்லை', proposed: '(முன்மொழியப்பட்டது)',
   },
@@ -142,13 +144,13 @@ export default function AdminMarketplace() {
                 <tr key={l.id} style={{ borderBottom: '1px solid var(--border)' }}>
                   <td style={{ padding: '11px 14px', fontWeight: 600, fontSize: '15px', color: 'var(--text)' }}>{l.crop_name}</td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{l.owner_name || `#${l.owner_id}`}</td>
-                  <td style={{ padding: '11px 14px', fontSize: '15px', color: 'var(--muted)' }}>{l.crop_type}</td>
+                  <td style={{ padding: '11px 14px', fontSize: '15px', color: 'var(--muted)' }}>{categoryLabel(l.crop_type, lang)}</td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{l.quantity} {l.unit}</td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>Rs {l.price_per_unit}</td>
                   <td style={{ padding: '11px 14px' }}>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (STATUS_COLOR[l.status] || '#888') + '18', color: STATUS_COLOR[l.status] || '#888' }}>{l.status}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (STATUS_COLOR[l.status] || '#888') + '18', color: STATUS_COLOR[l.status] || '#888' }}>{listingStatusLabel(l.status, lang)}</span>
                   </td>
-                  <td style={{ padding: '11px 14px', fontSize: '14px', color: 'var(--muted)' }}>{l.created_at ? new Date(l.created_at).toLocaleDateString() : '—'}</td>
+                  <td style={{ padding: '11px 14px', fontSize: '14px', color: 'var(--muted)' }}>{l.created_at ? formatDate(l.created_at) : '—'}</td>
                   <td style={{ padding: '11px 14px' }}>
                     {l.status !== 'Archived' && l.status !== 'archived' && (
                       <button onClick={() => handleArchive(l.id)}
@@ -185,9 +187,9 @@ export default function AdminMarketplace() {
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{o.requested_quantity} {o.unit || ''}</td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{o.agreed_price != null ? `Rs ${o.agreed_price}` : o.proposed_price != null ? `Rs ${o.proposed_price} ${t.proposed}` : '—'}</td>
                   <td style={{ padding: '11px 14px' }}>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (STATUS_COLOR[o.status] || '#888') + '18', color: STATUS_COLOR[o.status] || '#888' }}>{o.status}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (STATUS_COLOR[o.status] || '#888') + '18', color: STATUS_COLOR[o.status] || '#888' }}>{listingStatusLabel(o.status, lang)}</span>
                   </td>
-                  <td style={{ padding: '11px 14px', fontSize: '14px', color: 'var(--muted)' }}>{o.created_at ? new Date(o.created_at).toLocaleDateString() : '—'}</td>
+                  <td style={{ padding: '11px 14px', fontSize: '14px', color: 'var(--muted)' }}>{o.created_at ? formatDate(o.created_at) : '—'}</td>
                 </tr>
               ))}
               {filteredOrders.length === 0 && <tr><td colSpan={7} style={{ padding: '32px', textAlign: 'center', color: 'var(--muted)' }}>{t.noOrders}</td></tr>}

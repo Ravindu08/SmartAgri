@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
+import { roleLabel } from '../../utils/labels';
 
 const T = {
   en: {
@@ -19,7 +20,7 @@ const T = {
   ta: {
     title: 'புதிய பயனரைச் சேர்க்கவும்',
     labelFullName: 'முழு பெயர்', labelEmail: 'மின்னஞ்சல் முகவரி', labelPassword: 'கடவுச்சொல்', labelRoles: 'பாத்திரங்கள்',
-    cancel: 'ரத்து', creating: 'உருவாக்குகிறது...', createUser: 'பயனரை உருவாக்கு',
+    cancel: 'ரத்து செய்யவும்', creating: 'உருவாக்குகிறது...', createUser: 'பயனரை உருவாக்கவும்',
     errNoRole: 'குறைந்தபட்சம் ஒரு பாத்திரத்தைத் தேர்ந்தெடுக்கவும்',
   },
 };
@@ -90,7 +91,7 @@ export default function AdminUserCreate() {
                     padding: '6px 16px', borderRadius: '8px', fontSize: '15px', fontWeight: 600, cursor: 'pointer',
                     border: `2px solid ${active ? c : 'var(--border)'}`,
                     background: active ? c + '40' : 'none', color: active ? 'var(--text)' : 'var(--muted)',
-                  }}>{active ? '✓ ' : ''}{role}</button>
+                  }}>{active ? '✓ ' : ''}{roleLabel(role, lang)}</button>
               );
             })}
           </div>
