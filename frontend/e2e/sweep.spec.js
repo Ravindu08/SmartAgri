@@ -106,6 +106,9 @@ for (const p of PAGES) {
       const url = p.path.replace(':farm', run.farmId).replace(':crop', run.cropId);
       const account = p.as === 'guest' ? undefined : run[p.as];
       const findings = [];   // { kind, theme, width, detail }
+      // The signed-in person's name is data, even when the code holds the same words.
+      const name = account?.user.full_name;
+      const ownName = new Set(name ? [name, ...name.split(' ')] : []);
 
       for (const theme of ['light', 'dark']) {
         const { context, page, errors } = await openAs(browser, { account, lang, theme });
@@ -129,7 +132,7 @@ for (const p of PAGES) {
           await page.waitForTimeout(150);
           const got = await page.evaluate(measure);
           if (lang !== 'en' && theme === 'light' && width === 1280) {
-            for (const text of got.english.filter(isUntranslated)) findings.push({ kind: 'english', theme, width, detail: text });
+            for (const text of got.english.filter(t => !ownName.has(t) && isUntranslated(t))) findings.push({ kind: 'english', theme, width, detail: text });
           }
           if (got.scroll > 0) findings.push({ kind: 'scroll', theme, width, detail: `+${got.scroll}px` });
           for (const o of got.past) findings.push({ kind: 'past-edge', theme, width, detail: `${o.what} +${o.by}px` });
