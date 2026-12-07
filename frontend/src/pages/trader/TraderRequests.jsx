@@ -4,8 +4,7 @@ import useSWR, { mutate } from 'swr';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const TRQ_TOUR_T = {
   en: {
@@ -71,7 +70,7 @@ export default function TraderRequests() {
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, { refreshInterval: 8000 });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
   const trqTourT = TRQ_TOUR_T[lang] || TRQ_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(trqTourT);
   const [cancelling, setCancelling] = useState(null);
   const [cancelError, setCancelError] = useState('');
 
@@ -214,13 +213,6 @@ export default function TraderRequests() {
         </div>
       )}
 
-      <HelpButton label={trqTourT.needHelp} ariaLabel={trqTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={trqTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: trqTourT.next, back: trqTourT.back, skip: trqTourT.skip, done: trqTourT.done }}
-      />
     </div>
   );
 }

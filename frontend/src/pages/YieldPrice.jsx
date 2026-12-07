@@ -12,8 +12,7 @@ import CustomSelect from "../components/CustomSelect";
 import ToolSwitcher from "../components/ToolSwitcher";
 import ToolIntro from "../components/ToolIntro";
 import "../styles/tool-yp.css";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 // Sanity caps for this client-side calculator. Chosen to be far beyond any real
 // Sri Lankan smallholding while still rejecting obvious nonsense.
@@ -157,7 +156,7 @@ export default function YieldPrice({ lang }) {
   const t = T[lang] || T.en;
   const y = YP2[lang] || YP2.en;
   const ypTourT = YP_TOUR_T[lang] || YP_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(ypTourT);
 
   const [yf, setYf] = useState(DEFAULT_YIELD);
   const [pf, setPf] = useState(DEFAULT_PRICE);
@@ -401,13 +400,6 @@ export default function YieldPrice({ lang }) {
         </aside>
       </div>
 
-      <HelpButton label={ypTourT.needHelp} ariaLabel={ypTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={ypTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: ypTourT.next, back: ypTourT.back, skip: ypTourT.skip, done: ypTourT.done }}
-      />
     </div>
   );
 }

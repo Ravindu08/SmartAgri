@@ -138,6 +138,21 @@ entry is deleted. Not checked automatically (still by hand): G5 (empty sides on 
 show as past the edge in the test's measurement), untranslated English in Sinhala and Tamil, the translation findings,
 and anything inside menus or dialogs that are closed when the page loads.
 
+## Help by page and role
+
+One Help button, in the same place everywhere (2026-12-07). The source of this table is
+`frontend/src/data/helpRoutes.js`; `frontend/e2e/help.spec.js` runs each guide to its last step in English, Sinhala and
+Tamil at 1280 and 390 px, and checks that the button covers nothing at the bottom of a page.
+
+| Role | Guided tour | Button links to a Help page | No button |
+| --- | --- | --- | --- |
+| Guest | Home, Marketplace, Crop Recommendation, Crop Guidance, Weather, Yield & Price | About, Contact, Login, Register, code and password pages, role choice | `/help` itself |
+| Land owner | Dashboard, Farms, Crops, Cultivations, Settings, Help | Add, edit and view a farm; add and view a crop | none |
+| Trader | Dashboard, Requests, Orders, History, Settings, Help | none | none |
+| Admin | Dashboard | none | All other admin pages (admin tours stay manual) |
+
+Signed-in visitors on Home get the link instead of the guest tour.
+
 ## Next
 
 The fixes go in the small phase 0b PRs, in the plan's order: Playwright and checks, the three sample pages, the other

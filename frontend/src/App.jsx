@@ -1,3 +1,4 @@
+import HelpProvider from './components/tour/HelpProvider';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useOutletContext } from 'react-router';
 
@@ -24,6 +25,7 @@ const RoleSelectPage    = lazy(() => import('./pages/RoleSelectPage'));
 const MarketplacePage   = lazy(() => import('./pages/MarketplacePage'));
 const About             = lazy(() => import('./pages/About'));
 const ContactPage       = lazy(() => import('./pages/ContactPage'));
+const PublicHelpPage    = lazy(() => import('./pages/PublicHelpPage'));
 const YieldPrice        = lazy(() => import('./pages/YieldPrice'));
 
 // ── ML pages ─────────────────────────────────────────────────────────────────
@@ -142,6 +144,7 @@ function AppRoutes() {
         <Route path="/wx"                  element={<Suspense fallback={<PageLoader />}><WeatherPage /></Suspense>} />
         <Route path="/yield-price"         element={<Suspense fallback={<PageLoader />}><YieldPricePage /></Suspense>} />
         <Route path="/about"               element={<Suspense fallback={<PageLoader />}><AboutPage /></Suspense>} />
+        <Route path="/help"                element={<Suspense fallback={<PageLoader />}><PublicHelpPage /></Suspense>} />
         <Route path="/contact"             element={<Suspense fallback={<PageLoader />}><ContactPage /></Suspense>} />
         <Route path="/dashboard/admin"  element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="/dashboard/trader" element={<Navigate to="/trader/dashboard" replace />} />
@@ -200,9 +203,11 @@ export default function App() {
       <AppProvider>
         <MotionLayer />
         <PageTitle />
-        <Suspense fallback={<PageLoader />}>
-          <AppRoutes />
-        </Suspense>
+        <HelpProvider>
+          <Suspense fallback={<PageLoader />}>
+            <AppRoutes />
+          </Suspense>
+        </HelpProvider>
       </AppProvider>
     </BrowserRouter>
   );

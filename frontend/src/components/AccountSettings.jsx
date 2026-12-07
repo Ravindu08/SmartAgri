@@ -15,8 +15,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { LAND_T } from '../data/translations';
 import Toast from './Toast';
-import SpotlightTour   from './tour/SpotlightTour';
-import HelpButton      from './tour/HelpButton';
+import { useHelpTour } from './tour/HelpProvider';
 
 const PHONE_T = {
   en: { label: 'Phone Number', hint: 'Shared with the other party once an order is confirmed.', invalid: 'Enter a valid phone number, for example +94 77 123 4567.' },
@@ -71,7 +70,7 @@ export default function AccountSettings() {
   const [activeTab, setActiveTab] = useState('Profile');
   const [toast, setToast]         = useState({ type: 'success', message: '' });
   const asTourT = AS_TOUR_T[lang] || AS_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(asTourT);
 
   // ── Profile form ──────────────────────────────────────────────────────────
   const [profileForm, setProfileForm] = useState({
@@ -493,13 +492,6 @@ export default function AccountSettings() {
 
       <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
 
-      <HelpButton label={asTourT.needHelp} ariaLabel={asTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={asTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: asTourT.next, back: asTourT.back, skip: asTourT.skip, done: asTourT.done }}
-      />
     </section>
   );
 }

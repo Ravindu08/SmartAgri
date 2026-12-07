@@ -10,6 +10,7 @@ export const PAGES = [
   { path: '/yield-price', as: 'guest' },
   { path: '/about', as: 'guest' },
   { path: '/contact', as: 'guest' },
+  { path: '/help', as: 'guest' },
   { path: '/login', as: 'guest' },
   { path: '/register', as: 'guest' },
   { path: '/forgot-password', as: 'guest' },

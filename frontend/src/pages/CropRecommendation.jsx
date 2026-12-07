@@ -20,8 +20,7 @@ import CompareCard    from "../components/CompareCard";
 import HistoryPanel, { saveToHistory, loadHistory, clearHistory }
                       from "../components/HistoryPanel";
 import CustomSelect   from "../components/CustomSelect";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 const API_BASE = ML_BASE_URL;
 
@@ -346,7 +345,7 @@ export default function CropRecommendation({ lang, setLang, setPage, weather, se
   const resRef = useRef(null);
   const navigate = useNavigate();
   const crTourT = CR_TOUR_T[lang] || CR_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(crTourT);
 
   const t   = T[lang];
   const dl  = DISTRICT_LABELS[lang];
@@ -991,13 +990,6 @@ export default function CropRecommendation({ lang, setLang, setPage, weather, se
       {/* ── Soil identification guide modal ─────────────────────────────── */}
       {showGuide && <SoilGuideModal lang={lang} t={t} onClose={() => setShowGuide(false)} />}
 
-      <HelpButton label={crTourT.needHelp} ariaLabel={crTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={crTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: crTourT.next, back: crTourT.back, skip: crTourT.skip, done: crTourT.done }}
-      />
     </div>
   );
 }

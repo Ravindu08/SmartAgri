@@ -35,5 +35,6 @@ export default defineConfig({
   projects: [
     { name: 'journeys', testMatch: 'journeys/*.spec.js' },
     { name: 'sweep', testMatch: 'sweep.spec.js' },
+    { name: 'help', testMatch: 'help.spec.js' },
   ],
 });

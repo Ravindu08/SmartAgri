@@ -3,8 +3,7 @@ import { Link } from 'react-router';
 import FeatureCard from '../components/FeatureCard';
 import { fetchBackendHealth, getAuthSession } from '../services/api';
 import { useApp } from '../context/AppContext';
-import SpotlightTour from '../components/tour/SpotlightTour';
-import HelpButton from '../components/tour/HelpButton';
+import { useHelpTour } from '../components/tour/HelpProvider';
 import { ALL_CROPS, CROP_EMOJI, getCropLabel } from '../data/cropData';
 import heroBg from '../assets/hero-bg.jpeg';
 import '../styles/home.css';
@@ -191,6 +190,7 @@ const HOME_T = {
 const HOME_TOUR_T = {
   en: {
     steps: [
+      { target: 'nav-menu', title: 'The menu', body: 'All pages, the language switch and the light or dark mode are in this menu.' },
       { target: 'nav-tools', title: 'Farm Tools', body: 'Four tools: AI crop recommendation, step-by-step crop guidance, a yield and price calculator, and live weather advice.' },
       { target: 'nav-about', title: 'About SmartAgri', body: 'A smart agriculture platform connecting Sri Lankan farmers, land owners, and traders — with AI-powered crop planning, a live marketplace, and full administrative oversight.' },
       { target: 'nav-contact', title: 'Contact Us', body: "Have a question, feedback, or collaboration idea? We'd love to hear from you." },
@@ -204,6 +204,7 @@ const HOME_TOUR_T = {
   },
   si: {
     steps: [
+      { target: 'nav-menu', title: 'මෙනුව', body: 'සියලු පිටු, භාෂාව සහ ආලෝක හෝ අඳුරු ප්‍රකාරය මෙම මෙනුවේ ඇත.' },
       { target: 'nav-tools', title: 'ගොවි මෙවලම්', body: 'මෙවලම් හතරක්: AI බෝග නිර්දේශ, පියවරෙන් පියවර බෝග මාර්ගෝපදේශ, අස්වැන්න සහ මිල ගණක යන්ත්‍රය, සහ සජීවී කාලගුණ උපදෙස්.' },
       { target: 'nav-about', title: 'SmartAgri ගැන', body: 'ශ්‍රී ලාංකික ගොවීන්, ඉඩම් හිමියන් සහ වෙළෙන්දන් සම්බන්ධ කරන AI මත පදනම් වූ ගොවිතැන් වේදිකාව.' },
       { target: 'nav-contact', title: 'සම්බන්ධ කරගන්න', body: 'ප්‍රශ්නයක්, ප්‍රතිචාරයක්, හෝ සහයෝගිතා අදහසක් ඇතිද? ඔබෙන් ඇසීමට සතුටු වෙමු.' },
@@ -217,6 +218,7 @@ const HOME_TOUR_T = {
   },
   ta: {
     steps: [
+      { target: 'nav-menu', title: 'பட்டி', body: 'அனைத்துப் பக்கங்கள், மொழி, ஒளி அல்லது இருள் பயன்முறை இந்தப் பட்டியில் உள்ளன.' },
       { target: 'nav-tools', title: 'பண்ணை கருவிகள்', body: 'நான்கு கருவிகள்: AI பயிர் பரிந்துரை, படிப்படியான பயிர் வழிகாட்டி, மகசூல் மற்றும் விலை கணிப்பான், நேரடி வானிலை ஆலோசனை.' },
       { target: 'nav-about', title: 'SmartAgri பற்றி', body: 'இலங்கை விவசாயிகள், நில உரிமையாளர்கள் மற்றும் வர்த்தகர்களை இணைக்கும் AI-இயக்கப்படும் விவசாய தளம்.' },
       { target: 'nav-contact', title: 'தொடர்பு கொள்ளுங்கள்', body: 'கேள்வி, கருத்து அல்லது ஒத்துழைப்பு யோசனை உள்ளதா? உங்களிடமிருந்து கேட்க மகிழ்ச்சியாக இருக்கிறோம்.' },
@@ -282,11 +284,11 @@ export default function HomePage() {
   const tourT = HOME_TOUR_T[lang] || HOME_TOUR_T.en;
   const { user } = getAuthSession();
   const isSignedIn = Boolean(user);
+  useHelpTour(isSignedIn ? null : tourT);
   const [connectionState, setConnectionState] = useState('checking');
   const [statsInView, setStatsInView] = useState(false);
   const statsRef = useRef(null);
   const heroRef = useRef(null);
-  const [tourOpen, setTourOpen] = useState(false);
   const soilScore = useCountUp(82, 1600, true);
   const line1Words = wordCount(t.titleLine1);
   const line2Words = wordCount(t.titleLine2);
@@ -495,18 +497,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {!isSignedIn && (
-        <>
-          <HelpButton label={tourT.needHelp} ariaLabel={tourT.helpAria} onClick={() => setTourOpen(true)} />
-          <SpotlightTour
-            steps={tourT.steps}
-            open={tourOpen}
-            onClose={() => setTourOpen(false)}
-            labels={{ next: tourT.next, back: tourT.back, skip: tourT.skip, done: tourT.done }}
-          />
-        </>
-      )}
 
     </div>
   );

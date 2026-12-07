@@ -8,8 +8,7 @@ import { LAND_T, SEA_LABELS, IRR_LABELS } from '../../data/translations';
 import { getSoilLabel } from '../../data/cropData';
 import { sizeUnitLabel } from '../../data/farmOptions';
 import Toast from '../../components/Toast';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const MF_TOUR_T = {
   en: {
@@ -39,6 +38,7 @@ export default function MyFarms() {
   const { lang } = useApp();
   const t = LAND_T[lang] || LAND_T.en;
   const mfTourT = MF_TOUR_T[lang] || MF_TOUR_T.en;
+  useHelpTour(mfTourT);
 
   const [farms,       setFarms]       = useState([]);
   const [cropCounts,  setCropCounts]  = useState({});
@@ -49,7 +49,6 @@ export default function MyFarms() {
   const [toast,       setToast]       = useState({ type: 'success', message: location.state?.saved ? t.farmSavedOk : '' });
   const [deleteTarget,setDeleteTarget]= useState(null);
   useDialogDismiss(Boolean(deleteTarget), () => setDeleteTarget(null));
-  const [tourOpen, setTourOpen] = useState(false);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -191,13 +190,6 @@ export default function MyFarms() {
 
       <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
 
-      <HelpButton label={mfTourT.needHelp} ariaLabel={mfTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={mfTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: mfTourT.next, back: mfTourT.back, skip: mfTourT.skip, done: mfTourT.done }}
-      />
     </section>
   );
 }

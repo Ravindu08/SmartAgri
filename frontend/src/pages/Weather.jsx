@@ -7,8 +7,7 @@ import { DISTRICT_LABELS, SEA_LABELS } from "../data/translations";
 import ToolSwitcher from "../components/ToolSwitcher";
 import ToolIntro from "../components/ToolIntro";
 import "../styles/tool-wx.css";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 const WT = {
   en: {
@@ -297,7 +296,7 @@ export default function Weather({ lang, onWeatherFetched }) {
   const x = WX2[lang] || WX2.en;
   const dl = DISTRICT_LABELS[lang] || {};
   const wxTourT = WX_TOUR_T[lang] || WX_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(wxTourT);
   const [district, setDistrict] = useState("");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -532,13 +531,6 @@ export default function Weather({ lang, onWeatherFetched }) {
         )}
       </section>
 
-      <HelpButton label={wxTourT.needHelp} ariaLabel={wxTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={wxTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: wxTourT.next, back: wxTourT.back, skip: wxTourT.skip, done: wxTourT.done }}
-      />
     </div>
   );
 }

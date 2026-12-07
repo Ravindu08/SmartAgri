@@ -4,8 +4,7 @@ import useSWR from 'swr';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const TRH_TOUR_T = {
   en: {
@@ -106,7 +105,7 @@ export default function TraderHistory() {
     [historyOrders, filter],
   );
   const trhTourT = TRH_TOUR_T[lang] || TRH_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(trhTourT);
 
   const completedOrders = historyOrders.filter(o => o.status === 'Completed');
   const totalValue      = completedOrders.reduce((sum, o) => sum + ((o.agreed_price || o.proposed_price || 0) * (o.requested_quantity || 0)), 0);
@@ -289,13 +288,6 @@ export default function TraderHistory() {
         </div>
       )}
 
-      <HelpButton label={trhTourT.needHelp} ariaLabel={trhTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={trhTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: trhTourT.next, back: trhTourT.back, skip: trhTourT.skip, done: trhTourT.done }}
-      />
     </div>
   );
 }

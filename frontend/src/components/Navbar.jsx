@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { ChevronDown, LayoutDashboard, LayoutGrid, Leaf, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import { ChevronDown, CircleHelp, LayoutDashboard, LayoutGrid, Leaf, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
 import { clearAuthSession, getAuthSession, getActiveRole, ACTIVE_ROLE_EVENT } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { TOOLS, toolText, toolUi } from '../data/tools';
@@ -10,6 +10,7 @@ const NAV_T = {
     home: 'Home',
     aboutUs: 'About',
     contactUs: 'Contact',
+    help: 'Help',
     marketplace: 'Marketplace',
     myDashboard: 'My Dashboard',
     more: 'More',
@@ -24,6 +25,7 @@ const NAV_T = {
     home: 'මුල් පිටුව',
     aboutUs: 'අප ගැන',
     contactUs: 'සම්බන්ධ කරගන්න',
+    help: 'උදව්',
     marketplace: 'වෙළඳසැල',
     myDashboard: 'මගේ ඩැෂ්බෝඩ්',
     more: 'තවත්',
@@ -38,6 +40,7 @@ const NAV_T = {
     home: 'முகப்பு',
     aboutUs: 'எங்களைப் பற்றி',
     contactUs: 'தொடர்பு',
+    help: 'உதவி',
     marketplace: 'சந்தை',
     myDashboard: 'என் டாஷ்போர்டு',
     more: 'மேலும்',
@@ -144,7 +147,7 @@ export default function Navbar() {
   );
 
   return (
-    <header className="snav">
+    <header className={`snav snav--${lang}`}>
       <div className="snav__in">
         <Link className="snav__brand" to="/" data-tour="nav-home">
           <span className="snav__mark"><Leaf size={20} /></span>
@@ -172,10 +175,11 @@ export default function Navbar() {
         <div className="snav__ctl">
           {langSwitch}
           {themeButton}
+          <Link className="snav__icon snav__help" to="/help" title={t.help} aria-label={t.help}><CircleHelp size={18} /></Link>
           {/* Dashboards show the user and logout in their own sidebar. */}
           {!inDashboard && session}
           {!(isSignedIn && inDashboard) && authButtons}
-          <button className="snav__icon snav__burger" type="button" aria-label={t.menu} aria-expanded={menuOpen}
+          <button className="snav__icon snav__burger" type="button" data-tour="nav-menu" aria-label={t.menu} aria-expanded={menuOpen}
             onClick={() => setMenuOpen(o => !o)}>
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -193,6 +197,7 @@ export default function Navbar() {
           <Link to="/marketplace" className={linkClass('/marketplace')}>{t.marketplace}</Link>
           <Link to="/about" className={linkClass('/about')}>{t.aboutUs}</Link>
           <Link to="/contact" className={linkClass('/contact')}>{t.contactUs}</Link>
+          <Link to="/help" className={linkClass('/help')}>{t.help}</Link>
           {dashboard && (
             <Link to={dashboard} className="snav__link snav__link--dash"><LayoutDashboard size={16} />{t.myDashboard}</Link>
           )}

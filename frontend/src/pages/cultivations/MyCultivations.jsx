@@ -9,8 +9,7 @@ import { useApp } from '../../context/AppContext';
 import { T, LAND_T } from '../../data/translations';
 import CultivationTracker from '../../components/CultivationTracker';
 import Toast from '../../components/Toast';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const EXPORT_T = { en: 'Export PDF', si: 'PDF බාගන්න', ta: 'PDF பதிவிறக்கு' };
 
@@ -122,7 +121,7 @@ export default function MyCultivations() {
   const [isAbandoning,      setIsAbandoning]      = useState(false);
   const [toast,             setToast]             = useState({ type: 'success', message: '' });
   const mcvTourT = MCV_TOUR_T[lang] || MCV_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(mcvTourT);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -358,13 +357,6 @@ export default function MyCultivations() {
         </>
       )}
 
-      <HelpButton label={mcvTourT.needHelp} ariaLabel={mcvTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={mcvTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: mcvTourT.next, back: mcvTourT.back, skip: mcvTourT.skip, done: mcvTourT.done }}
-      />
     </section>
   );
 }

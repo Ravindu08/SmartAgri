@@ -10,8 +10,7 @@ import { useApp } from '../../context/AppContext';
 import { LAND_T, SEA_LABELS, IRR_LABELS, GROWTH_STAGE_LABELS, CROP_STATUS_LABELS, DISTRICT_LABELS } from '../../data/translations';
 import { getSoilLabel } from '../../data/cropData';
 import CountUp from '../../components/CountUp';
-import SpotlightTour from '../../components/tour/SpotlightTour';
-import HelpButton from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, ProgressRing } from '../../components/dash/DashWidgets';
 
@@ -277,8 +276,8 @@ export default function LandOwnerDashboard() {
     : 0;
 
   const tourT = LO_TOUR_T[lang] || LO_TOUR_T.en;
+  useHelpTour(tourT);
   const checklistT = LO_CHECKLIST_T[lang] || LO_CHECKLIST_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
   const checklistItems = [
     { id: 'farm', label: checklistT.addFarm, done: farms.length > 0, href: '/landowner/farms/add' },
     { id: 'crop', label: checklistT.addCrop, done: crops.length > 0, href: '/landowner/crops/add' },
@@ -516,13 +515,6 @@ export default function LandOwnerDashboard() {
         )}
       </section>
 
-      <HelpButton label={tourT.needHelp} ariaLabel={tourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={tourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: tourT.next, back: tourT.back, skip: tourT.skip, done: tourT.done }}
-      />
     </div>
   );
 }

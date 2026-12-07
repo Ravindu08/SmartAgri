@@ -8,8 +8,7 @@ import { CROP_EMOJI, getCropLabel } from '../../data/cropData';
 import { useApp } from '../../context/AppContext';
 import { LAND_T, CROP_STATUS_LABELS } from '../../data/translations';
 import Toast from '../../components/Toast';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const MC_TOUR_T = {
   en: {
@@ -66,7 +65,7 @@ export default function MyCrops() {
   useDialogDismiss(Boolean(abandonTarget), () => setAbandonTarget(null));
   const [isAbandoning,  setIsAbandoning]  = useState(false);
   const mcTourT = MC_TOUR_T[lang] || MC_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(mcTourT);
 
   const loadData = async () => {
     setIsLoading(true);
@@ -262,13 +261,6 @@ export default function MyCrops() {
 
       <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
 
-      <HelpButton label={mcTourT.needHelp} ariaLabel={mcTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={mcTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: mcTourT.next, back: mcTourT.back, skip: mcTourT.skip, done: mcTourT.done }}
-      />
     </section>
   );
 }

@@ -22,8 +22,7 @@ import {
 } from 'lucide-react';
 import '../styles/marketplace.css';
 import '../styles/marketplace-motion.css';
-import SpotlightTour   from '../components/tour/SpotlightTour';
-import HelpButton      from '../components/tour/HelpButton';
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 // ── constants ─────────────────────────────────────────────────────────────────
 const ORDER_STATUS_FLOW = ['Pending', 'Confirmed', 'Delivered', 'Completed'];
@@ -1469,7 +1468,7 @@ export default function MarketplacePage() {
 
   const marketTourT = MARKET_TOUR_T[lang] || MARKET_TOUR_T.en;
   const marketTourSteps = marketTourT[role] || marketTourT.guest;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(marketTourT, marketTourSteps);
 
   return (
     <div className="marketplace-sprint min-h-screen bg-background">
@@ -1650,13 +1649,6 @@ export default function MarketplacePage() {
         )}
       </div>
 
-      <HelpButton label={marketTourT.needHelp} ariaLabel={marketTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={marketTourSteps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: marketTourT.next, back: marketTourT.back, skip: marketTourT.skip, done: marketTourT.done }}
-      />
     </div>
   );
 }

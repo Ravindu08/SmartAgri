@@ -4,8 +4,7 @@ import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonStatCards } from '../../components/Skeleton';
 import { useCountUp } from '../../hooks/useCountUp';
-import SpotlightTour from '../../components/tour/SpotlightTour';
-import HelpButton from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 import { BarList, DashHero, ProgressRing } from '../../components/dash/DashWidgets';
 
 const ADMIN_TOUR_T = {
@@ -97,7 +96,7 @@ export default function AdminDashboard() {
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
   const adminTourT = ADMIN_TOUR_T[lang] || ADMIN_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(adminTourT);
 
   useEffect(() => {
     Promise.all([
@@ -187,13 +186,6 @@ export default function AdminDashboard() {
         )}
       </div>
 
-      <HelpButton label={adminTourT.needHelp} ariaLabel={adminTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={adminTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: adminTourT.next, back: adminTourT.back, skip: adminTourT.skip, done: adminTourT.done }}
-      />
     </div>
   );
 }

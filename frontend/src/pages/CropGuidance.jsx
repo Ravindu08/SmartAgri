@@ -10,8 +10,7 @@ import ToolSwitcher from "../components/ToolSwitcher";
 import ToolIntro from "../components/ToolIntro";
 import { getCropLabel, CROP_EMOJI } from "../data/cropData";
 import { ZONE_LABELS, FERT_TIMING_LABELS, STAGE_NAME_LABELS, PROPAGATION_LABELS } from "../data/translations";
-import SpotlightTour   from "../components/tour/SpotlightTour";
-import HelpButton      from "../components/tour/HelpButton";
+import { useHelpTour } from '../components/tour/HelpProvider';
 
 const API_BASE = ML_BASE_URL;
 
@@ -728,7 +727,7 @@ export default function CropGuidance({ lang, t }) {
   const handleBack = useCallback(() => setSelected(null), []);
 
   const cgTourT = CG_TOUR_T[lang] || CG_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(cgTourT);
 
   const c = CG2[lang] || CG2.en;
 
@@ -802,13 +801,6 @@ export default function CropGuidance({ lang, t }) {
         <CultivationTracker t={t} lang={lang} userId={String(user.id)} />
       )}
 
-      <HelpButton label={cgTourT.needHelp} ariaLabel={cgTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={cgTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: cgTourT.next, back: cgTourT.back, skip: cgTourT.skip, done: cgTourT.done }}
-      />
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 function getVisibleTarget(target) {
@@ -39,6 +39,9 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [rect, setRect] = useState(null);
   const rafRef = useRef(null);
+  const tipRef = useRef(null);
+  // The card's real height: Sinhala and Tamil text makes it much taller.
+  const [tipHeight, setTipHeight] = useState(200);
 
   const visibleSteps = useMemo(() => {
     if (!open) return steps;
@@ -94,6 +97,10 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
 
+  useLayoutEffect(() => {
+    if (tipRef.current) setTipHeight(tipRef.current.offsetHeight);
+  });
+
   if (!open || !step) return null;
 
   const total = visibleSteps.length;
@@ -113,9 +120,9 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
     const spaceBelow = window.innerHeight - (rect.top + rect.height);
     const spaceAbove = rect.top;
     const left = Math.min(Math.max(margin, rect.left), window.innerWidth - tooltipWidth - margin);
-    if (spaceBelow > 200) {
+    if (spaceBelow > tipHeight + 2 * margin) {
       tooltipStyle = { top: rect.top + rect.height + margin, left };
-    } else if (spaceAbove > 200) {
+    } else if (spaceAbove > tipHeight + 2 * margin) {
       tooltipStyle = { bottom: window.innerHeight - rect.top + margin, left };
     } else {
       // The target fills the window (a long list or grid), so there is no room
@@ -146,7 +153,7 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
   return createPortal(
     <div className="tour-layer">
       {holeStyle && <div className="tour-hole" style={holeStyle} />}
-      <div className="tour-tooltip" style={tooltipStyle}>
+      <div ref={tipRef} className="tour-tooltip" style={tooltipStyle}>
         <div className="tour-tooltip__dots">
           {visibleSteps.map((_, i) => (
             <span key={i} className={`tour-tooltip__dot${i === stepIndex ? ' tour-tooltip__dot--active' : ''}`} />

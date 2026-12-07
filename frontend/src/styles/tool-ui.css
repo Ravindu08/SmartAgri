@@ -133,6 +133,24 @@
   .snav__panel-row .snav__icon { display: grid; }
 }
 
+/* Sinhala and Tamil words are longer: they need the menu button sooner. */
+@media (min-width: 1181px) and (max-width: 1365px) {
+  /* Only the page links move; the language switch and buttons stay in the bar. */
+  :is(.snav--si, .snav--ta) .snav__links { display: none; }
+  :is(.snav--si, .snav--ta) .snav__ctl { margin-left: auto; }
+  :is(.snav--si, .snav--ta) .snav__burger { display: grid; }
+  :is(.snav--si, .snav--ta) .snav__panel {
+    display: block; position: absolute; left: 0; right: 0; top: 100%;
+    max-height: calc(100vh - var(--nav-h)); overflow-y: auto;
+    background: var(--mobile-nav-bg); border-bottom: 1px solid var(--tu-line); box-shadow: var(--tu-shadow);
+    padding: 14px 28px 22px;
+  }
+  .snav__panel h6 { margin: 14px 4px 8px; font: 700 13px/1 var(--ff); letter-spacing: .1em; text-transform: uppercase; color: var(--tu-dim); }
+  .snav__panel .snav__link { padding: 12px; font-size: 17px; }
+  .snav__panel-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--tu-line); }
+  .snav__panel-row .snav__btn { flex: 1; text-align: center; }
+}
+
 /* ───────────────────── TOOL PAGE SHELL ───────────────────── */
 .tu-page {
   font-family: var(--ff); color: var(--tu-text); font-size: 16px; line-height: 1.55;

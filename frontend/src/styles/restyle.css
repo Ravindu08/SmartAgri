@@ -270,3 +270,36 @@
 .about-page .about-team-card:nth-child(4) { border-top-color: var(--soil); }
 .about-page .about-contact-value { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .about-page .about-body { padding-inline: 14px; } }
+
+/* ── Public Help page ───────────────────────────────────────────────────── */
+.phelp { max-width: var(--page-w); margin-inline: auto; padding: calc(var(--nav-h) + 1.2rem) var(--page-gutter) 2rem; }
+.phelp__head {
+  padding: 20px 22px;
+  border-radius: var(--radius-lg, 18px);
+  border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
+  background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 18%, var(--card)), var(--card) 70%);
+}
+.phelp__head h1 { margin: 0 0 6px; }
+.phelp__head p { margin: 0; color: var(--text); }
+.phelp h2, .phelp h3 { margin: 24px 0 12px; font-size: 1.15rem; }
+.phelp__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+.phelp__card {
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start; min-width: 0;
+  padding: 16px; border-radius: var(--radius-md);
+  background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--leaf);
+  color: var(--text); text-decoration: none;
+}
+.phelp__card:nth-child(3n+2) { border-left-color: var(--sun); }
+.phelp__card:nth-child(3n+3) { border-left-color: var(--water); }
+.phelp__card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.phelp__card span:last-child { display: grid; gap: 2px; min-width: 0; }
+.phelp__card small { color: var(--muted); }
+.phelp__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--leaf-soft); }
+.phelp__mail { overflow-wrap: anywhere; }
+.phelp__mail a { color: var(--text); font-weight: 700; }
+
+/* ── Room for the Help button, so it never covers the last line ─────────── */
+a.tour-help-btn { text-decoration: none; color: var(--accent-text); }
+body:has(.tour-help-btn) .site-footer { padding-bottom: 84px; }
+body:has(.tour-help-btn) .lo-content { padding-bottom: 92px; }
+.snav__help { display: inline-grid; place-items: center; }

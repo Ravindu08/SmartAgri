@@ -6,8 +6,7 @@ import { SkeletonRows } from '../../components/Skeleton';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { celebrate } from '../../utils/celebrate';
-import SpotlightTour   from '../../components/tour/SpotlightTour';
-import HelpButton      from '../../components/tour/HelpButton';
+import { useHelpTour } from '../../components/tour/HelpProvider';
 
 const TRO_TOUR_T = {
   en: {
@@ -162,7 +161,7 @@ export default function TraderOrders() {
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, { refreshInterval: 8000 });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
   const troTourT = TRO_TOUR_T[lang] || TRO_TOUR_T.en;
-  const [tourOpen, setTourOpen] = useState(false);
+  useHelpTour(troTourT);
 
   const activeOrders = useMemo(
     () => allOrders.filter(o => o.buyer_id === user?.id && ['Confirmed', 'Delivered'].includes(o.status)),
@@ -368,13 +367,6 @@ export default function TraderOrders() {
         />
       )}
 
-      <HelpButton label={troTourT.needHelp} ariaLabel={troTourT.helpAria} onClick={() => setTourOpen(true)} />
-      <SpotlightTour
-        steps={troTourT.steps}
-        open={tourOpen}
-        onClose={() => setTourOpen(false)}
-        labels={{ next: troTourT.next, back: troTourT.back, skip: troTourT.skip, done: troTourT.done }}
-      />
     </div>
   );
 }
