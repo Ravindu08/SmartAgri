@@ -13,53 +13,8 @@
 //   optional  true: allowed but not required to show (sizes within a pixel or
 //             two of fitting, which can differ between machines)
 
-// axe rules that fail on (nearly) every page today. Turned off everywhere until
-// the restyle PRs fix them; each one is then switched back on.
-export const AXE_OFF_EVERYWHERE = [
-  'color-contrast',                 // X-1
-  'label-content-name-mismatch',    // X-2
-  'landmark-no-duplicate-banner',   // X-4
-  'landmark-unique',                // X-4
-];
-
-// Pages that have been restyled: colour contrast is checked on them again.
-export const CONTRAST_CHECKED = ['guest /', 'guest /marketplace', 'owner /landowner/dashboard'];
-
-const TOOL_PAGES = /^guest \/(crop-recommendation|crop-guidance|wx|yield-price)$/;
-const ADMIN_NO_H1 = /^admin \/admin\/(?!dashboard$)/;
-
-export const KNOWN = [
-  // ── Layout ──
-  { id: 'G1', kind: 'scroll', page: 'guest /crop-recommendation', langs: ['ta'], widths: [390, 768] },
-  { id: 'G1', kind: 'past-edge', page: 'guest /crop-recommendation', langs: ['ta'], widths: [390, 768] },
-  { id: 'G2', kind: 'scroll', page: 'guest /crop-guidance', langs: ['ta'], widths: [390] },
-  { id: 'G2', kind: 'past-edge', page: 'guest /crop-guidance', langs: ['ta'], widths: [390], match: /cg2-get/ },
-  { id: 'A1', kind: 'scroll', page: 'admin /admin/feedback', langs: ['ta'], widths: [390] },
-  { id: 'A1', kind: 'past-edge', page: 'admin /admin/feedback', langs: ['ta'], widths: [390], match: /^button/ },
-  // ── Clipped text ──
-  { id: 'L4', kind: 'clipped', page: /^owner \/landowner\/farms\/(add|edit\/)/, langs: ['en', 'ta'], match: /crop-picker__item-name/ },
-  { id: 'L5', kind: 'clipped', page: 'owner /landowner/crops/add', langs: ['ta'], match: /csel__label/ },
-  { id: 'A4', kind: 'clipped', page: 'admin /admin/dashboard', match: /dash-bars__label/ },
-  { id: 'A5', kind: 'clipped', page: 'admin /admin/users', langs: ['ta'], widths: [390], match: /csel__label/, optional: true },  // font-width dependent
-  { id: 'T1', kind: 'clipped', page: TOOL_PAGES, match: /^(b|small) / },
-  { id: 'L8', kind: 'clipped', page: 'owner /landowner/farms/add', langs: ['ta'], match: /csel__label/ },
-  { id: 'L8', kind: 'clipped', page: 'owner /landowner/farms/add', langs: ['si'], match: /csel__label/, optional: true },
-  // L9 and A10 depend on font widths, so they show in CI (Linux) and not on every PC.
-  { id: 'L9', kind: 'scroll', page: 'owner /landowner/crops', widths: [390], optional: true },
-  { id: 'L9', kind: 'past-edge', page: 'owner /landowner/crops', widths: [390], match: /crop-status-tabs|crop-search/, optional: true },
-  { id: 'A10', kind: 'scroll', page: 'admin /admin/users', widths: [390], optional: true },
-  { id: 'A10', kind: 'past-edge', page: 'admin /admin/users', widths: [390], match: /^input/, optional: true },
-  // ── Accessibility (axe) ──
-  { id: 'X-3', kind: 'axe', page: /^(owner \/landowner|trader \/trader)\/settings$/, rule: 'label' },
-  { id: 'X-5', kind: 'axe', page: /^(owner \/landowner|trader \/trader)\/settings$/, rule: 'page-has-heading-one' },
-  { id: 'X-5', kind: 'axe', page: ADMIN_NO_H1, rule: 'page-has-heading-one' },
-  { id: 'X-6', kind: 'axe', rule: 'heading-order',
-    page: /^(guest \/(|about|contact|crop-guidance|crop-recommendation)|owner \/landowner\/farms\/:farm)$/ },
-  // Footer headings: only flagged while the marketplace has no listings (CI), so not required to show.
-  { id: 'X-6', kind: 'axe', rule: 'heading-order', page: /^(guest|owner|trader) \/marketplace$/, optional: true },
-  // X-9: icon-only delete button, present once any listing exists.
-  { id: 'X-9', kind: 'axe', page: /^(owner|trader) \/marketplace$/, rule: 'button-name', optional: true },
-];
+// Nothing is listed today: every audit finding the sweep can see is fixed.
+export const KNOWN = [];
 
 function applies(k, key) {
   const pageOk = k.page instanceof RegExp ? k.page.test(key.page) : k.page === key.page;

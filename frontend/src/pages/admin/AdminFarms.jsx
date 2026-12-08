@@ -61,7 +61,7 @@ export default function AdminFarms() {
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-        <h2 style={{ margin: 0, color: 'var(--text)' }}>{t.title} <span style={{ fontSize: '18px', color: 'var(--muted)', fontWeight: 400 }}>({farms.length})</span></h2>
+        <h1 style={{ margin: 0, fontSize: '24px', color: 'var(--text)' }}>{t.title} <span style={{ fontSize: '18px', color: 'var(--muted)', fontWeight: 400 }}>({farms.length})</span></h1>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
           <button type="button" onClick={() => navigate('/admin/farms/import')}
             style={{ padding: '8px 16px', borderRadius: '8px', background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)', fontWeight: 600, fontSize: '15px', cursor: 'pointer' }}>

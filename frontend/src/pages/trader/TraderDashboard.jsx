@@ -296,7 +296,7 @@ export default function TraderDashboard() {
                     <span style={{
                       padding: '3px 10px', borderRadius: '20px', fontSize: '14px',
                       fontWeight: 600, background: `color-mix(in srgb, ${color} 15%, transparent)`,
-                      color, whiteSpace: 'nowrap',
+                      color: `color-mix(in srgb, ${color} 55%, var(--text))`, whiteSpace: 'nowrap',
                     }}>
                       {label}
                     </span>

@@ -110,6 +110,7 @@ test('the header does not cover the Help page title', async ({ browser }) => {
 // The header's Help icon takes room: the menu must never run under the controls.
 for (const lang of LANGS) {
   test(`header menu stays clear of the controls [${lang}]`, async ({ browser }) => {
+    test.setTimeout(180_000); // 24 page loads, more than the usual 90 s on a busy machine
     const found = [];
     for (const as of ['guest', 'owner', 'trader', 'admin']) for (const width of [1181, 1280, 1366, 1440, 1536, 1745]) {
       const { context, page } = await open(browser, { path: '/about', as }, lang, width);

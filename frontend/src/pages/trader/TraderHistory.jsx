@@ -78,9 +78,9 @@ const T = {
 };
 
 const STATUS_STYLE = {
-  Completed: { bg: 'color-mix(in srgb, var(--green) 15%, transparent)', color: 'var(--green)' },
-  Cancelled: { bg: 'color-mix(in srgb, var(--muted) 20%, transparent)', color: 'var(--muted)' },
-  Rejected:  { bg: 'color-mix(in srgb, var(--red)   15%, transparent)', color: 'var(--red)' },
+  Completed: { bg: 'color-mix(in srgb, var(--green) 15%, transparent)', color: 'color-mix(in srgb, var(--green) 55%, var(--text))' },
+  Cancelled: { bg: 'color-mix(in srgb, var(--muted) 20%, transparent)', color: 'color-mix(in srgb, var(--muted) 55%, var(--text))' },
+  Rejected:  { bg: 'color-mix(in srgb, var(--red)   15%, transparent)', color: 'color-mix(in srgb, var(--red) 55%, var(--text))' },
 };
 
 const authFetcher = url => request(url);
@@ -153,7 +153,7 @@ export default function TraderHistory() {
             background: 'var(--card)', border: '1px solid var(--border)',
             borderRadius: '10px', padding: '16px',
           }}>
-            <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--green)' }}>
+            <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--ink-green)' }}>
               Rs. {totalValue.toLocaleString()}
             </div>
             <div style={{ fontSize: '15px', color: 'var(--muted)', marginTop: '4px' }}>{t.totalValue}</div>
@@ -162,7 +162,7 @@ export default function TraderHistory() {
             background: 'var(--card)', border: '1px solid var(--border)',
             borderRadius: '10px', padding: '16px',
           }}>
-            <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--green)' }}>{completedOrders.length}</div>
+            <div style={{ fontSize: '22px', fontWeight: 700, color: 'var(--ink-green)' }}>{completedOrders.length}</div>
             <div style={{ fontSize: '15px', color: 'var(--muted)', marginTop: '4px' }}>{t.Completed}</div>
           </div>
         </div>
@@ -185,7 +185,7 @@ export default function TraderHistory() {
             }}
           >
             {f.label}
-            <span style={{ marginLeft: '6px', opacity: 0.7 }}>
+            <span style={{ marginLeft: '6px' }}>
               ({f.key === 'all' ? historyOrders.length : historyOrders.filter(o => o.status === f.key).length})
             </span>
           </button>
@@ -273,7 +273,7 @@ export default function TraderHistory() {
                 <div style={{ fontSize: '16px', color: 'var(--text)' }}>
                   {price ? `Rs. ${price}/${singularUnit(order.unit ?? 'kg')}` : '—'}
                 </div>
-                <div style={{ fontSize: '16px', fontWeight: 600, color: order.status === 'Completed' ? 'var(--green)' : 'var(--muted)' }}>
+                <div style={{ fontSize: '16px', fontWeight: 600, color: order.status === 'Completed' ? 'var(--ink-green)' : 'var(--muted)' }}>
                   {order.status === 'Completed' ? `Rs. ${total}` : '—'}
                 </div>
                 <div>

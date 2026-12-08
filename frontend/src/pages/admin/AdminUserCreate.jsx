@@ -72,7 +72,7 @@ export default function AdminUserCreate() {
 
   return (
     <div style={{ padding: '28px', maxWidth: '760px' }}>
-      <h2 style={{ margin: '0 0 24px', color: 'var(--text)' }}>{t.title}</h2>
+      <h1 style={{ margin: '0 0 24px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
       <form onSubmit={handleSubmit} className="fx-card fx-form" style={{ display: 'flex', flexDirection: 'column', gap: '16px', background: 'var(--card)', borderRadius: '14px', border: '1px solid var(--border)', padding: '28px' }}>
         {field(t.labelFullName, 'full_name', 'text', { minLength: 2, maxLength: 255 })}
         {field(t.labelEmail, 'email', 'email')}
@@ -83,21 +83,21 @@ export default function AdminUserCreate() {
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
             {['Land Owner', 'Trader', 'Admin'].map(role => {
               const active = form.roles.includes(role);
-              const colors = { 'Land Owner': '#2d6a4f', 'Trader': '#1565c0', 'Admin': '#7c3aed' };
+              const colors = { 'Land Owner': 'var(--ink-green)', 'Trader': 'var(--ink-blue)', 'Admin': 'var(--ink-violet)' };
               const c = colors[role];
               return (
                 <button key={role} type="button" aria-pressed={active} onClick={() => toggleRole(role)}
                   style={{
                     padding: '6px 16px', borderRadius: '8px', fontSize: '15px', fontWeight: 600, cursor: 'pointer',
                     border: `2px solid ${active ? c : 'var(--border)'}`,
-                    background: active ? c + '40' : 'none', color: active ? 'var(--text)' : 'var(--muted)',
+                    background: active ? `color-mix(in srgb, ${c} 20%, transparent)` : 'none', color: active ? 'var(--text)' : 'var(--muted)',
                   }}>{active ? '✓ ' : ''}{roleLabel(role, lang)}</button>
               );
             })}
           </div>
         </div>
 
-        {error && <div style={{ color: '#e53935', fontSize: '15px', padding: '8px 12px', background: '#e5393518', borderRadius: '8px' }}>⚠️ {error}</div>}
+        {error && <div style={{ color: 'var(--ink-red)', fontSize: '15px', padding: '8px 12px', background: '#e5393518', borderRadius: '8px' }}>⚠️ {error}</div>}
 
         <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
           <button type="button" onClick={() => navigate('/admin/users')}

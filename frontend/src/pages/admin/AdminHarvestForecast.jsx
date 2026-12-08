@@ -63,11 +63,11 @@ function daysFrom(dateStr) {
 function HarvestBadge({ dateStr, t }) {
   const days = daysFrom(dateStr);
   if (days === null) return null;
-  if (days < 0)  return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#e5393518', color: '#e53935', fontWeight: 600 }}>{t.overdue}</span>;
-  if (days === 0) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#2d6a4f18', color: '#2d6a4f', fontWeight: 600 }}>{t.today}</span>;
-  if (days <= 30) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#2d6a4f18', color: '#2d6a4f', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
-  if (days <= 60) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#f57c0018', color: '#f57c00', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
-  return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: 'var(--border)', color: 'var(--muted)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
+  if (days < 0)  return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#e5393518', color: 'var(--ink-red)', fontWeight: 600 }}>{t.overdue}</span>;
+  if (days === 0) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#2d6a4f18', color: 'var(--ink-green)', fontWeight: 600 }}>{t.today}</span>;
+  if (days <= 30) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#2d6a4f18', color: 'var(--ink-green)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
+  if (days <= 60) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#f57c0018', color: 'var(--ink-amber)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
+  return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: 'var(--border)', color: 'var(--text)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
 }
 
 function rowBg(dateStr) {
@@ -100,10 +100,10 @@ export default function AdminHarvestForecast() {
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-        <h2 style={{ margin: 0, color: 'var(--text)' }}>
+        <h1 style={{ margin: 0, fontSize: '24px', color: 'var(--text)' }}>
           {t.title}
           {!loading && <span style={{ fontSize: '18px', color: 'var(--muted)', fontWeight: 400, marginLeft: '8px' }}>({data.length})</span>}
-        </h2>
+        </h1>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <CustomSelect
             value={district}

@@ -60,14 +60,14 @@ export default function Footer() {
           </Link>
           <p className="footer-tagline">{t.tagline}</p>
           <div className="footer-socials">
-            <a href="https://github.com" className="footer-social-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub">GH</a>
-            <a href="https://linkedin.com" className="footer-social-btn" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">LI</a>
-            <a href="https://twitter.com" className="footer-social-btn" target="_blank" rel="noopener noreferrer" aria-label="X/Twitter">𝕏</a>
+            <a href="https://github.com" className="footer-social-btn" target="_blank" rel="noopener noreferrer" title="GitHub">GH</a>
+            <a href="https://linkedin.com" className="footer-social-btn" target="_blank" rel="noopener noreferrer" title="LinkedIn">LI</a>
+            <a href="https://twitter.com" className="footer-social-btn" target="_blank" rel="noopener noreferrer" title="X/Twitter">𝕏</a>
           </div>
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-col-title">{t.quickLinks}</h4>
+          <h2 className="footer-col-title">{t.quickLinks}</h2>
           <ul className="footer-nav">
             <li><Link to="/">{t.home}</Link></li>
             <li><Link to="/crop-recommendation">{t.cropRec}</Link></li>
@@ -81,7 +81,7 @@ export default function Footer() {
         </div>
 
         <div className="footer-col">
-          <h4 className="footer-col-title">{t.contact}</h4>
+          <h2 className="footer-col-title">{t.contact}</h2>
           <ul className="footer-contact-list">
             <li>
               <span className="footer-contact-icon">📧</span>

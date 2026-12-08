@@ -55,7 +55,7 @@ const T = {
 };
 
 const ROLE_COLOR = {
-  'Land Owner': '#2d6a4f', 'Trader': '#1565c0', 'Admin': '#7c3aed', 'Visitor': '#757575',
+  'Land Owner': 'var(--ink-green)', 'Trader': 'var(--ink-blue)', 'Admin': 'var(--ink-violet)', 'Visitor': 'var(--ink-grey)',
 };
 
 export default function AdminUsers() {
@@ -131,7 +131,7 @@ export default function AdminUsers() {
       )}
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', flexWrap: 'wrap', gap: '12px' }}>
-        <h2 style={{ margin: 0, color: 'var(--text)' }}>{t.title}</h2>
+        <h1 style={{ margin: 0, fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             type="button"
@@ -159,7 +159,7 @@ export default function AdminUsers() {
         <input
           value={search} onChange={e => setSearch(e.target.value)}
           placeholder={t.searchPlaceholder}
-          style={{ flex: '1 1 200px', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', fontSize: '16px' }}
+          style={{ flex: '1 1 200px', minWidth: 0, padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', fontSize: '16px' }}
         />
         <CustomSelect name="roleFilter" value={roleFilter} onChange={e => setRoleFilter(e.target.value)}
           aria-label={t.allRoles} style={{ flex: '0 1 240px' }}>
@@ -194,7 +194,7 @@ export default function AdminUsers() {
                       {(u.roles || [u.role]).map(r => (
                         <span key={r} style={{
                           fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px',
-                          background: (ROLE_COLOR[r] || '#888') + '18', color: ROLE_COLOR[r] || '#888', fontWeight: 600,
+                          background: `color-mix(in srgb, ${ROLE_COLOR[r] || '#888'} 10%, transparent)`, color: ROLE_COLOR[r] || '#888', fontWeight: 600,
                         }}>{roleLabel(r, lang)}</span>
                       ))}
                     </div>
@@ -206,14 +206,14 @@ export default function AdminUsers() {
                     <span style={{
                       fontSize: '14px', padding: '3px 10px', borderRadius: '99px', fontWeight: 600,
                       background: u.is_suspended ? '#e5393518' : '#2d6a4f18',
-                      color: u.is_suspended ? '#e53935' : '#2d6a4f',
+                      color: u.is_suspended ? 'var(--ink-red)' : 'var(--ink-green)',
                     }}>{u.is_suspended ? t.statusSuspended : t.statusActive}</span>
                   </td>
                   <td style={{ padding: '12px 16px' }}>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
                       {/* Never your own account, never the main admin */}
                       {canRemove(u) && <button onClick={() => handleSuspend(u)}
-                        style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: u.is_suspended ? '#2d6a4f' : '#f57c00' }}>
+                        style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: u.is_suspended ? 'var(--ink-green)' : 'var(--ink-amber)' }}>
                         {u.is_suspended ? t.unsuspend : t.suspend}
                       </button>}
                       {!u.is_verified && u.role !== 'Admin' && (
@@ -231,7 +231,7 @@ export default function AdminUsers() {
                       )}
                       {canRemove(u) && (
                         <button onClick={() => handleDelete(u)}
-                          style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #e53935', background: 'none', cursor: 'pointer', color: '#e53935' }}>
+                          style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #e53935', background: 'none', cursor: 'pointer', color: 'var(--ink-red)' }}>
                           {t.delete}
                         </button>
                       )}

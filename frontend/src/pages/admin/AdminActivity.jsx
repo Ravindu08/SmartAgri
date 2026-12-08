@@ -61,7 +61,7 @@ export default function AdminActivity() {
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
-      <h2 style={{ margin: '0 0 20px', color: 'var(--text)' }}>{t.title}</h2>
+      <h1 style={{ margin: '0 0 20px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
 
       <input value={search} onChange={e => setSearch(e.target.value)} placeholder={t.searchPlaceholder}
         style={{ padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--border)', background: 'var(--input-bg)', color: 'var(--text)', fontSize: '16px', width: '100%', maxWidth: '360px', marginBottom: '20px' }} />

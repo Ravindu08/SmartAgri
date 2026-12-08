@@ -36,7 +36,7 @@ const T = {
   },
 };
 
-const TYPE_COLOR = { feedback: '#1565c0', complaint: '#e53935', bug: '#f57c00' };
+const TYPE_COLOR = { feedback: 'var(--ink-blue)', complaint: 'var(--ink-red)', bug: 'var(--ink-amber)' };
 const TYPE_ICON  = { feedback: '💬', complaint: '😤', bug: '🐛' };
 
 export default function AdminFeedback() {
@@ -93,9 +93,9 @@ export default function AdminFeedback() {
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
-      <h2 style={{ margin: '0 0 20px', color: 'var(--text)' }}>{t.title}</h2>
+      <h1 style={{ margin: '0 0 20px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
 
-      <div style={{ display: 'flex', gap: '4px', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '20px' }}>
         {tabs.map(({ value, label }) => (
           <button key={value} onClick={() => setFilter(value)}
             style={{ padding: '7px 16px', borderRadius: '8px', border: 'none', cursor: 'pointer', fontWeight: 600, fontSize: '15px',
@@ -119,8 +119,8 @@ export default function AdminFeedback() {
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '4px' }}>
                     <span style={{ fontWeight: 700, fontSize: '17px', color: 'var(--text)' }}>{item.subject}</span>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (TYPE_COLOR[item.type] || '#888') + '18', color: TYPE_COLOR[item.type] || '#888' }}>{feedbackTypeLabel(item.type, lang)}</span>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: item.status === 'open' ? '#e5393518' : '#2d6a4f18', color: item.status === 'open' ? '#e53935' : '#2d6a4f' }}>{feedbackStatusLabel(item.status, lang)}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: `color-mix(in srgb, ${TYPE_COLOR[item.type] || '#888'} 10%, transparent)`, color: TYPE_COLOR[item.type] || '#888' }}>{feedbackTypeLabel(item.type, lang)}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: item.status === 'open' ? '#e5393518' : '#2d6a4f18', color: item.status === 'open' ? 'var(--ink-red)' : 'var(--ink-green)' }}>{feedbackStatusLabel(item.status, lang)}</span>
                   </div>
                   <p style={{ margin: '0 0 8px', color: 'var(--muted)', fontSize: '16px', lineHeight: '1.5' }}>{item.message}</p>
                   <div style={{ fontSize: '14px', color: 'var(--muted)' }}>
@@ -132,13 +132,13 @@ export default function AdminFeedback() {
                   </div>
                   {item.admin_reply && (
                     <div style={{ marginTop: '10px', padding: '10px', background: '#7c3aed18', borderRadius: '8px', borderLeft: '3px solid #7c3aed' }}>
-                      <div style={{ fontSize: '14px', fontWeight: 600, color: '#7c3aed', marginBottom: '4px' }}>{t.adminReply}</div>
+                      <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--ink-violet)', marginBottom: '4px' }}>{t.adminReply}</div>
                       <div style={{ fontSize: '15px', color: 'var(--text)' }}>{item.admin_reply}</div>
                     </div>
                   )}
                   {item.status === 'open' && (
                     <button onClick={() => { setSelected(item); setReply(''); }}
-                      style={{ marginTop: '10px', padding: '6px 14px', borderRadius: '7px', border: '1px solid #7c3aed', background: 'none', cursor: 'pointer', color: '#7c3aed', fontSize: '15px', fontWeight: 600 }}>
+                      style={{ marginTop: '10px', padding: '6px 14px', borderRadius: '7px', border: '1px solid #7c3aed', background: 'none', cursor: 'pointer', color: 'var(--ink-violet)', fontSize: '15px', fontWeight: 600 }}>
                       {t.replyResolve}
                     </button>
                   )}
@@ -157,7 +157,7 @@ export default function AdminFeedback() {
       {selected && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }} onClick={() => setSelected(null)}>
           <div className="fx-card" style={{ background: 'var(--card)', borderRadius: '16px', padding: '28px', width: '100%', maxWidth: '480px' }} onClick={e => e.stopPropagation()}>
-            <h3 style={{ margin: '0 0 8px', color: 'var(--text)' }}>{t.replyTo} {selected.subject}</h3>
+            <h2 style={{ margin: '0 0 8px', fontSize: '18px', color: 'var(--text)' }}>{t.replyTo} {selected.subject}</h2>
             <p style={{ fontSize: '15px', color: 'var(--muted)', margin: '0 0 16px' }}>{selected.message}</p>
             <form onSubmit={handleReply} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <textarea required rows={4} value={reply} onChange={e => setReply(e.target.value)}
