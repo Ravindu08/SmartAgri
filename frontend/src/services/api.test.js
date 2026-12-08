@@ -26,6 +26,7 @@ import {
   getUserRoles,
   isDualRole,
   errorMessage,
+  mustChangeFrom,
 } from './api.js';
 
 beforeEach(() => localStorage.clear());
@@ -165,5 +166,24 @@ describe('getAuthSession with damaged storage', () => {
   it('returns no user instead of throwing', () => {
     localStorage.setItem('smartagri_user', '{not json');
     expect(getAuthSession().user).toBeNull();
+  });
+});
+
+describe('mustChangeFrom', () => {
+  const flagged = { access_token: 't', user: { role: 'Trader', must_change_password: true } };
+
+  it('sends a flagged account away from the app but not from help or contact', () => {
+    saveAuthSession(flagged);
+    expect(mustChangeFrom('/trader/dashboard')).toBe(true);
+    expect(mustChangeFrom('/')).toBe(true);
+    for (const open of ['/change-password', '/help', '/contact/', '/login']) {
+      expect(mustChangeFrom(open), open).toBe(false);
+    }
+  });
+
+  it('leaves everyone else alone', () => {
+    expect(mustChangeFrom('/')).toBe(false);
+    saveAuthSession({ access_token: 't', user: { role: 'Trader', must_change_password: false } });
+    expect(mustChangeFrom('/trader/dashboard')).toBe(false);
   });
 });

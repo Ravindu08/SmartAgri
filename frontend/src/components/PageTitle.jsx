@@ -12,6 +12,7 @@ const TITLES = [
   ['/forgot-password', 'Forgot Password'],
   ['/reset-password', 'Reset Password'],
   ['/role-select', 'Choose Your Role'],
+  ['/change-password', 'Change Password'],
   ['/marketplace', 'Marketplace'],
   ['/crop-recommendation', 'Crop Recommendation'],
   ['/crop-guidance', 'Crop Guidance'],

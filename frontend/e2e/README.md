@@ -3,8 +3,8 @@
 Two parts, both run on a **production build** and on a **copy of the data**, never the real database:
 
 - **Journeys** (`journeys/`): one main path per role. Guest (language and theme switching keep state, sign-in form),
-  land owner and trader finishing one order together (list with a photo, lower offer, note, accept, pay, deliver,
-  confirm, rate), dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user).
+  land owner and trader finishing one order together (list with a photo, lower offer, note, counter-offer, buyer accepts, pay, deliver,
+  confirm, rate), dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user), imported account (held until it chooses its own password).
 - **Sweep** (`sweep.spec.js`): every page in `pages.js`, in English, Sinhala and Tamil, light and dark. Checks sideways
   scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, English left on
   Sinhala and Tamil pages (`english.js`), console errors and
@@ -31,7 +31,7 @@ made, at the end (`E2E_KEEP=1` keeps them). The admin is read from the environme
 Other settings: `E2E_BASE_URL` (default `http://localhost:5173`), `E2E_API_URL` (default `http://localhost:8000`),
 `E2E_SWEEP_REPORT=1` (write every sweep finding to `test-results/sweep/` instead of failing).
 
-Sign-in and registration are rate-limited per address (10 and 5 a minute). A run uses 7 sign-ins and 4
+Sign-in and registration are rate-limited per address (10 and 5 a minute). A run uses 9 sign-ins and 4
 registrations, so a second run within a minute waits once during setup.
 
 ## In CI

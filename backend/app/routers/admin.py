@@ -710,6 +710,7 @@ def admin_bulk_create_users(
                     role=role_enum,
                     roles=[payload.role],
                     is_verified=True,
+                    must_change_password=True,
                 ))
                 db.flush()
             created += 1
@@ -760,6 +761,7 @@ def admin_bulk_import_farms(
                         role=UserRole.LAND_OWNER,
                         roles=["Land Owner"],
                         is_verified=True,
+                        must_change_password=True,
                     )
                     db.add(user)
                     db.flush()

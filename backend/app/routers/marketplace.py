@@ -226,7 +226,18 @@ def update_order_status_endpoint(
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     # Only seller can confirm/reject/deliver; buyer can mark completed
     seller_only = {MarketplaceOrderStatus.CONFIRMED, MarketplaceOrderStatus.REJECTED, MarketplaceOrderStatus.DELIVERED}
-    if payload.status in seller_only and order.seller_id != current_user.id:
+    # While a counter-offer is open, only the buyer can confirm: the seller cannot accept their own price.
+    accepting_offer = (
+        payload.status == MarketplaceOrderStatus.CONFIRMED
+        and order.status == MarketplaceOrderStatus.PENDING
+        and order.counter_offer_price is not None
+    )
+    if accepting_offer:
+        if order.buyer_id != current_user.id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Waiting for the buyer to accept your counter-offer")
+        if payload.accepted_price != order.counter_offer_price:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The seller's offer has changed. Check the new price.")
+    elif payload.status in seller_only and order.seller_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the seller can perform this action")
     if payload.status == MarketplaceOrderStatus.COMPLETED and order.buyer_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can confirm completion")
@@ -248,6 +259,12 @@ def update_order_status_endpoint(
     }
     if new_status in event_map:
         event_key, notify_user_id, notify_name, notify_email = event_map[new_status]
+        email_event = event_key
+        if accepting_offer:
+            # The buyer did the confirming, so the seller is the one to tell.
+            notify_user_id, notify_name = updated.seller_id, updated.seller_name
+            notify_email = updated.seller.email if updated.seller else None
+            email_event = "counter_accepted"
         label = new_status.value.replace("_", " ").title()
         notify_link = _orders_link(updated, notify_user_id)
         create_notification(
@@ -259,7 +276,7 @@ def update_order_status_endpoint(
         )
         db.commit()
         if notify_email:
-            background_tasks.add_task(send_order_event_email_quietly, notify_email, notify_name, event_key,
+            background_tasks.add_task(send_order_event_email_quietly, notify_email, notify_name, email_event,
                                       updated.listing_name, notify_link)
 
     return updated
@@ -269,19 +286,31 @@ def update_order_status_endpoint(
 def add_negotiation_endpoint(
     order_id: UUID,
     payload: MarketplaceNegotiationCreate,
+    background_tasks: BackgroundTasks,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> MarketplaceOrderRead:
-    order = get_order(db, order_id)
+    order = get_order(db, order_id, lock=True)
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     if current_user.id not in {order.buyer_id, order.seller_id}:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot negotiate this order")
     sender_role = "Trader" if current_user.id == order.buyer_id else "Land Owner"
     try:
-        return add_negotiation(db, order, payload, sender_role, sender_id=current_user.id)
+        updated = add_negotiation(db, order, payload, sender_role, sender_id=current_user.id)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    # The order now waits for the buyer, so tell them there is a price to answer.
+    if payload.proposed_price is not None and current_user.id == updated.seller_id:
+        link = "/trader/requests" if updated.listing_type == "crop" else "/marketplace?tab=purchases"
+        create_notification(db, user_id=updated.buyer_id, type="counter_offer",
+                            title=f"Counter-Offer — {updated.listing_name}", link=link)
+        db.commit()
+        if updated.buyer:
+            background_tasks.add_task(send_order_event_email_quietly, updated.buyer.email, updated.buyer_name,
+                                      "counter_offer", updated.listing_name, link)
+    return updated
 
 
 @router.get("/orders/{order_id}/negotiation", response_model=list[NegotiationMessageRead])

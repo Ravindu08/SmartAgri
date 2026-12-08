@@ -17,6 +17,9 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
   owner and trader finishing an order together, dual-role, admin) and a sweep of every page in three languages and both
   themes for sideways scroll, cut-off content, clipped labels, console errors and axe. Problems already in
   `docs/audit.md` are listed by ID and allowed until fixed. Each run makes and deletes its own throwaway accounts.
+- Accounts created by the user or farm CSV import must choose their own password at first login (`/change-password`);
+  until then the API and the ML service refuse everything else. Needs the `users.must_change_password` migration,
+  which the backend applies when it starts. Accounts imported before this change are not affected.
 
 ### Changed
 - `.gitignore` shares only `docs/baseline.md`, `docs/audit.md`, `docs/adr/` and `docs/model-card.md`; other files in

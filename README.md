@@ -52,7 +52,7 @@ Full-stack web application for Sri Lankan agribusiness. Farmers get AI-driven cr
 
 ### One command (recommended)
 
-Double-click **`start-services.bat`** — kills stale processes on ports 8000/8001/5173, checks PostgreSQL, opens three Command Prompt service windows, and polls each until ready. Do **not** run it as Administrator.
+Double-click **`start-services.bat`** — checks that ports 8000/8001/5173 are free, starts the Docker database if `backend/.env` points at port 5434, opens three Command Prompt service windows, and polls each until ready. **`stop-services.bat`** stops them all (the database keeps its data). Do **not** run it as Administrator.
 
 ### Manual start (3 terminals)
 
@@ -83,7 +83,7 @@ npm run dev
 
 - Python 3.10+
 - Node.js 22+
-- PostgreSQL — database `smartagri` must exist before first run
+- PostgreSQL — database `smartagri` must exist before first run. Either install it yourself, or use the Docker one (same version as the live server): copy `.env.devdb.example` to `.env.devdb`, set a password, and point `DATABASE_URL` at `127.0.0.1:5434`
 
 ### Environment setup
 

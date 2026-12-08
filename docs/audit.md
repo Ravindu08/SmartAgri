@@ -110,10 +110,10 @@ when there is no weather alert, which explains the contrast failure that did not
 
 | ID | Question |
 |---|---|
-| W1 | A seller's counter-offer changes the price, and the seller can then accept at once without the buyer agreeing. Should the buyer confirm a counter-offer? **Decided 2026-12-06: yes, the buyer must confirm a counter-offer before the order can go ahead.** |
+| W1 | A seller's counter-offer changes the price, and the seller can then accept at once without the buyer agreeing. Should the buyer confirm a counter-offer? **Decided 2026-12-06: yes, the buyer must confirm a counter-offer before the order can go ahead.** **Fixed 2026-12-08:** while an offer is open only the buyer can confirm it, at the price they were shown. |
 | W5 | Starting a cultivation for a crop planted 21 days ago makes every land-preparation task due today. Should past tasks be marked done, skipped or overdue? **Decided 2026-12-06: tasks whose dates have passed show as overdue; the farmer ticks off the ones really done.** |
 | A9 | Admins have no Delete or Suspend button, so an admin account made by mistake can't be removed. Is that intended? **Decided 2026-12-06: an admin may suspend or delete other admin accounts, never their own and never the main admin account (the `ADMIN_EMAIL` one).** |
-| I2 | Imported accounts all get one shared password and are marked verified; the page says users "should change it on first login", but nothing makes them. Force a change, or send a reset link instead? **Decided 2026-12-06: imported accounts must choose a new password at their first login before using the app.** |
+| I2 | Imported accounts all get one shared password and are marked verified; the page says users "should change it on first login", but nothing makes them. Force a change, or send a reset link instead? **Decided 2026-12-06: imported accounts must choose a new password at their first login before using the app.** **Fixed 2026-12-08** for new imports; accounts imported earlier are not flagged. |
 | L3 | Is `support@smartagri.lk`, shown on the Help page, a real mailbox? The Help page also lists a hotline (+94 11 234 5678), a WhatsApp number (+94 77 123 4567) and a Colombo office address, and About shows `hello@smartagri.lk` while its link goes to `admin.smartagri@gmail.com`. **Decided 2026-12-06: show only `admin.smartagri@gmail.com`; remove the hotline, WhatsApp and office entries (real ones can be added later).** |
 
 ## Accessibility (axe)

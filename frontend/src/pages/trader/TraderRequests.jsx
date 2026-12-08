@@ -12,21 +12,21 @@ const TRQ_TOUR_T = {
   en: {
     steps: [
       { target: 'tr-req-place-order-btn', title: 'Place a new order', body: 'Jump to the marketplace to browse listings and send a purchase request.' },
-      { target: 'tr-req-card', title: 'Your pending requests', body: 'These are orders awaiting the seller’s confirmation — you’ll be notified once they respond.' },
+      { target: 'tr-req-card', title: 'Your pending requests', body: 'These are orders awaiting the seller’s confirmation — you’ll be notified once they respond. If the seller offers a new price, accept it here or cancel the request.' },
     ],
     next: 'Next →', back: '← Back', skip: 'Skip tour', done: 'Got it', helpAria: 'Replay the guided tour', needHelp: 'Need Help',
   },
   si: {
     steps: [
       { target: 'tr-req-place-order-btn', title: 'නව ඇණවුමක් තබන්න', body: 'ලැයිස්තු පිරික්සීමට සහ මිලදී ගැනීමේ ඉල්ලීමක් යැවීමට වෙළඳසැලට යන්න.' },
-      { target: 'tr-req-card', title: 'ඔබේ පොරොත්තුවෙන් ඇති ඉල්ලීම්', body: 'මේවා විකුණුම්කරුගේ තහවුරු කිරීමට රැඳෙන ඇණවුම් — ඔවුන් ප්‍රතිචාර දැක්වූ පසු ඔබට දැනුම් දෙනු ලැබේ.' },
+      { target: 'tr-req-card', title: 'ඔබේ පොරොත්තුවෙන් ඇති ඉල්ලීම්', body: 'මේවා විකුණුම්කරුගේ තහවුරු කිරීමට රැඳෙන ඇණවුම් — ඔවුන් ප්‍රතිචාර දැක්වූ පසු ඔබට දැනුම් දෙනු ලැබේ. විකුණුම්කරු නව මිලක් ඉදිරිපත් කළහොත්, මෙහිදී පිළිගන්න හෝ ඉල්ලීම අවලංගු කරන්න.' },
     ],
     next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
   },
   ta: {
     steps: [
       { target: 'tr-req-place-order-btn', title: 'புதிய ஆர்டரை வையுங்கள்', body: 'பட்டியல்களை உலாவ மற்றும் வாங்குதல் கோரிக்கையை அனுப்ப சந்தைக்குச் செல்லுங்கள்.' },
-      { target: 'tr-req-card', title: 'உங்கள் நிலுவை கோரிக்கைகள்', body: 'இவை விற்பனையாளரின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கும் ஆர்டர்கள் — அவர்கள் பதிலளித்தவுடன் உங்களுக்கு அறிவிக்கப்படும்.' },
+      { target: 'tr-req-card', title: 'உங்கள் நிலுவை கோரிக்கைகள்', body: 'இவை விற்பனையாளரின் உறுதிப்படுத்தலுக்காகக் காத்திருக்கும் ஆர்டர்கள் — அவர்கள் பதிலளித்தவுடன் உங்களுக்கு அறிவிக்கப்படும். விற்பனையாளர் புதிய விலையை வழங்கினால், இங்கே ஏற்கவும் அல்லது கோரிக்கையை ரத்து செய்யவும்.' },
     ],
     next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
   },
@@ -41,6 +41,7 @@ const T = {
     placedOn: 'Placed on', yourNote: 'Your note',
     cancelRequest: 'Cancel request', confirmCancel: 'Cancel this request? This cannot be undone.',
     Pending: 'Awaiting Confirmation',
+    sellerOffer: 'Seller’s offer', answerNeeded: 'Your answer needed', acceptOffer: 'Accept offer',
   },
   si: {
     title: 'පොරොත්තුවෙන් ඇති ඇණවුම්', subtitle: 'විකුණුම්කරු තහවුරු කිරීමට රැඳෙන ඔබේ ඇණවුම්',
@@ -50,6 +51,7 @@ const T = {
     placedOn: 'ඇණවුම් කළ දිනය', yourNote: 'ඔබේ සටහන',
     cancelRequest: 'ඉල්ලීම අවලංගු කරන්න', confirmCancel: 'මෙම ඉල්ලීම අවලංගු කරන්නද? මෙය ආපසු හැරවිය නොහැක.',
     Pending: 'තහවුරු කිරීම බලාපොරොත්තුවෙන්',
+    sellerOffer: 'විකුණුම්කරුගේ දීමනාව', answerNeeded: 'ඔබේ පිළිතුර අවශ්‍යයි', acceptOffer: 'දීමනාව පිළිගන්න',
   },
   ta: {
     title: 'நிலுவை ஆர்டர்கள்', subtitle: 'விற்பனையாளர் உறுதிப்படுத்தலுக்காகக் காத்திருக்கும் ஆர்டர்கள்',
@@ -59,6 +61,7 @@ const T = {
     placedOn: 'ஆர்டர் தேதி', yourNote: 'உங்கள் குறிப்பு',
     cancelRequest: 'கோரிக்கையை ரத்து செய்யவும்', confirmCancel: 'இந்தக் கோரிக்கையை ரத்து செய்யவா? இதைத் திரும்பப் பெற முடியாது.',
     Pending: 'உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது',
+    sellerOffer: 'விற்பனையாளரின் விலை', answerNeeded: 'உங்கள் பதில் தேவை', acceptOffer: 'விலையை ஏற்கவும்',
   },
 };
 
@@ -87,6 +90,20 @@ export default function TraderRequests() {
     } catch (err) {
       setCancelError(err.message);
     } finally {
+      setCancelling(null);
+    }
+  }
+
+  // Accepting sends the price that was on screen, so a changed offer is refused.
+  async function acceptOffer(order) {
+    setCancelling(order.id);
+    setCancelError('');
+    try {
+      await request(`/api/marketplace/orders/${order.id}/status`, { method: 'PUT', body: JSON.stringify({ status: 'Confirmed', accepted_price: order.counter_offer_price }) });
+    } catch (err) {
+      setCancelError(err.message);
+    } finally {
+      mutate('/api/marketplace/orders');
       setCancelling(null);
     }
   }
@@ -168,6 +185,12 @@ export default function TraderRequests() {
                       <div style={{ fontWeight: 600, color: 'var(--text)' }}>Rs. {order.proposed_price}/{singularUnit(order.unit ?? 'kg')}</div>
                     </div>
                   )}
+                  {order.counter_offer_price != null && (
+                    <div>
+                      <div style={{ fontSize: '12.5px', color: 'var(--muted)', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.sellerOffer}</div>
+                      <div style={{ fontWeight: 700, color: 'var(--text)' }}>Rs. {order.counter_offer_price}/{singularUnit(order.unit ?? 'kg')}</div>
+                    </div>
+                  )}
                   <div style={{ minWidth: 0, maxWidth: '100%' }}>
                     <div style={{ fontSize: '12.5px', color: 'var(--muted)', marginBottom: '2px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{t.seller}</div>
                     <div style={{ fontWeight: 600, color: 'var(--text)', overflowWrap: 'break-word' }}>{order.seller_name}</div>
@@ -179,7 +202,7 @@ export default function TraderRequests() {
                   background: 'color-mix(in srgb, var(--amber) 15%, transparent)',
                   color: 'var(--amber)', alignSelf: 'flex-start', whiteSpace: 'nowrap',
                 }}>
-                  ⏳ {t.Pending}
+                  ⏳ {order.counter_offer_price != null ? t.answerNeeded : t.Pending}
                 </span>
               </div>
 
@@ -197,6 +220,21 @@ export default function TraderRequests() {
                 <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
                   {t.placedOn}: {order.created_at ? formatDate(order.created_at) : '—'}
                 </span>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                {order.counter_offer_price != null && (
+                  <button
+                    type="button"
+                    onClick={() => acceptOffer(order)}
+                    disabled={cancelling === order.id}
+                    style={{
+                      padding: '6px 14px', borderRadius: '8px', border: 'none',
+                      background: 'var(--accent)', color: 'var(--accent-text)',
+                      fontWeight: 600, fontSize: '14px', cursor: cancelling === order.id ? 'wait' : 'pointer',
+                    }}
+                  >
+                    ✓ {t.acceptOffer}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => cancelRequest(order)}
@@ -209,6 +247,7 @@ export default function TraderRequests() {
                 >
                   {cancelling === order.id ? '…' : (t.cancelRequest || T.en.cancelRequest)}
                 </button>
+                </div>
               </div>
             </div>
           ))}

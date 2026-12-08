@@ -31,6 +31,7 @@ export const singularUnit = unit => String(unit || 'unit').replace(/(box)es$/i, 
 // payments, ratings, admin). The captured part is the user's own text.
 const NOTIFICATION_RULES = [
   [/^New purchase request — (.*)$/s, { si: x => `නව මිලදී ගැනීමේ ඉල්ලීමක් — ${x}`, ta: x => `புதிய கொள்முதல் கோரிக்கை — ${x}` }],
+  [/^Counter-Offer — (.*)$/s, { si: x => `ප්‍රති-දීමනාවක් — ${x}`, ta: x => `எதிர் விலை — ${x}` }],
   [/^Order Confirmed — (.*)$/s, { si: x => `ඇණවුම තහවුරු කළා — ${x}`, ta: x => `ஆர்டர் உறுதிப்படுத்தப்பட்டது — ${x}` }],
   [/^Order Rejected — (.*)$/s, { si: x => `ඇණවුම ප්‍රතික්ෂේප කළා — ${x}`, ta: x => `ஆர்டர் நிராகரிக்கப்பட்டது — ${x}` }],
   [/^Order Delivered — (.*)$/s, { si: x => `ඇණවුම භාර දුන්නා — ${x}`, ta: x => `ஆர்டர் வழங்கப்பட்டது — ${x}` }],

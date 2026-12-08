@@ -84,6 +84,13 @@ async function requestTo(baseUrl, path, options = {}, _retry = true) {
     throw new Error(msg);
   }
 
+  // An imported account that still has its shared password (see mustChangeFrom).
+  if (response.status === 403 && data?.detail === 'PASSWORD_CHANGE_REQUIRED') {
+    const { user } = getAuthSession();
+    if (user) updateUserInSession({ ...user, must_change_password: true });
+    if (mustChangeFrom(window.location.pathname)) window.location.href = CHANGE_PASSWORD_PATH;
+  }
+
   if (!response.ok) {
     throw new Error(errorMessage(data?.detail ?? data?.message ?? data?.error));
   }
@@ -148,6 +155,20 @@ export function getUserRoles() {
 
 export function isDualRole() {
   return getUserRoles().length > 1;
+}
+
+export const CHANGE_PASSWORD_PATH = '/change-password';  // allow-secret
+
+// The pages an account that must change its password may still open: the
+// change itself, help, contact, and the signed-out account pages.
+const OPEN_PATHS = [CHANGE_PASSWORD_PATH, '/help', '/contact', '/login', '/register',
+  '/verify-code', '/forgot-password', '/reset-password'];
+
+// True when this page has to send the signed-in person to the password change.
+export function mustChangeFrom(pathname) {
+  const { token, user } = getAuthSession();
+  return Boolean(token && user?.must_change_password)
+    && !OPEN_PATHS.includes(pathname.replace(/\/+$/, '').toLowerCase());
 }
 
 export function registerUser(payload) {

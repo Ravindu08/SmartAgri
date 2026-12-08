@@ -129,6 +129,8 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
 
 
 def get_redirect_path(user: User) -> str:
+    if user.must_change_password:
+        return "/change-password"
     if user.role == UserRole.ADMIN:
         return "/admin/dashboard"
     user_roles = user.roles or [user.role.value]

@@ -1,6 +1,7 @@
 import HelpProvider from './components/tour/HelpProvider';
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes, useOutletContext } from 'react-router';
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useOutletContext } from 'react-router';
+import { CHANGE_PASSWORD_PATH, mustChangeFrom } from './services/api';
 
 // ── Context ───────────────────────────────────────────────────────────────────
 import { AppProvider, useApp } from './context/AppContext';
@@ -22,6 +23,7 @@ const VerifyCodePage    = lazy(() => import('./pages/VerifyCodePage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const RoleSelectPage    = lazy(() => import('./pages/RoleSelectPage'));
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
 const MarketplacePage   = lazy(() => import('./pages/MarketplacePage'));
 const About             = lazy(() => import('./pages/About'));
 const ContactPage       = lazy(() => import('./pages/ContactPage'));
@@ -120,6 +122,12 @@ function AboutPage() {
   return <About lang={lang} />;
 }
 
+// An imported account sees nothing else until it has its own password.
+function PasswordGate({ children }) {
+  const { pathname } = useLocation();
+  return mustChangeFrom(pathname) ? <Navigate to={CHANGE_PASSWORD_PATH} replace /> : children;
+}
+
 // ── Router tree ───────────────────────────────────────────────────────────────
 function AppRoutes() {
   return (
@@ -131,6 +139,7 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<Suspense fallback={<PageLoader />}><ForgotPasswordPage /></Suspense>} />
       <Route path="/reset-password"  element={<Suspense fallback={<PageLoader />}><ResetPasswordPage /></Suspense>} />
       <Route path="/role-select"     element={<Suspense fallback={<PageLoader />}><RoleSelectPage /></Suspense>} />
+      <Route path="/change-password" element={<Suspense fallback={<PageLoader />}><ChangePasswordPage /></Suspense>} />
 
       {/* Public pages with shared Navbar */}
       <Route element={<AppLayout />}>
@@ -206,7 +215,9 @@ export default function App() {
         <PageTitle />
         <HelpProvider>
           <Suspense fallback={<PageLoader />}>
-            <AppRoutes />
+            <PasswordGate>
+              <AppRoutes />
+            </PasswordGate>
           </Suspense>
         </HelpProvider>
       </AppProvider>

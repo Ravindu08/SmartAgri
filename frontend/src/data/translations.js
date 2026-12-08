@@ -2160,7 +2160,7 @@ export const TRADER_HELP_FAQS = {
       icon: '📋',
       items: [
         { q: 'How do I check the status of my requests?', a: 'Go to "My Requests" in the sidebar. Requests are filtered by status: Pending (awaiting land owner response), Accepted (land owner agreed), or Rejected (land owner declined). Click any request to view details or negotiate.' },
-        { q: 'Can I negotiate the price?', a: 'Yes. If a land owner counters your offer, you will see a "Negotiate" option on the request card. Click it to propose a new price. Negotiation can go back and forth until both parties agree.' },
+        { q: 'Can I negotiate the price?', a: 'Yes. Send your price with the request. If the land owner offers a different price, it appears under "My Requests": press "Accept offer" to confirm the order at that price, or cancel the request.' },
         { q: 'What does "Accepted" status mean?', a: 'An accepted request means the land owner has agreed to your terms. An order is automatically created and appears in "My Orders". Proceed to coordinate delivery with the land owner.' },
       ],
     },
@@ -2202,7 +2202,7 @@ export const TRADER_HELP_FAQS = {
       icon: '📋',
       items: [
         { q: 'ඉල්ලීම්වල තත්ත්වය පරීක්ෂා කරන්නේ කෙසේද?', a: "පැති තීරුවෙහි 'මගේ ඉල්ලීම්' වෙත යන්න. ඉල්ලීම් තත්ත්වය අනුව පෙරා ඇත: පොරොත්තුවෙන් (ඉඩම් හිමිකරුගේ පිළිතුර බලාපොරොත්තුවෙන්), පිළිගෙන ඇත, ප්‍රතික්ෂේප කර ඇත." },
-        { q: 'මිල සාකච්ඡා කළ හැකිද?', a: 'ඔව්. ඉඩම් හිමිකරු ඔබේ දීමනාවට ප්‍රති-දීමනාවක් ඉදිරිපත් කළහොත්, ඉල්ලීම් කාඩ්පතෙහි “සාකච්ඡා” විකල්පයක් ඔබට පෙනේ. එය ක්ලික් කර නව මිලක් යෝජනා කරන්න. දෙපාර්ශ්වයම එකඟ වන තෙක් සාකච්ඡාව ඉදිරියට යා හැක.' },
+        { q: 'මිල සාකච්ඡා කළ හැකිද?', a: 'ඔව්. ඉල්ලීම සමඟ ඔබේ මිල යවන්න. ඉඩම් හිමිකරු වෙනත් මිලක් ඉදිරිපත් කළහොත්, එය “මගේ ඉල්ලීම්” යටතේ පෙනේ: එම මිලට ඇණවුම තහවුරු කිරීමට “දීමනාව පිළිගන්න” ඔබන්න, නැතහොත් ඉල්ලීම අවලංගු කරන්න.' },
         { q: "\"පිළිගෙන ඇත\" යන තත්ත්වයෙහි අර්ථය කුමක්ද?", a: "ඉඩම් හිමිකරු ඔබේ කොන්දේසි පිළිගෙන ඇති අතර, ඇණවුමක් ස්වයංක්‍රීයව 'මගේ ඇණවුම්' හි සාදනු ලබයි." },
       ],
     },
@@ -2244,7 +2244,7 @@ export const TRADER_HELP_FAQS = {
       icon: '📋',
       items: [
         { q: 'கோரிக்கை நிலையை எவ்வாறு சரிபார்ப்பது?', a: "பக்கப்பட்டியில் 'என் கோரிக்கைகள்' என்பதற்குச் செல்லவும். நிலுவை, ஏற்கப்பட்டது, நிராகரிக்கப்பட்டது என வகைப்படுத்தப்பட்டிருக்கும்." },
-        { q: 'விலை பேசலாமா?', a: 'ஆம். நில உரிமையாளர் எதிர் முன்மொழிவு கொடுத்தால், பேச்சுவார்த்தை விருப்பம் கோரிக்கை அட்டையில் தோன்றும்.' },
+        { q: 'விலை பேசலாமா?', a: 'ஆம். கோரிக்கையுடன் உங்கள் விலையை அனுப்பவும். நில உரிமையாளர் வேறு விலையை வழங்கினால், அது “என் கோரிக்கைகள்” பக்கத்தில் தோன்றும்: அந்த விலையில் ஆர்டரை உறுதிப்படுத்த “விலையை ஏற்கவும்” அழுத்தவும், அல்லது கோரிக்கையை ரத்து செய்யவும்.' },
         { q: '"ஏற்கப்பட்டது" என்றால் என்ன?', a: "நில உரிமையாளர் உங்கள் கோரிக்கையை ஏற்றுக்கொண்டார், 'என் ஆர்டர்கள்' பகுதியில் ஆர்டர் தோன்றும்." },
       ],
     },

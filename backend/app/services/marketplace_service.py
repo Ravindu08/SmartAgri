@@ -253,20 +253,20 @@ def update_order_status(
     if new_status == MarketplaceOrderStatus.DELIVERED and order.payment_status != OrderPaymentStatus.PAID:
         raise ValueError("Payment required before order can be marked as delivered")
 
+    # A price given with a status change would skip the buyer's agreement.
+    if payload.counter_offer_price is not None:
+        raise ValueError("Send a counter-offer in the order's notes, so the buyer can accept it")
+
     order.status = new_status
     if payload.seller_note is not None:
         order.seller_note = payload.seller_note
-    if payload.counter_offer_price is not None:
-        order.counter_offer_price = payload.counter_offer_price
 
     if new_status == MarketplaceOrderStatus.CONFIRMED:
         order.accepted_at = datetime.now(timezone.utc)
-        # Precedence: explicit counter in this request > counter stored during
-        # negotiation > buyer's proposed price > listing price. The buyer can
-        # still cancel a Confirmed order if they disagree with the counter.
+        # A counter-offer reaches this point only when the buyer accepted it
+        # (checked in the router). Otherwise: buyer's price, then listing price.
         order.agreed_price = (
-            payload.counter_offer_price
-            or order.counter_offer_price
+            order.counter_offer_price
             or order.proposed_price
             or order.listing.price_per_unit
         )
@@ -311,6 +311,7 @@ def add_negotiation(
         order.buyer_note = message.message
         if message.proposed_price is not None:
             order.proposed_price = message.proposed_price
+            order.counter_offer_price = None  # a new price from the buyer replaces the open offer
     else:
         order.seller_note = message.message
         if message.proposed_price is not None:

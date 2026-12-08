@@ -37,6 +37,8 @@ export const PAGES = [
   { path: '/marketplace', as: 'trader' },
   // Dual role
   { path: '/role-select', as: 'dual' },
+  // Imported account still on its shared password
+  { path: '/change-password', as: 'flagged' },
   // Admin
   { path: '/admin/dashboard', as: 'admin' },
   { path: '/admin/users', as: 'admin' },

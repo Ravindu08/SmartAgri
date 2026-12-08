@@ -48,6 +48,20 @@ async function register(runId, key, fullName, roles) {
   return login(email, password);
 }
 
+// Imported accounts must change their shared password at first login. The
+// import returns no ids, so each is looked up for teardown.
+async function importUser(runId, key, fullName, admin) {
+  const email = `e2e-${runId}-${key}@example.com`;
+  const password = `E2e-${randomBytes(12).toString('base64url')}`;
+  await apiOk('POST', '/api/admin/users/bulk', {
+    token: admin.access_token,
+    body: { users: [{ full_name: fullName, email }], default_password: password, role: 'Land Owner' },
+  });
+  const found = await apiOk('GET', `/api/admin/users?search=${encodeURIComponent(email)}`, { token: admin.access_token });
+  const list = Array.isArray(found) ? found : found.items ?? found.users;
+  return { email, password, id: list[0].id };
+}
+
 export default async function globalSetup() {
   const adminEmail = process.env.E2E_ADMIN_EMAIL;
   const adminPassword = process.env.E2E_ADMIN_PASSWORD;
@@ -77,6 +91,12 @@ export default async function globalSetup() {
   // Only the admin journey touches this one (suspend and restore), so it can
   // run alongside the others.
   run.spare = await register(runId, 'spare', 'E2E Spare', ['Trader']); save();
+  // `flagged` stays on its shared password for the sweep; the imported journey
+  // signs in as `imported` through the form and changes that one.
+  const flagged = await importUser(runId, 'flagged', 'E2E Flagged', admin);
+  run.flagged = flagged; save();
+  run.flagged = await login(flagged.email, flagged.password); save();
+  run.imported = await importUser(runId, 'imported', 'E2E Imported', admin); save();
   const { owner } = run;
 
   const farm = await apiOk('POST', '/api/farms', {
