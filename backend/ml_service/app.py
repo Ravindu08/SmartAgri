@@ -958,13 +958,13 @@ def _gen_cultivation_tasks(crop_data: dict, planting_date_str: str) -> list:
     # StartCultivationRequest already rejects bad dates, so this only fires for
     # a caller that bypassed the model.
     pd = _date.fromisoformat(planting_date_str)
-    today = _date.today()
+    # A late start keeps the real dates, so missed tasks show as overdue.
     tasks = []
 
     for stage in crop_data.get("stages", []):
         for i, act in enumerate(stage.get("activities", [])):
             day   = act.get("day", 0)
-            sched = max(pd + _timedelta(days=day), today)
+            sched = pd + _timedelta(days=day)
             tasks.append({
                 "id":             f"s-{stage['id']}-{i}",
                 "type":           act.get("type", "monitor"),
@@ -980,7 +980,7 @@ def _gen_cultivation_tasks(crop_data: dict, planting_date_str: str) -> list:
 
     for i, fert in enumerate(crop_data.get("fertilization", [])):
         day   = fert.get("day", 0)
-        sched = max(pd + _timedelta(days=day), today)
+        sched = pd + _timedelta(days=day)
         apps  = fert.get("applications", [])
         mat   = apps[0]["material"] if apps else fert.get("timing", "Fertilize")
         tasks.append({
@@ -1009,7 +1009,7 @@ def _gen_cultivation_tasks(crop_data: dict, planting_date_str: str) -> list:
         w = 0
         d = start_d
         while d <= end_d:
-            sched = max(pd + _timedelta(days=d), today)
+            sched = pd + _timedelta(days=d)
             tasks.append({
                 "id":             f"irr-{stage['id']}-w{w}",
                 "type":           "water",

@@ -697,3 +697,21 @@ def test_bulk_farm_import_reports_bad_rows_and_keeps_good_ones():
     assert [e["error"] for e in body["errors"]] == ["Farm size must be greater than 0", "Unknown district: Atlantis"]
     farms = client.get("/api/admin/farms", headers=_h(admin)).json()
     assert [(f["name"], f["district"]) for f in farms if f["owner_name"] == "Bulk Farmer"] == [("Good Farm", "Kandy")]
+
+
+def test_admins_may_remove_each_other_but_never_the_main_admin(monkeypatch):
+    main, other, third = (_login_new(UserRole.ADMIN) for _ in range(3))
+    monkeypatch.setenv("ADMIN_EMAIL", main["user"]["email"].upper())
+    main_url = f"/api/admin/users/{main['user']['id']}"
+
+    assert client.delete(main_url, headers=_h(other)).status_code == 403
+    for change in ({"is_suspended": True}, {"email": "taken@fixes-smartagri.com"}, {"roles": ["Trader"]}):
+        assert client.patch(main_url, json=change, headers=_h(other)).status_code == 403, change
+
+    listed = client.get("/api/admin/users", headers=_h(other)).json()
+    assert [u["email"] for u in listed if u["is_main_admin"]] == [main["user"]["email"]]
+
+    third_url = f"/api/admin/users/{third['user']['id']}"
+    assert client.patch(third_url, json={"is_suspended": True}, headers=_h(other)).status_code == 200
+    assert client.delete(third_url, headers=_h(other)).status_code == 204
+    assert client.delete(f"/api/admin/users/{other['user']['id']}", headers=_h(other)).status_code == 400

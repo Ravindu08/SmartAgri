@@ -2,7 +2,7 @@
    Single source of truth for all design tokens.
    Light mode in :root, dark mode overrides in [data-theme="dark"].
 */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&display=swap');
+/* Fonts are served by the app itself (src/styles/fonts.js). */
 
 *,
 *::before,

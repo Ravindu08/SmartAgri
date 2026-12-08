@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
@@ -48,3 +49,9 @@ class User(Base):
     )
     profile_image: Mapped[str | None] = mapped_column(Text, nullable=True)
     phone_number: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+
+    @property
+    def is_main_admin(self) -> bool:
+        """The account named by ADMIN_EMAIL, which no other admin may remove."""
+        main = os.getenv("ADMIN_EMAIL", "").strip().lower()
+        return bool(main) and self.email.lower() == main
