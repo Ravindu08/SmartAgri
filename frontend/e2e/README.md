@@ -3,7 +3,7 @@
 Two parts, both run on a **production build** and on a **copy of the data**, never the real database:
 
 - **Journeys** (`journeys/`): one main path per role. Guest (language and theme switching keep state, sign-in form),
-  land owner and trader finishing one order together (list with a photo, lower offer, note, accept, pay, deliver,
+  land owner and trader finishing one order together (list with a photo, lower offer, note, counter-offer, buyer accepts, pay, deliver,
   confirm, rate), dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user).
 - **Sweep** (`sweep.spec.js`): every page in `pages.js`, in English, Sinhala and Tamil, light and dark. Checks sideways
   scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, English left on

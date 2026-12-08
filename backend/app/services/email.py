@@ -112,6 +112,7 @@ def send_order_event_email(to_email: str, full_name: str, event: str, crop_name:
         "order_rejected":  ("Order Rejected",          "The seller has declined your order request."),
         "order_delivered": ("Order Marked Delivered",  "The seller has marked your order as delivered."),
         "order_completed": ("Order Completed",         "The buyer has confirmed receipt. The order is now complete."),
+        "counter_accepted": ("Counter-Offer Accepted", "The buyer accepted your counter-offer, so the order is confirmed."),
         "counter_offer":   ("Counter-Offer Received",  "You have received a counter-offer on your order."),
         "payment_received": ("Payment Received",       "The buyer has completed payment for this order."),
     }

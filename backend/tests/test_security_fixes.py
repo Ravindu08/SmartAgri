@@ -140,6 +140,37 @@ def test_buyer_cannot_write_the_counter_offer():
     assert confirmed.json()["agreed_price"] == 90
 
 
+def test_counter_offer_needs_the_buyer_to_accept():
+    seller, buyer = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.TRADER)
+    order = _order(buyer, _listing(seller))
+    thread = f"/api/marketplace/orders/{order['id']}/negotiation"
+
+    # A price slipped in with the confirmation is refused.
+    assert _set_status(seller, order, "Confirmed", counter_offer_price=500).status_code == 400
+    assert client.post(thread, headers=_h(seller), json={"message": "I need more", "proposed_price": 120}).status_code == 200
+    notes = client.get("/api/notifications", headers=_h(buyer)).text
+    assert "Counter-Offer" in notes
+
+    assert _set_status(seller, order, "Confirmed").status_code == 403
+    assert _set_status(buyer, order, "Confirmed").status_code == 409
+    assert _set_status(buyer, order, "Confirmed", accepted_price=100).status_code == 409
+    accepted = _set_status(buyer, order, "Confirmed", accepted_price=120)
+    assert accepted.status_code == 200
+    assert accepted.json()["agreed_price"] == 120
+
+
+def test_buyers_new_price_replaces_the_counter_offer():
+    seller, buyer = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.TRADER)
+    order = _order(buyer, _listing(seller))
+    thread = f"/api/marketplace/orders/{order['id']}/negotiation"
+    client.post(thread, headers=_h(seller), json={"message": "120?", "proposed_price": 120})
+    client.post(thread, headers=_h(buyer), json={"message": "110", "proposed_price": 110})
+    assert _set_status(buyer, order, "Confirmed", accepted_price=120).status_code == 403
+    confirmed = _set_status(seller, order, "Confirmed")
+    assert confirmed.status_code == 200
+    assert confirmed.json()["agreed_price"] == 110
+
+
 def test_repeating_a_status_is_rejected_and_does_not_restore_stock_twice():
     seller, buyer = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.TRADER)
     listing = _listing(seller, quantity=100)
@@ -503,7 +534,7 @@ def test_no_notes_on_a_closed_order_and_no_price_change_after_confirmation():
     order = _order(buyer, _listing(seller))
     url = f"/api/marketplace/orders/{order['id']}/negotiation"
     assert client.post(url, headers=_h(seller), json={"message": "95 is my best", "proposed_price": 95}).status_code == 200
-    assert _set_status(seller, order, "Confirmed").json()["agreed_price"] == 95
+    assert _set_status(buyer, order, "Confirmed", accepted_price=95).json()["agreed_price"] == 95
     # A plain note is still fine on a confirmed order; a new price is not.
     assert client.post(url, headers=_h(buyer), json={"message": "Collecting on Friday"}).status_code == 200
     assert client.post(url, headers=_h(seller), json={"message": "Make it 200", "proposed_price": 200}).status_code == 400

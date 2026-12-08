@@ -45,6 +45,7 @@ const MX = {
     typeNote: 'Type a note first', noteSent: 'Note sent.', pickStar: 'Please select a star rating', thanksRating: '⭐ Thanks for rating!',
     rateExp: 'Rate your experience', sellerLbl: 'Seller', commentPh: 'Leave a comment (optional)…', submitting: 'Submitting…', submitRating: 'Submit Rating',
     orderMarked: s => `Order marked as ${s}`,
+    acceptOffer: 'Accept offer', sellerOffers: p => `The seller offers Rs. ${p}. Accept it, or cancel the order.`, awaitingBuyer: p => `Waiting for the buyer to accept your offer of Rs. ${p}.`,
     cat: {}, st: {},
   },
   si: {
@@ -57,6 +58,7 @@ const MX = {
     typeNote: 'පළමුව සටහනක් ටයිප් කරන්න', noteSent: 'සටහන යැව්වා.', pickStar: 'කරුණාකර තරු ඇගයීමක් තෝරන්න', thanksRating: '⭐ ඇගයීමට ස්තූතියි!',
     rateExp: 'ඔබේ අත්දැකීම ඇගයීමට ලක් කරන්න', sellerLbl: 'විකුණුම්කරු', commentPh: 'අදහසක් දමන්න (අත්‍යවශ්‍ය නොවේ)…', submitting: 'යවමින්…', submitRating: 'ඇගයීම යවන්න',
     orderMarked: s => `ඇණවුම ${s} ලෙස සලකුණු කළා`,
+    acceptOffer: 'දීමනාව පිළිගන්න', sellerOffers: p => `විකුණුම්කරු රු. ${p} ක මිලක් ඉදිරිපත් කරයි. එය පිළිගන්න, නැතහොත් ඇණවුම අවලංගු කරන්න.`, awaitingBuyer: p => `ඔබේ රු. ${p} දීමනාව ගැනුම්කරු පිළිගන්නා තෙක් රැඳී සිටී.`,
     cat: { Vegetable: 'එළවළු', Grain: 'ධාන්‍ය', Fruit: 'පළතුරු', Spice: 'කුළුබඩු', Herb: 'ඖෂධීය පැළ', Legume: 'රනිල බෝග', Other: 'වෙනත්', Fertilizer: 'පොහොර', Pesticide: 'කෘමිනාශක', Herbicide: 'වල් නාශක', Fungicide: 'දිලීර නාශක', Seed: 'බීජ', Equipment: 'උපකරණ' },
     st: { Active: 'සක්‍රිය', Reserved: 'වෙන් කළ', Sold: 'විකුණා අවසන්', Archived: 'සංරක්ෂිත' },
   },
@@ -70,6 +72,7 @@ const MX = {
     typeNote: 'முதலில் ஒரு குறிப்பை எழுதுங்கள்', noteSent: 'குறிப்பு அனுப்பப்பட்டது.', pickStar: 'நட்சத்திர மதிப்பீட்டைத் தேர்வுசெய்யுங்கள்', thanksRating: '⭐ மதிப்பிட்டதற்கு நன்றி!',
     rateExp: 'உங்கள் அனுபவத்தை மதிப்பிடுங்கள்', sellerLbl: 'விற்பனையாளர்', commentPh: 'கருத்து சேர்க்கவும் (விருப்பம்)…', submitting: 'சமர்ப்பிக்கிறது…', submitRating: 'மதிப்பீட்டைச் சமர்ப்பி',
     orderMarked: s => `ஆர்டர் ${s} எனக் குறிக்கப்பட்டது`,
+    acceptOffer: 'விலையை ஏற்கவும்', sellerOffers: p => `விற்பனையாளர் ரூ. ${p} விலையை வழங்குகிறார். அதை ஏற்கவும் அல்லது ஆர்டரை ரத்து செய்யவும்.`, awaitingBuyer: p => `உங்கள் ரூ. ${p} விலையை வாங்குபவர் ஏற்கும் வரை காத்திருக்கிறது.`,
     cat: { Vegetable: 'காய்கறி', Grain: 'தானியம்', Fruit: 'பழம்', Spice: 'மசாலா', Herb: 'மூலிகை', Legume: 'பயறு வகை', Other: 'மற்றவை', Fertilizer: 'உரம்', Pesticide: 'பூச்சிக்கொல்லி', Herbicide: 'களைக்கொல்லி', Fungicide: 'பூஞ்சைக்கொல்லி', Seed: 'விதை', Equipment: 'உபகரணங்கள்' },
     st: { Active: 'செயலில்', Reserved: 'ஒதுக்கப்பட்டது', Sold: 'விற்றுத் தீர்ந்தது', Archived: 'காப்பகப்படுத்தப்பட்டது' },
   },
@@ -1241,17 +1244,20 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
     }
   }, [order.status]);
 
-  async function updateStatus(newStatus) {
+  // A counter-offer waits for the buyer; the seller cannot accept their own price.
+  const offerOpen = order.status === 'Pending' && order.counter_offer_price != null;
+
+  async function updateStatus(newStatus, extra) {
     // Both end the order for good, so one stray click should not be enough.
     const question = { Cancelled: m.confirmCancelOrder, Rejected: m.confirmRejectOrder }[newStatus];
     if (question && !window.confirm(question)) return;
     setBusy(true);
     try {
-      await apiPost(`/api/marketplace/orders/${order.id}/status`, { status: newStatus }, 'PUT');
+      await apiPost(`/api/marketplace/orders/${order.id}/status`, { status: newStatus, ...extra }, 'PUT');
       toast.success(mx().orderMarked(statusLabel(newStatus, m)));
       if (newStatus === 'Completed') celebrate();
       refreshOrders();
-    } catch (err) { toast.error(err.message); }
+    } catch (err) { toast.error(err.message); refreshOrders(); }
     finally { setBusy(false); }
   }
 
@@ -1300,15 +1306,23 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
           <StatusTracker order={order} />
         )}
 
+        {offerOpen && (isSeller || isBuyer) && (
+          <p className="text-sm font-medium" role="status">
+            {(isSeller ? mx().awaitingBuyer : mx().sellerOffers)(Number(order.counter_offer_price).toLocaleString())}
+          </p>
+        )}
+
         <div className="flex flex-wrap gap-2">
           <NegotiationDialog order={order} isSeller={isSeller} currentUserId={currentUserId} m={m} />
 
           {/* Seller actions */}
           {isSeller && order.status === 'Pending' && (
             <>
-              <Btn size="sm" onClick={() => updateStatus('Confirmed')} disabled={busy}>
-                <Check size={14} />{m.accept}
-              </Btn>
+              {!offerOpen && (
+                <Btn size="sm" onClick={() => updateStatus('Confirmed')} disabled={busy}>
+                  <Check size={14} />{m.accept}
+                </Btn>
+              )}
               <Btn size="sm" variant="danger" onClick={() => updateStatus('Rejected')} disabled={busy}>
                 <X size={14} />{m.reject}
               </Btn>
@@ -1331,6 +1345,12 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
           {isBuyer && order.status === 'Confirmed' && !isPaid && (
             <Btn size="sm" onClick={() => setPayOpen(true)} disabled={busy}>
               💳 {m.payNow}
+            </Btn>
+          )}
+
+          {isBuyer && offerOpen && (
+            <Btn size="sm" onClick={() => updateStatus('Confirmed', { accepted_price: order.counter_offer_price })} disabled={busy}>
+              <Check size={14} />{mx().acceptOffer}
             </Btn>
           )}
 

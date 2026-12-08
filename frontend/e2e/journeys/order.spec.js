@@ -1,5 +1,5 @@
 // Land owner and trader finish one order together, each in their own browser:
-// list a crop with a photo, request it at a lower price, write a note, accept,
+// list a crop with a photo, request it at a lower price, write a note, counter, accept the counter,
 // pay, deliver, confirm receipt and rate the seller.
 import { test, expect } from '@playwright/test';
 import { PNG, apiOk, openAs, readRun, settle, toast } from '../helpers.js';
@@ -61,14 +61,29 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await expect(notes.getByText('Can you deliver on Friday?')).toBeVisible();
   await trader.page.keyboard.press('Escape');
 
-  // 4. Land owner sees the note and accepts.
+  // 4. Land owner sees the note and offers another price; they cannot accept their own offer.
   await owner.page.reload();
   await settle(owner.page);
   await tab(owner.page, 'Incoming Orders');
   const ownerOrder = () => owner.page.locator('div').filter({ hasText: name })
     .filter({ has: owner.page.getByRole('button', { name: /Negotiate|View notes/ }) }).last();
-  await ownerOrder().getByRole('button', { name: 'Accept' }).click();
-  await expect(ownerOrder().getByText('Awaiting Payment')).toBeVisible();
+  await ownerOrder().getByRole('button', { name: 'Negotiate / Note' }).click();
+  const reply = owner.page.getByRole('dialog');
+  await reply.getByPlaceholder('Your note…').fill('Friday is fine at 190.');
+  await reply.getByPlaceholder('Counter price (optional)').fill('190');
+  await reply.getByRole('button', { name: 'Send', exact: true }).click();
+  await expect(reply.getByText('Friday is fine at 190.')).toBeVisible();
+  await owner.page.keyboard.press('Escape');
+  await expect(ownerOrder().getByText('Waiting for the buyer')).toBeVisible();
+  await expect(ownerOrder().getByRole('button', { name: 'Accept', exact: true })).toHaveCount(0);
+
+  // The trader accepts the offer on the pending-orders page, which confirms the order.
+  await trader.page.goto('/trader/requests');
+  await settle(trader.page);
+  await trader.page.getByRole('button', { name: /Accept offer/ }).click();
+  await expect(trader.page.getByText(name)).toHaveCount(0);
+  await trader.page.goto('/marketplace');
+  await settle(trader.page);
 
   // 5. Trader pays (the simulated payment).
   await trader.page.reload();
@@ -103,7 +118,7 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   const orders = await apiOk('GET', '/api/marketplace/history', { token: run.trader.access_token });
   const order = orders.find(o => o.listing_name === name);
   expect(order?.status).toBe('Completed');
-  expect(order?.agreed_price ?? order?.proposed_price).toBe(180);
+  expect(order?.agreed_price ?? order?.proposed_price).toBe(190);
   const rating = await apiOk('GET', `/api/ratings/orders/${order.id}`, { token: run.trader.access_token });
   expect(rating?.score).toBe(5);
 

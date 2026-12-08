@@ -70,6 +70,8 @@ class MarketplaceOrderStatusUpdate(BaseModel):
     status: MarketplaceOrderStatus
     seller_note: Optional[str] = Field(default=None, max_length=2000)
     counter_offer_price: Optional[float] = Field(default=None, gt=0)
+    # Sent by a buyer accepting a counter-offer: the price they were shown.
+    accepted_price: Optional[float] = Field(default=None, gt=0)
 
 
 class MarketplaceNegotiationCreate(BaseModel):

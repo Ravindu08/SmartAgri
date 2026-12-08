@@ -5,6 +5,8 @@ describe('labels for server text', () => {
   it('translates the titles the backend saves and keeps the item name', () => {
     expect(notificationTitle('Order Confirmed — Red Onion', 'si')).toBe('ඇණවුම තහවුරු කළා — Red Onion');
     expect(notificationTitle('You received a 4★ rating', 'ta')).toContain('4★');
+    expect(notificationTitle('Counter-Offer — Rice', 'si')).toBe('ප්‍රති-දීමනාවක් — Rice');
+    expect(notificationTitle('Counter-Offer — Rice', 'ta')).toBe('எதிர் விலை — Rice');
     expect(notificationBody('Kamal wants to buy 5 kg.', 'ta')).toContain('Kamal');
   });
   it('leaves unknown text and English alone', () => {
