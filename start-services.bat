@@ -22,6 +22,30 @@ for %%P in (8000 8001 5173) do (
     )
 )
 
+REM --- Start the Docker database, only if backend\.env uses it (port 5434) --
+findstr /R /C:"^DATABASE_URL=.*:5434/" "%ROOT%backend\.env" >nul 2>&1
+if errorlevel 1 goto database_ready
+docker info >nul 2>&1
+if errorlevel 1 (
+    echo  [!] Docker Desktop is not running, and the database is inside it.
+    echo      Start Docker Desktop, wait until it is ready, then try again.
+    echo.
+    pause
+    exit /b 1
+)
+echo  Starting the database       - port 5434
+docker compose -f "%ROOT%docker-compose.dev-db.yml" up -d --wait --wait-timeout 90
+if errorlevel 1 (
+    echo.
+    echo  [!] The database did not start. See the message above.
+    echo.
+    pause
+    exit /b 1
+)
+echo        ok  Database
+echo.
+:database_ready
+
 echo  [1/3] Starting Backend API   - port 8000
 start "SmartAgri - Backend :8000" "%ROOT%_run_backend.bat"
 echo  [2/3] Starting ML Service    - port 8001

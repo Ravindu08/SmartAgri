@@ -26,6 +26,16 @@ for %%P in (8000 8001 5173) do (
 
 timeout /t 1 /nobreak >nul
 
+REM --- Stop the Docker database, only if backend\.env uses it (port 5434) ---
+REM "stop" keeps the data. Never use "down -v": the volume IS the data.
+findstr /R /C:"^DATABASE_URL=.*:5434/" "%~dp0backend\.env" >nul 2>&1
+if errorlevel 1 goto database_done
+docker info >nul 2>&1
+if errorlevel 1 goto database_done
+echo  Stopping the database...
+docker compose -f "%~dp0docker-compose.dev-db.yml" stop
+:database_done
+
 REM --- Step 3: check -------------------------------------------------------
 echo.
 set "REMAINING=0"
