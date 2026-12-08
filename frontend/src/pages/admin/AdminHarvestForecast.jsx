@@ -67,7 +67,7 @@ function HarvestBadge({ dateStr, t }) {
   if (days === 0) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#2d6a4f18', color: 'var(--ink-green)', fontWeight: 600 }}>{t.today}</span>;
   if (days <= 30) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#2d6a4f18', color: 'var(--ink-green)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
   if (days <= 60) return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: '#f57c0018', color: 'var(--ink-amber)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
-  return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: 'var(--border)', color: 'var(--muted)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
+  return <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', background: 'var(--border)', color: 'var(--text)', fontWeight: 600 }}>{t.daysUntil(days)}</span>;
 }
 
 function rowBg(dateStr) {
