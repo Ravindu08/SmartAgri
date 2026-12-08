@@ -19,6 +19,7 @@ class UserRead(BaseModel):
     is_verified: bool = Field(default=False)
     is_suspended: bool = False
     is_main_admin: bool = False
+    must_change_password: bool = False
     created_at: datetime
     profile_image: Optional[str] = None
     phone_number: Optional[str] = None

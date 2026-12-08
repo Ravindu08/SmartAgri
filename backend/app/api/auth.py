@@ -5,7 +5,7 @@ from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user, get_db
+from app.core.deps import get_authenticated_user, get_current_user, get_db
 from app.core.security import (
     decode_token,
     hash_password,
@@ -262,7 +262,13 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
             detail="This reset link has expired. Please request a new one.",
         )
 
+    # A reset must not keep the shared password an import gave the account.
+    if user.must_change_password and verify_password(payload.new_password, user.hashed_password):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="The new password must be different from the current one")
+
     user.hashed_password = hash_password(payload.new_password)
+    user.must_change_password = False
     user.token_version += 1  # signs out every device still holding an old token
     user.reset_token = None
     user.reset_token_expires = None
@@ -273,7 +279,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
 # ── Profile ───────────────────────────────────────────────────────────────────
 
 @router.get("/me", response_model=UserRead)
-def read_current_user(current_user: User = Depends(get_current_user)) -> UserRead:
+def read_current_user(current_user: User = Depends(get_authenticated_user)) -> UserRead:
     return UserRead.model_validate(current_user)
 
 
@@ -314,7 +320,7 @@ class PasswordChangeResponse(UserRead):
 @router.put("/me/password", response_model=PasswordChangeResponse)
 def change_password(
     payload: PasswordChange,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
 ) -> PasswordChangeResponse:
     if not verify_password(payload.current_password, current_user.hashed_password):
@@ -323,6 +329,7 @@ def change_password(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
                             detail="The new password must be different from the current one")
     current_user.hashed_password = hash_password(payload.new_password)
+    current_user.must_change_password = False
     # Signs out every other device. This one gets a fresh pair in the response
     # so it stays logged in.
     current_user.token_version += 1

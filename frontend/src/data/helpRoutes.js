@@ -18,6 +18,7 @@ export const HELP_ROUTES = {
   '/forgot-password': 'link',
   '/reset-password': 'link',
   '/role-select': 'link',
+  '/change-password': 'link',
 
   '/landowner/dashboard': 'tour',
   '/landowner/farms': 'tour',

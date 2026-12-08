@@ -21,7 +21,7 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-def get_current_user(
+def get_authenticated_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> User:
@@ -50,6 +50,20 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Account has been suspended",
+        )
+    return user
+
+
+def get_current_user(user: User = Depends(get_authenticated_user)) -> User:
+    """The signed-in user, allowed to use the app.
+
+    An imported account still on its shared password is refused here. Only the
+    endpoints needed to get past that use get_authenticated_user instead.
+    """
+    if user.must_change_password:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="PASSWORD_CHANGE_REQUIRED",
         )
     return user
 

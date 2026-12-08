@@ -38,6 +38,10 @@ class User(Base):
     # Carried in every token as "ver". Bumped when the password changes, which
     # invalidates every token issued before it.
     token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default='0')
+    # Set on accounts imported with a shared password; until the owner chooses
+    # their own, the API refuses everything except reading /auth/me and
+    # changing the password.
+    must_change_password: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default='false')
     email_verification_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     reset_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     reset_token_expires: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

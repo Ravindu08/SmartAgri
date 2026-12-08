@@ -567,6 +567,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 3. Client `POST /auth/login` → server checks `is_verified` and `is_suspended`, then returns `{access_token, refresh_token, redirect_to, user}`
 4. Client stores both tokens in localStorage; attaches the access token as `Authorization: Bearer <token>` on subsequent requests; `POST /auth/refresh` exchanges the refresh token for a new access token when the access token expires (the frontend's `request()` wrapper does this automatically on a 401, then retries once)
 5. `get_current_user` dependency decodes the token on every protected route
+6. An account created by a CSV import has `must_change_password` set: login redirects it to `/change-password`, and every protected route answers `403 PASSWORD_CHANGE_REQUIRED` except `GET /auth/me` and `PUT /auth/me/password`. Changing or resetting the password clears it
 
 **Forgot password flow:**
 1. Client `POST /auth/forgot-password` → server emails a reset link (token valid 1 hour)
@@ -593,6 +594,7 @@ All routes are defined in `App.jsx` using React Router v7:
 | `/forgot-password` | `ForgotPasswordPage` | No — linked from login page |
 | `/reset-password?token=` | `ResetPasswordPage` | No — linked from reset email |
 | `/role-select` | `RoleSelectPage` | JWT (shown after login for dual-role users) |
+| `/change-password` | `ChangePasswordPage` | JWT — first login of an imported account |
 | `/` | `HomePage` | No |
 | `/marketplace` | `MarketplacePage` | No (view switches by active role) |
 | `/crop-recommendation` | `CropRecommendation` | No |
@@ -860,7 +862,7 @@ Updates `full_name`, `email`, or `profile_image` (base64 string). Requires Beare
 { "current_password": "...", "new_password": "..." }
 ```
 
-Returns `400` if `current_password` is wrong.
+Returns `400` if `current_password` is wrong or the new password is the same. Returns the user with a new token pair.
 
 #### Auth — `DELETE /auth/me`
 
@@ -972,9 +974,9 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 | `PATCH` | `/api/admin/users/{id}` | Suspend or unsuspend a user (`{"is_suspended": true/false}`) |
 | `DELETE` | `/api/admin/users/{id}` | Delete a user |
 | `POST` | `/api/admin/users/{id}/resend-verification` | Resend verification code for an unverified user |
-| `POST` | `/api/admin/users/bulk` | Bulk-create users from an uploaded CSV |
+| `POST` | `/api/admin/users/bulk` | Bulk-create users from an uploaded CSV; each must change the password at first login |
 | `GET` | `/api/admin/farms` | List all farms across all users |
-| `POST` | `/api/admin/farms/bulk` | Bulk-create farms from an uploaded CSV |
+| `POST` | `/api/admin/farms/bulk` | Bulk-create farms from an uploaded CSV; new farmer accounts must change the password at first login |
 | `GET` | `/api/admin/marketplace/listings` | All listings (any status) |
 | `PATCH` | `/api/admin/marketplace/listings/{id}/archive` | Archive a listing |
 | `GET` | `/api/admin/marketplace/orders` | All orders platform-wide |
