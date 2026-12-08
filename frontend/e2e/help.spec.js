@@ -110,16 +110,18 @@ test('the header does not cover the Help page title', async ({ browser }) => {
 // The header's Help icon takes room: the menu must never run under the controls.
 for (const lang of LANGS) {
   test(`header menu stays clear of the controls [${lang}]`, async ({ browser }) => {
-    for (const width of [1181, 1280, 1366, 1536]) {
-      const { context, page } = await open(browser, { path: '/about', as: 'guest' }, lang, width);
+    const found = [];
+    for (const as of ['guest', 'owner', 'trader', 'admin']) for (const width of [1181, 1280, 1366, 1440, 1536, 1745]) {
+      const { context, page } = await open(browser, { path: '/about', as }, lang, width);
       const overlap = await page.evaluate(() => {
         const rights = [...document.querySelectorAll('.snav__links .snav__link')]
           .filter(a => a.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }))
           .map(a => a.getBoundingClientRect().right);
         return rights.length ? Math.max(...rights) - document.querySelector('.snav__ctl').getBoundingClientRect().left : 0;
       });
-      expect(overlap, `menu under the controls at ${width}px`).toBeLessThanOrEqual(0);
+      if (overlap > 0) found.push(`${as} ${width}px +${Math.round(overlap)}`);
       await context.close();
     }
+    expect(found, 'menu under the controls').toEqual([]);
   });
 }
