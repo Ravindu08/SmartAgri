@@ -219,7 +219,7 @@ export default function TraderOrders() {
             }}
           >
             {f.label}
-            <span style={{ marginLeft: '6px', opacity: 0.7 }}>
+            <span style={{ marginLeft: '6px' }}>
               ({f.key === 'all' ? activeOrders.length : activeOrders.filter(o => o.status === f.key).length})
             </span>
           </button>

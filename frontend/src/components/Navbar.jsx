@@ -155,7 +155,7 @@ export default function Navbar() {
           <span>Smart<em>Agri</em></span>
         </Link>
 
-        <nav className="snav__links">
+        <nav className="snav__links" aria-label={t.menu}>
           <Link to="/" className={linkClass('/')}>{t.home}</Link>
           <div className="snav__tools" ref={toolsRef} data-open={toolsOpen}
             onMouseEnter={() => setToolsOpen(true)} onMouseLeave={() => setToolsOpen(false)}>

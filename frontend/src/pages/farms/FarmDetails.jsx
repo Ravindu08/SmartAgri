@@ -171,7 +171,7 @@ export default function FarmDetails() {
 
         <div className="farm-detail-body">
           <div className="detail-section">
-            <h3>{t.landInfoSection}</h3>
+            <h2>{t.landInfoSection}</h2>
             <div className="detail-row">
               <span className="detail-row__label">{t.districtRow}</span>
               <span className="detail-row__value">{farm.district || '—'}</span>
@@ -199,7 +199,7 @@ export default function FarmDetails() {
           </div>
 
           <div className="detail-section">
-            <h3>{t.cultivatedCropsSection}</h3>
+            <h2>{t.cultivatedCropsSection}</h2>
 
             {farm.cultivated_crops && (
               <div style={{ marginBottom: 14 }}>
@@ -249,7 +249,7 @@ export default function FarmDetails() {
           </div>
 
           <div className="detail-section">
-            <h3>{t.recordInfoSection}</h3>
+            <h2>{t.recordInfoSection}</h2>
             <div className="detail-row">
               <span className="detail-row__label">{t.createdRow}</span>
               <span className="detail-row__value">{formatDateTime(farm.created_at)}</span>

@@ -48,10 +48,10 @@ const T = {
 };
 
 const STATUS_COLOR = {
-  Active: '#2d6a4f', Reserved: '#f57c00', Sold: '#1565c0',
-  Archived: '#757575', archived: '#757575',
-  Pending: '#f57c00', Confirmed: '#1565c0', Delivered: '#7c3aed',
-  Completed: '#2d6a4f', Rejected: '#c62828', Cancelled: '#757575',
+  Active: 'var(--ink-green)', Reserved: 'var(--ink-amber)', Sold: 'var(--ink-blue)',
+  Archived: 'var(--ink-grey)', archived: 'var(--ink-grey)',
+  Pending: 'var(--ink-amber)', Confirmed: 'var(--ink-blue)', Delivered: 'var(--ink-violet)',
+  Completed: 'var(--ink-green)', Rejected: 'var(--ink-red)', Cancelled: 'var(--ink-grey)',
 };
 
 export default function AdminMarketplace() {
@@ -113,7 +113,7 @@ export default function AdminMarketplace() {
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
       {toast && <div style={{ position: 'fixed', top: '20px', right: '20px', background: '#333', color: '#fff', padding: '10px 18px', borderRadius: '8px', zIndex: 999 }}>{toast}</div>}
 
-      <h2 style={{ margin: '0 0 20px', color: 'var(--text)' }}>{t.title}</h2>
+      <h1 style={{ margin: '0 0 20px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
 
       <div style={{ display: 'flex', gap: '4px', marginBottom: '20px' }}>
         {(['listings', 'orders']).map(key => (
@@ -148,13 +148,13 @@ export default function AdminMarketplace() {
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{l.quantity} {l.unit}</td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>Rs {l.price_per_unit}</td>
                   <td style={{ padding: '11px 14px' }}>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (STATUS_COLOR[l.status] || '#888') + '18', color: STATUS_COLOR[l.status] || '#888' }}>{listingStatusLabel(l.status, lang)}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: `color-mix(in srgb, ${STATUS_COLOR[l.status] || '#888'} 10%, transparent)`, color: STATUS_COLOR[l.status] || '#888' }}>{listingStatusLabel(l.status, lang)}</span>
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '14px', color: 'var(--muted)' }}>{l.created_at ? formatDate(l.created_at) : '—'}</td>
                   <td style={{ padding: '11px 14px' }}>
                     {l.status !== 'Archived' && l.status !== 'archived' && (
                       <button onClick={() => handleArchive(l.id)}
-                        style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #f57c00', background: 'none', cursor: 'pointer', color: '#f57c00' }}>{t.archive}</button>
+                        style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #f57c00', background: 'none', cursor: 'pointer', color: 'var(--ink-amber)' }}>{t.archive}</button>
                     )}
                   </td>
                 </tr>
@@ -187,7 +187,7 @@ export default function AdminMarketplace() {
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{o.requested_quantity} {o.unit || ''}</td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>{o.agreed_price != null ? `Rs ${o.agreed_price}` : o.proposed_price != null ? `Rs ${o.proposed_price} ${t.proposed}` : '—'}</td>
                   <td style={{ padding: '11px 14px' }}>
-                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: (STATUS_COLOR[o.status] || '#888') + '18', color: STATUS_COLOR[o.status] || '#888' }}>{listingStatusLabel(o.status, lang)}</span>
+                    <span style={{ fontSize: '12.5px', padding: '2px 8px', borderRadius: '99px', fontWeight: 600, background: `color-mix(in srgb, ${STATUS_COLOR[o.status] || '#888'} 10%, transparent)`, color: STATUS_COLOR[o.status] || '#888' }}>{listingStatusLabel(o.status, lang)}</span>
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '14px', color: 'var(--muted)' }}>{o.created_at ? formatDate(o.created_at) : '—'}</td>
                 </tr>

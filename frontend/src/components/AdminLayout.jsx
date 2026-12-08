@@ -90,7 +90,7 @@ export default function AdminLayout() {
               onClick={() => setSidebarOpen(false)}
               data-tour={tour}
               className={`lo-sidebar__link${location.pathname.startsWith(to) ? ' active' : ''}`}
-              style={location.pathname.startsWith(to) ? { '--link-active-bg': '#7c3aed22', '--link-active-color': '#7c3aed' } : {}}>
+              style={location.pathname.startsWith(to) ? { '--link-active-bg': '#7c3aed22', '--link-active-color': 'var(--ink-violet)' } : {}}>
               <span className="lo-sidebar__link-icon">{icon}</span>
               <span>{label}</span>
             </Link>
@@ -104,28 +104,29 @@ export default function AdminLayout() {
           </div>
           <div className="lo-sidebar__user-info">
             <div className="lo-sidebar__user-name">{user?.full_name || t.admin}</div>
-            <div className="lo-sidebar__user-role" style={{ color: '#7c3aed' }}>{t.admin}</div>
+            <div className="lo-sidebar__user-role" style={{ color: '#c4a7ff' }}>{t.admin}</div>
           </div>
         </div>
       </aside>
 
       <div className="lo-main">
-        <header className="lo-topbar">
+        <div className="lo-topbar" role="region" aria-labelledby="lo-topbar-title">
           <button className="lo-hamburger" type="button" onClick={() => setSidebarOpen(o => !o)} aria-label="Menu">☰</button>
-          <div className="lo-topbar__title">{currentLabel}</div>
+          <div id="lo-topbar-title" className="lo-topbar__title">{currentLabel}</div>
           <div className="lo-topbar__right">
             <div style={{ position: 'relative' }} ref={profileRef}>
               <button className="lo-topbar__profile-btn" type="button"
-                onClick={() => setProfileOpen(o => !o)} aria-label={uiWord('profile', lang)}>
-                <div className="lo-topbar__profile-avatar"
+                onClick={() => setProfileOpen(o => !o)}>
+                <span className="sr-only">{uiWord('profile', lang)}</span>
+                <div className="lo-topbar__profile-avatar" aria-hidden="true"
                   style={{ background: '#7c3aed', color: '#fff' }}>
                   {user?.profile_image ? <img src={user.profile_image} alt="avatar" /> : initials}
                 </div>
                 <div className="lo-topbar__profile-info">
                   <span className="lo-topbar__profile-name">{user?.full_name?.split(' ')[0] || t.admin}</span>
-                  <span className="lo-topbar__profile-role" style={{ color: '#7c3aed' }}>{t.admin}</span>
+                  <span className="lo-topbar__profile-role" style={{ color: 'var(--ink-violet)' }}>{t.admin}</span>
                 </div>
-                <span className="lo-topbar__profile-chevron">{profileOpen ? '▲' : '▼'}</span>
+                <span className="lo-topbar__profile-chevron" aria-hidden="true">{profileOpen ? '▲' : '▼'}</span>
               </button>
               {profileOpen && (
                 <div className="lo-topbar__profile-panel">
@@ -135,7 +136,7 @@ export default function AdminLayout() {
                     </div>
                     <div>
                       <div className="lo-topbar__profile-panel-name">{user?.full_name || t.admin}</div>
-                      <div className="lo-topbar__profile-panel-role" style={{ color: '#7c3aed' }}>{t.systemAdmin}</div>
+                      <div className="lo-topbar__profile-panel-role" style={{ color: 'var(--ink-violet)' }}>{t.systemAdmin}</div>
                     </div>
                   </div>
                   <div className="lo-topbar__profile-panel-divider" />
@@ -145,7 +146,7 @@ export default function AdminLayout() {
               )}
             </div>
           </div>
-        </header>
+        </div>
         <main className="lo-content">
           <div key={location.pathname} className="page-transition">
             <ErrorBoundary resetKey={location.pathname}>

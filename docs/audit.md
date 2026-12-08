@@ -39,6 +39,10 @@ All of these were done end to end and worked:
 
 ### Layout
 
+**Fixed 2026-12-08 (close-out):** G1, G2, A1, L4, L5, A4, A5, T1, L8, L9 and A10. Long Sinhala and Tamil words now wrap.
+G5 was fixed the same day by the shared page width (`--page-w`) that replaced the 1320 px cap. L7 was fixed earlier.
+**L6 and A6 are not a bug:** `.fx-aura` is `position: fixed` and ignores clicks, so it cannot widen the page.
+
 | ID | Where | What |
 |---|---|---|
 | G1 | Crop recommendation, Tamil | Sideways scroll at 390 (+39 px) and 768 (+28 px): the district and zone selects |
@@ -81,6 +85,9 @@ when there is no weather alert, which explains the contrast failure that did not
 
 ### Behaviour
 
+**Fixed 2026-12-08:** I1. The CSV imports read quoted fields, and the page names the line numbers it will not import.
+W2 and W10 were fixed with the wording (see Translation above). The other items in this table have not been worked on.
+
 | ID | Where | What |
 |---|---|---|
 | I1 | User and farm CSV import | Lines are split on every comma, so a quoted name such as "Perera, Kamal" is dropped; rows with a bad email are dropped too. Both happen silently |
@@ -118,6 +125,9 @@ when there is no weather alert, which explains the contrast failure that did not
 
 ## Accessibility (axe)
 
+**Fixed 2026-12-08 (close-out):** X-1 to X-6 and X-9. X-7 and X-8 were fixed earlier. No axe rule is switched off any
+more, so colour contrast is checked on every page.
+
 39 pages (11 guest, 11 land owner, 6 trader, 11 admin) × 3 languages × 2 themes = 234 scans, all loaded. The same
 problems show in every language; colour contrast is mostly a light-theme problem.
 
@@ -139,11 +149,10 @@ Not found: links without a name, images without text, or form fields without a l
 
 ## Browser tests
 
-Since 2026-12-06 `frontend/e2e/` checks the layout, clipped-text, font, console and axe findings above on every page
-and run. `known-issues.js` lists each one by ID: a new problem fails, and a listed one that has gone fails until its
-entry is deleted. Not checked automatically (still by hand): G5 (empty sides on wide screens), L6/A6 (the glow did not
-show as past the edge in the test's measurement), server text and typed data left in English (English from our own code is checked),
-and anything inside menus or dialogs that are closed when the page loads.
+Since 2026-12-06 `frontend/e2e/` checks layout, clipped text, fonts, console errors and axe on every page and run.
+`known-issues.js` is empty since 2026-12-08, so any such finding fails the run. Not checked automatically (still by hand):
+empty sides on wide screens, server text and typed data left in English (English from our own code is checked), and
+anything inside menus or dialogs that are closed when the page loads.
 
 ## Help by page and role
 
@@ -162,5 +171,5 @@ Signed-in visitors on Home get the link instead of the guest tour.
 
 ## Next
 
-The fixes go in the small phase 0b PRs, in the plan's order: Playwright and checks, the three sample pages, the other
-pages by role, Help and tours, then wording.
+The phase 0b PRs are done. Still open: the unfixed items under Behaviour and Security, showing the team the result, and
+whether a native speaker reads the crop guidance.

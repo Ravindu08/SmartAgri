@@ -4203,7 +4203,7 @@
   gap: 14px;
 }
 
-.detail-section h3 {
+.detail-section h2 {
   font-size: 15px;
   font-weight: 700;
   color: var(--muted);

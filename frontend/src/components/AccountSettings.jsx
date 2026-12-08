@@ -237,7 +237,7 @@ export default function AccountSettings() {
           </label>
         </div>
         <div style={{ flex: 1 }}>
-          <div className="settings-user-name">{user?.full_name}</div>
+          <h1 className="settings-user-name">{user?.full_name}</h1>
           <div className="settings-user-meta">{user?.email} · {roleLabel(activeRole, lang)} · {t.settingsJoined} {joinDate}</div>
           {user?.phone_number && (
             <div className="settings-user-meta" style={{ marginTop: '2px', opacity: 0.8 }}>📞 {user.phone_number}</div>
@@ -313,13 +313,13 @@ export default function AccountSettings() {
               <span className="settings-field__hint">{PHONE_T[lang]?.hint || PHONE_T.en.hint}</span>
             </div>
             <div className="settings-field settings-field--readonly">
-              <label>{t.settingsRole}</label>
-              <input type="text" value={roleLabel(activeRole, lang) || '—'} readOnly disabled />
+              <label htmlFor="settings-role">{t.settingsRole}</label>
+              <input id="settings-role" type="text" value={roleLabel(activeRole, lang) || '—'} readOnly disabled />
               <span className="settings-field__hint">{t.settingsRoleHint}</span>
             </div>
             <div className="settings-field settings-field--readonly">
-              <label>{t.settingsAccountId}</label>
-              <input type="text" value={accountId} readOnly disabled />
+              <label htmlFor="settings-account-id">{t.settingsAccountId}</label>
+              <input id="settings-account-id" type="text" value={accountId} readOnly disabled />
             </div>
             <div className="settings-actions">
               <button className="button button--primary" type="submit" disabled={profileSaving} data-tour="settings-save-profile-btn">

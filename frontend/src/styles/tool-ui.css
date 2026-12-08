@@ -10,11 +10,11 @@
   --tu-line: rgba(26, 46, 28, 0.14);
   --tu-text: #14261a;
   --tu-muted: #55655a;
-  --tu-dim: #7d8a80;
+  --tu-dim: #627066;
   --tu-shadow: 0 12px 34px rgba(40, 60, 30, 0.13);
   --tu-on: #10202b;            /* text on a bright accent fill */
 
-  --tu-green: #0e6f32;  --tu-lime: #65a30d;  --tu-gold: #d97706;  --tu-sky: #0284c7;
+  --tu-green: #0e6f32;  --tu-lime: #65a30d;  --tu-gold: #a35603;  --tu-sky: #0284c7;
   --tu-violet: #7c3aed; --tu-coral: #ea580c; --tu-teal: #0d9488;  --tu-pink: #db2777; --tu-red: #dc2626;
 
   --tu-g-green: linear-gradient(135deg, #16a34a, #84cc16);
@@ -31,7 +31,7 @@
   --tu-line: rgba(255, 255, 255, 0.10);
   --tu-text: #f2f6fb;
   --tu-muted: #9fb0c6;
-  --tu-dim: #6f8098;
+  --tu-dim: #8b9bb3;
   --tu-shadow: 0 16px 44px rgba(0, 0, 0, 0.42);
 
   --tu-green: #34d27b;  --tu-lime: #b6f03c;  --tu-gold: #ffc53d;  --tu-sky: #38bdf8;

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
+import { parseImport } from '../../utils/csv';
 
 const T = {
   en: {
@@ -21,6 +22,7 @@ const T = {
     resultSkipped: 'Skipped (already exist)',
     resultErrors: 'Errors',
     colName: 'Name', colEmail: 'Email',
+    rejected: (lines) => `Not imported, because a name or email is missing or invalid. ${lines.length > 1 ? 'Lines' : 'Line'}: ${lines.join(', ')}`,
     errNoFile: 'Please select a CSV file.',
     errNoPassword: 'Please enter a default password (min 8 characters).',
     errNoRows: 'No valid rows found in the CSV file.',
@@ -42,6 +44,7 @@ const T = {
     resultSkipped: 'මඟහරින ලද (දැනටමත් ඇත)',
     resultErrors: 'දෝෂ',
     colName: 'නම', colEmail: 'ඊමේල්',
+    rejected: (lines) => `නම හෝ ඊමේල් නොමැති හෝ වැරදි නිසා ආයාත නොකෙරේ. ${lines.length > 1 ? 'පේළි' : 'පේළිය'}: ${lines.join(', ')}`,
     errNoFile: 'CSV ගොනුවක් තෝරන්න.',
     errNoPassword: 'පෙරනිමි මුරපදයක් ඇතුළු කරන්න (අවම අකුරු 8).',
     errNoRows: 'CSV ගොනුවේ වලංගු පේළි හමු නොවීය.',
@@ -63,19 +66,15 @@ const T = {
     resultSkipped: 'தவிர்க்கப்பட்டது (ஏற்கனவே உள்ளது)',
     resultErrors: 'பிழைகள்',
     colName: 'பெயர்', colEmail: 'மின்னஞ்சல்',
+    rejected: (lines) => `பெயர் அல்லது மின்னஞ்சல் இல்லாததால் அல்லது தவறானதால் இறக்குமதி செய்யப்படாது. ${lines.length > 1 ? 'வரிசைகள்' : 'வரிசை'}: ${lines.join(', ')}`,
     errNoFile: 'CSV கோப்பை தேர்ந்தெடுக்கவும்.',
     errNoPassword: 'இயல்புநிலை கடவுச்சொல் உள்ளிடவும் (குறைந்தது 8 எழுத்துகள்).',
     errNoRows: 'CSV கோப்பில் செல்லுபடியான வரிசைகள் இல்லை.',
   },
 };
 
-function parseCSV(text) {
-  const lines = text.trim().split('\n').filter(l => l.trim());
-  if (lines.length < 2) return [];
-  return lines.slice(1).map(line => {
-    const parts = line.split(',').map(p => p.trim().replace(/^"|"$/g, ''));
-    return { full_name: parts[0] || '', email: parts[1] || '' };
-  }).filter(r => r.full_name && r.email && r.email.includes('@'));
+function toUser([full_name, email]) {
+  return full_name && email?.includes('@') ? { full_name, email } : null;
 }
 
 const card = { background: 'var(--card)', borderRadius: '14px', border: '1px solid var(--border)', padding: '24px', marginBottom: '20px' };
@@ -88,6 +87,7 @@ export default function AdminUserImport() {
 
   const [fileName, setFileName] = useState('');
   const [rows, setRows]         = useState([]);
+  const [rejected, setRejected] = useState([]);
   const [password, setPassword] = useState('');
   const [error, setError]       = useState('');
   const [importing, setImporting] = useState(false);
@@ -101,9 +101,10 @@ export default function AdminUserImport() {
     setError('');
     const reader = new FileReader();
     reader.onload = (ev) => {
-      const parsed = parseCSV(ev.target.result);
-      setRows(parsed);
-      if (parsed.length === 0) setError(t.errNoRows);
+      const { records, rejected } = parseImport(ev.target.result, toUser);
+      setRows(records);
+      setRejected(rejected);
+      if (records.length === 0) setError(t.errNoRows);
     };
     reader.readAsText(file);
   };
@@ -133,7 +134,7 @@ export default function AdminUserImport() {
         style={{ background: 'none', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: '15px', marginBottom: '16px', padding: 0 }}>
         {t.back}
       </button>
-      <h2 style={{ margin: '0 0 24px', color: 'var(--text)' }}>{t.title}</h2>
+      <h1 style={{ margin: '0 0 24px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
 
       {/* Instructions */}
       <div className="fx-card" style={card}>
@@ -153,12 +154,16 @@ export default function AdminUserImport() {
             {fileName || t.noFile}
           </span>
           {rows.length > 0 && (
-            <span style={{ fontSize: '14px', color: '#2d6a4f', fontWeight: 600, marginLeft: 'auto' }}>
+            <span style={{ fontSize: '14px', color: 'var(--ink-green)', fontWeight: 600, marginLeft: 'auto' }}>
               ✓ {rows.length} {t.rows}
             </span>
           )}
         </div>
       </div>
+
+      {rejected.length > 0 && (
+        <div role="alert" className="adm-import-rejected">⚠️ {t.rejected(rejected)}</div>
+      )}
 
       {/* Preview table */}
       {rows.length > 0 && (
@@ -201,7 +206,7 @@ export default function AdminUserImport() {
         </label>
 
         {error && (
-          <div style={{ color: '#e53935', fontSize: '15px', padding: '8px 12px', background: '#e5393512', borderRadius: '8px', marginBottom: '12px' }}>⚠️ {error}</div>
+          <div style={{ color: 'var(--ink-red)', fontSize: '15px', padding: '8px 12px', background: '#e5393512', borderRadius: '8px', marginBottom: '12px' }}>⚠️ {error}</div>
         )}
 
         <button type="button" onClick={handleImport} disabled={importing || rows.length === 0}
@@ -214,12 +219,12 @@ export default function AdminUserImport() {
       {result && (
         <div style={{ ...card, borderColor: '#2d6a4f44', background: '#2d6a4f0a' }}>
           <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
-            <div><div style={{ fontSize: '28px', fontWeight: 700, color: '#2d6a4f' }}>{result.created}</div><div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.resultCreated}</div></div>
-            <div><div style={{ fontSize: '28px', fontWeight: 700, color: '#f57c00' }}>{result.skipped}</div><div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.resultSkipped}</div></div>
-            <div><div style={{ fontSize: '28px', fontWeight: 700, color: '#e53935' }}>{result.errors?.length || 0}</div><div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.resultErrors}</div></div>
+            <div><div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink-green)' }}>{result.created}</div><div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.resultCreated}</div></div>
+            <div><div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink-amber)' }}>{result.skipped}</div><div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.resultSkipped}</div></div>
+            <div><div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink-red)' }}>{result.errors?.length || 0}</div><div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.resultErrors}</div></div>
           </div>
           {result.errors?.length > 0 && (
-            <div style={{ marginTop: '12px', fontSize: '14px', color: '#e53935' }}>
+            <div style={{ marginTop: '12px', fontSize: '14px', color: 'var(--ink-red)' }}>
               {result.errors.map((e, i) => <div key={i}>{e.email}: {e.error}</div>)}
             </div>
           )}

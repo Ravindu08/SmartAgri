@@ -282,14 +282,14 @@ export default function TraderLayout() {
       </aside>
 
       <div className="lo-main">
-        <header className="lo-topbar">
+        <div className="lo-topbar" role="region" aria-labelledby="lo-topbar-title">
           <button className="lo-hamburger" type="button" onClick={() => setSidebarOpen(o => !o)} aria-label="Menu">☰</button>
-          <div className="lo-topbar__title">{currentLabel}</div>
+          <div id="lo-topbar-title" className="lo-topbar__title">{currentLabel}</div>
           <div className="lo-topbar__right">
             <div className="lo-topbar__notif-wrap" ref={notifRef}>
               <button className="lo-topbar__notif-btn" type="button" data-tour="tr-notif-bell"
                 onClick={() => { setNotifOpen(o => !o); setProfileOpen(false); }}
-                aria-label={t.notifications}>
+                aria-label={[apiNotifs.filter(n => !n.seen).length || '', t.notifications].join(' ').trim()}>
                 <span className={bellShaking ? 'bell-shake' : undefined}>🔔</span>
                 {apiNotifs.filter(n => !n.seen).length > 0 && (
                   <span className="lo-topbar__notif-badge">{apiNotifs.filter(n => !n.seen).length}</span>
@@ -336,15 +336,16 @@ export default function TraderLayout() {
 
             <div className="lo-topbar__profile-wrap" ref={profileRef}>
               <button className="lo-topbar__profile-btn" type="button"
-                onClick={() => { setProfileOpen(o => !o); setNotifOpen(false); }} aria-label={uiWord('profile', lang)}>
-                <div className="lo-topbar__profile-avatar">
+                onClick={() => { setProfileOpen(o => !o); setNotifOpen(false); }}>
+                <span className="sr-only">{uiWord('profile', lang)}</span>
+                <div className="lo-topbar__profile-avatar" aria-hidden="true">
                   {user?.profile_image ? <img src={user.profile_image} alt={user.full_name || 'avatar'} /> : initials}
                 </div>
                 <div className="lo-topbar__profile-info">
                   <span className="lo-topbar__profile-name">{user?.full_name?.split(' ')[0] || t.trader}</span>
                   <span className="lo-topbar__profile-role">{t.trader}</span>
                 </div>
-                <span className="lo-topbar__profile-chevron">{profileOpen ? '▲' : '▼'}</span>
+                <span className="lo-topbar__profile-chevron" aria-hidden="true">{profileOpen ? '▲' : '▼'}</span>
               </button>
               {profileOpen && (
                 <div className="lo-topbar__profile-panel">
@@ -378,7 +379,7 @@ export default function TraderLayout() {
               )}
             </div>
           </div>
-        </header>
+        </div>
         <main className="lo-content">
           <div key={location.pathname} className="page-transition">
             <ErrorBoundary resetKey={location.pathname}>

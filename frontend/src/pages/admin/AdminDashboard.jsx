@@ -80,7 +80,7 @@ function StatCard({ icon, label, value, color = '#7c3aed', sub }) {
       border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '16px',
       '--tone': color,
     }}>
-      <div className="dash-tile__icon" style={{ fontSize: '32px', width: '52px', height: '52px', borderRadius: '12px', background: color + '18', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
+      <div className="dash-tile__icon" style={{ fontSize: '32px', width: '52px', height: '52px', borderRadius: '12px', background: `color-mix(in srgb, ${color} 10%, transparent)`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{icon}</div>
       <div>
         <div className="count-up" style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text)' }}>{value == null ? '—' : displayValue}</div>
         <div style={{ fontSize: '15px', color: 'var(--muted)', whiteSpace: 'nowrap' }}>{label}</div>
@@ -114,9 +114,9 @@ export default function AdminDashboard() {
   if (loading) return <SkeletonStatCards count={8} />;
 
   const quickLinks = [
-    { to: '/admin/users/create', label: t.addUser,       color: '#7c3aed' },
-    { to: '/admin/feedback',     label: t.viewFeedback,  color: '#c62828' },
-    { to: '/admin/reports',      label: t.fullReports,   color: '#1565c0' },
+    { to: '/admin/users/create', label: t.addUser,       color: 'var(--ink-violet)' },
+    { to: '/admin/feedback',     label: t.viewFeedback,  color: 'var(--ink-red)' },
+    { to: '/admin/reports',      label: t.fullReports,   color: 'var(--ink-blue)' },
   ];
 
   const heroT = ADMIN_HERO_T[lang] || ADMIN_HERO_T.en;
@@ -124,12 +124,12 @@ export default function AdminDashboard() {
   const suspended = reports?.users?.suspended || 0;
   const activePct = totalUsers ? ((totalUsers - Math.min(suspended, totalUsers)) / totalUsers) * 100 : 0;
   const glanceRows = [
-    { icon: '🌾', label: t.landOwners,   value: reports?.users?.land_owners,          color: '#2d6a4f' },
-    { icon: '🏪', label: t.traders,      value: reports?.users?.traders,              color: '#1565c0' },
-    { icon: '🌱', label: t.totalFarms,   value: reports?.farms?.total,                color: '#f57c00' },
+    { icon: '🌾', label: t.landOwners,   value: reports?.users?.land_owners,          color: 'var(--ink-green)' },
+    { icon: '🏪', label: t.traders,      value: reports?.users?.traders,              color: 'var(--ink-blue)' },
+    { icon: '🌱', label: t.totalFarms,   value: reports?.farms?.total,                color: 'var(--ink-amber)' },
     { icon: '📦', label: t.listings,     value: reports?.marketplace?.total_listings, color: '#0097a7' },
     { icon: '🛒', label: t.orders,       value: reports?.marketplace?.total_orders,   color: '#00897b' },
-    { icon: '💬', label: t.openFeedback, value: reports?.feedback?.open,              color: '#c62828' },
+    { icon: '💬', label: t.openFeedback, value: reports?.feedback?.open,              color: 'var(--ink-red)' },
   ];
 
   return (
@@ -168,7 +168,7 @@ export default function AdminDashboard() {
       <div style={{ background: 'var(--card)', borderRadius: '14px', border: '1px solid var(--border)', overflow: 'hidden' }} data-tour="admin-dash-activity">
         <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span style={{ fontWeight: 600, color: 'var(--text)' }}>{t.recentActivity}</span>
-          <Link to="/admin/activity" style={{ fontSize: '15px', color: '#7c3aed' }}>{t.viewAll}</Link>
+          <Link to="/admin/activity" style={{ fontSize: '15px', color: 'var(--ink-violet)' }}>{t.viewAll}</Link>
         </div>
         {activity.length === 0 ? (
           <div style={{ padding: '24px', textAlign: 'center', color: 'var(--muted)' }}>{t.noActivity}</div>

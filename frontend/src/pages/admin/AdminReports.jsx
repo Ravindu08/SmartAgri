@@ -53,7 +53,7 @@ function Bar({ label, value, max, color }) {
 function Section({ title, children }) {
   return (
     <div className="fx-card" style={{ background: 'var(--card)', borderRadius: '14px', border: '1px solid var(--border)', padding: '24px', marginBottom: '20px' }}>
-      <h3 style={{ margin: '0 0 20px', fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>{title}</h3>
+      <h2 style={{ margin: '0 0 20px', fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>{title}</h2>
       {children}
     </div>
   );
@@ -97,10 +97,10 @@ export default function AdminReports() {
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '12px' }}>
-        <h2 style={{ margin: 0, color: 'var(--text)' }}>{t.title}</h2>
+        <h1 style={{ margin: 0, fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button onClick={handleExportCSV}
-            style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #7c3aed', background: 'none', color: '#7c3aed', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
+            style={{ padding: '8px 14px', borderRadius: '8px', border: '1px solid #7c3aed', background: 'none', color: 'var(--ink-violet)', fontWeight: 600, fontSize: '14px', cursor: 'pointer' }}>
             {t.exportStats}
           </button>
           <button onClick={() => downloadAdminCSV('orders').catch(() => showToast(downloadFailedText(lang)))}
@@ -133,7 +133,7 @@ export default function AdminReports() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' }}>
         <Section title={t.farms}>
-          <div style={{ fontSize: '36px', fontWeight: 700, color: '#f57c00', marginBottom: '4px' }}>{data.farms.total}</div>
+          <div style={{ fontSize: '36px', fontWeight: 700, color: 'var(--ink-amber)', marginBottom: '4px' }}>{data.farms.total}</div>
           <div style={{ fontSize: '15px', color: 'var(--muted)' }}>{t.totalFarmsReg}</div>
         </Section>
         <Section title={t.marketplace}>
@@ -147,7 +147,7 @@ export default function AdminReports() {
           </div>
         </Section>
         <Section title={t.feedback}>
-          <div style={{ fontSize: '36px', fontWeight: 700, color: data.feedback.open > 0 ? '#e53935' : '#2d6a4f', marginBottom: '4px' }}>{data.feedback.open}</div>
+          <div style={{ fontSize: '36px', fontWeight: 700, color: data.feedback.open > 0 ? 'var(--ink-red)' : 'var(--ink-green)', marginBottom: '4px' }}>{data.feedback.open}</div>
           <div style={{ fontSize: '15px', color: 'var(--muted)' }}>{data.feedback.open === 0 ? t.allResolved : t.openNeedAttention}</div>
         </Section>
       </div>
