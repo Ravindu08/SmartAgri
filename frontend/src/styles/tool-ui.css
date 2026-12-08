@@ -151,6 +151,21 @@
   .snav__panel-row .snav__btn { flex: 1; text-align: center; }
 }
 
+/* A signed-in header also holds My Dashboard, the person and Log out: show
+   those two as avatar and icon (the words stay for screen readers). */
+@media (min-width: 1181px) and (max-width: 1919px) {
+  .snav--in .snav__ctl > .snav__user { padding: 4px; gap: 0; }
+  .snav--in .snav__ctl > .snav__user > span:last-child { font-size: 0; }
+  .snav--in .snav__ctl > .snav__user small { font-size: 0; }
+  .snav--in .snav__ctl > .snav__btn--out { font-size: 0; padding: 9px 11px; }
+  .snav--in .snav__ctl > .snav__btn--out svg { margin-right: 0 !important; }
+}
+
+@media (min-width: 1181px) and (max-width: 1439px) {
+  .snav--in .snav__links { gap: 0; padding: 0; }
+  .snav--in .snav__links .snav__link { padding-left: 4px; padding-right: 4px; }
+}
+
 /* ───────────────────── TOOL PAGE SHELL ───────────────────── */
 .tu-page {
   font-family: var(--ff); color: var(--tu-text); font-size: 16px; line-height: 1.55;

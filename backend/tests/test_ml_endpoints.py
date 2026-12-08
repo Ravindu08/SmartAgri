@@ -70,9 +70,10 @@ def test_cultivation_start_generates_tasks(memory_store):
     assert s["status"] == "active"
     types = {t["type"] for t in s["tasks"].values()}
     assert "fertilize" in types and "water" in types
-    # Tasks are never scheduled in the past
-    today = ml._date.today().isoformat()
-    assert all(t["scheduled_date"] >= today for t in s["tasks"].values())
+    # A late start keeps the real dates, so missed tasks show as overdue
+    assert min(t["scheduled_date"] for t in s["tasks"].values()) < ml._date.today().isoformat()
+    for t in s["tasks"].values():  # land preparation may be before planting
+        assert t["scheduled_date"] == (ml._date(2026, 6, 1) + ml._timedelta(days=t["day"])).isoformat()
 
 
 def test_cultivation_tasks_carry_sinhala_and_tamil(memory_store):

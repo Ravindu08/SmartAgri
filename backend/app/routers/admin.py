@@ -247,6 +247,10 @@ def admin_patch_user(
         raise HTTPException(status_code=404, detail="User not found")
     if user.id == admin.id and payload.is_suspended:
         raise HTTPException(status_code=400, detail="Cannot suspend yourself")
+    # Other admins may not touch the main admin at all: a changed e-mail would
+    # let them reset its password.
+    if user.is_main_admin and user.id != admin.id:
+        raise HTTPException(status_code=403, detail="The main admin account cannot be changed by another admin")
 
     changes = []
     if payload.full_name is not None:
@@ -292,6 +296,8 @@ def admin_delete_user(
         raise HTTPException(status_code=404, detail="User not found")
     if user.id == admin.id:
         raise HTTPException(status_code=400, detail="Cannot delete yourself")
+    if user.is_main_admin:
+        raise HTTPException(status_code=403, detail="The main admin account cannot be deleted")
     log_activity(db, user_id=None, actor_id=admin.id, action="admin_delete_user",
                  entity_type="user", details=f"Deleted {user.email}")
     delete_user_and_data(db, user)

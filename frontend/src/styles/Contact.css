@@ -78,7 +78,7 @@
 
 /* ── Body ── */
 .contact-body {
-  max-width: 1320px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 40px 28px 16px;
 }

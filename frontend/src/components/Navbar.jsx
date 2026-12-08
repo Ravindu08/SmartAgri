@@ -130,7 +130,7 @@ export default function Navbar() {
   );
 
   const session = isSignedIn && (
-    <span className="snav__user">
+    <span className="snav__user" title={user.full_name}>
       {user.profile_image
         ? <img src={user.profile_image} alt="" />
         : <span className="snav__avatar">{user.full_name.charAt(0).toUpperCase()}</span>}
@@ -139,7 +139,7 @@ export default function Navbar() {
   );
 
   const authButtons = isSignedIn ? (
-    <button className="snav__btn" type="button" onClick={handleLogout}><LogOut size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{t.logout}</button>
+    <button className="snav__btn snav__btn--out" type="button" onClick={handleLogout} title={t.logout}><LogOut size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />{t.logout}</button>
   ) : (
     <>
       <Link className="snav__btn" to="/login">{t.login}</Link>
@@ -148,7 +148,7 @@ export default function Navbar() {
   );
 
   return (
-    <header className={`snav snav--${lang}`}>
+    <header className={`snav snav--${lang}${isSignedIn && !inDashboard ? ' snav--in' : ''}`}>
       <div className="snav__in">
         <Link className="snav__brand" to="/" data-tour="nav-home">
           <span className="snav__mark"><Leaf size={20} /></span>

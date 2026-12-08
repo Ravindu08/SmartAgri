@@ -14,7 +14,7 @@
   display: grid;
   grid-template-columns: 1.6fr 1fr 1fr;
   gap: 48px;
-  max-width: 1320px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 60px 32px 48px;
 }
@@ -128,14 +128,14 @@
 
 /* Divider + bottom bar */
 .footer-divider {
-  max-width: 1320px;
+  max-width: var(--page-w);
   margin: 0 auto;
   height: 1px;
   background: rgba(255,255,255,0.08);
 }
 
 .footer-bottom {
-  max-width: 1320px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 18px 28px;
   display: flex;

@@ -68,6 +68,7 @@ const AdminReports        = lazy(() => import('./pages/admin/AdminReports'));
 const AdminHarvestForecast = lazy(() => import('./pages/admin/AdminHarvestForecast'));
 
 import { T } from './data/translations';
+import './styles/fonts';
 import './styles/globals.css';
 import './styles.css';
 import './styles/tool-ui.css';

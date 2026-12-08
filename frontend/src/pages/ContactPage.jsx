@@ -22,7 +22,6 @@ const CONTACT_T = {
     infoSub: "We're happy to hear from farmers, traders, and anyone interested in SmartAgri.",
     emailLabel: 'Email', emailVal: 'admin.smartagri@gmail.com',
     locationLabel: 'Location', locationVal: 'Sri Lanka',
-    projectLabel: 'Response Time', projectVal: 'Within 24 hours',
     githubLabel: 'GitHub', githubVal: 'SmartAgri',
     socialTitle: 'Follow Us',
   },
@@ -44,7 +43,6 @@ const CONTACT_T = {
     infoSub: 'ගොවීන්, වෙළෙන්දන් සහ SmartAgri ගැන උනන්දුවක් දක්වන ඕනෑම කෙනෙකුගෙන් ඇසීමට අපි සතුටු වෙමු.',
     emailLabel: 'ඊමේල්', emailVal: 'admin.smartagri@gmail.com',
     locationLabel: 'ස්ථානය', locationVal: 'ශ්‍රී ලංකාව',
-    projectLabel: 'ප්‍රතිචාර කාලය', projectVal: 'පැය 24ක් තුළ',
     githubLabel: 'GitHub', githubVal: 'SmartAgri',
     socialTitle: 'අනුගමනය කරන්න',
   },
@@ -66,7 +64,6 @@ const CONTACT_T = {
     infoSub: 'விவசாயிகள், வணிகர்கள் மற்றும் SmartAgri இல் ஆர்வமுள்ள எவரிடமிருந்தும் கேட்க மகிழ்ச்சியாக இருக்கிறோம்.',
     emailLabel: 'மின்னஞ்சல்', emailVal: 'admin.smartagri@gmail.com',
     locationLabel: 'இடம்', locationVal: 'இலங்கை',
-    projectLabel: 'பதில் நேரம்', projectVal: '24 மணி நேரத்திற்குள்',
     githubLabel: 'GitHub', githubVal: 'SmartAgri',
     socialTitle: 'எங்களைப் பின்தொடருங்கள்',
   },
@@ -181,13 +178,6 @@ export default function ContactPage() {
                 <div>
                   <div className="contact-info-label">{t.locationLabel}</div>
                   <div className="contact-info-val">{t.locationVal}</div>
-                </div>
-              </div>
-              <div className="contact-info-card">
-                <div className="contact-info-icon">⏱️</div>
-                <div>
-                  <div className="contact-info-label">{t.projectLabel}</div>
-                  <div className="contact-info-val">{t.projectVal}</div>
                 </div>
               </div>
               <div className="contact-info-card">

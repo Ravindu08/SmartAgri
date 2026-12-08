@@ -2,7 +2,7 @@ import { showToast } from '../../components/Toast';
 import { downloadFailedText } from '../../utils/labels';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { adminRequest, downloadAdminCSV } from '../../services/api';
+import { adminRequest, downloadAdminCSV, getAuthSession } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import CustomSelect from '../../components/CustomSelect';
 import { SkeletonTable } from '../../components/Skeleton';
@@ -97,6 +97,9 @@ export default function AdminUsers() {
   const pageUsers = users.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2500); };
+
+  const myId = getAuthSession()?.user?.id;
+  const canRemove = u => u.id !== myId && !u.is_main_admin;
 
   const handleSuspend = async (u) => {
     try {
@@ -208,8 +211,8 @@ export default function AdminUsers() {
                   </td>
                   <td style={{ padding: '12px 16px' }}>
                     <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                      {/* An administrator account is not suspended or deleted from here */}
-                      {u.role !== 'Admin' && <button onClick={() => handleSuspend(u)}
+                      {/* Never your own account, never the main admin */}
+                      {canRemove(u) && <button onClick={() => handleSuspend(u)}
                         style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid var(--border)', background: 'none', cursor: 'pointer', color: u.is_suspended ? '#2d6a4f' : '#f57c00' }}>
                         {u.is_suspended ? t.unsuspend : t.suspend}
                       </button>}
@@ -226,7 +229,7 @@ export default function AdminUsers() {
                           ✉ Resend
                         </button>
                       )}
-                      {u.role !== 'Admin' && (
+                      {canRemove(u) && (
                         <button onClick={() => handleDelete(u)}
                           style={{ fontSize: '14px', padding: '4px 10px', borderRadius: '6px', border: '1px solid #e53935', background: 'none', cursor: 'pointer', color: '#e53935' }}>
                           {t.delete}

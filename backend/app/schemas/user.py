@@ -18,6 +18,7 @@ class UserRead(BaseModel):
     roles: Optional[list[str]] = None
     is_verified: bool = Field(default=False)
     is_suspended: bool = False
+    is_main_admin: bool = False
     created_at: datetime
     profile_image: Optional[str] = None
     phone_number: Optional[str] = None

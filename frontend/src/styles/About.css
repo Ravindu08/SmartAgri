@@ -90,7 +90,7 @@
 
 /* ── Body container ── */
 .about-body {
-  max-width: 1320px;
+  max-width: var(--page-w);
   margin: 0 auto;
   padding: 36px 28px 0;
 }
