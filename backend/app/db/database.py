@@ -23,7 +23,30 @@ if DATABASE_URL.startswith("postgres://"):
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+# Explicit pool settings (SQLAlchemy's defaults are 5 + 10, with no recycling).
+# One uvicorn worker serves requests from a thread pool, so allow up to 20
+# connections, well under PostgreSQL's default limit of 100. Each value can be
+# overridden from the environment.
+POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "10"))
+MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "10"))
+POOL_TIMEOUT_SECONDS = int(os.getenv("DB_POOL_TIMEOUT", "30"))
+POOL_RECYCLE_SECONDS = int(os.getenv("DB_POOL_RECYCLE", "1800"))  # before idle cut-offs
+
+
+def engine_options(url: str) -> dict:
+    """Pool settings for create_engine; SQLite (used by some tests) has no pool to size."""
+    options: dict = {"pool_pre_ping": True}
+    if not url.startswith("sqlite"):
+        options.update(
+            pool_size=POOL_SIZE,
+            max_overflow=MAX_OVERFLOW,
+            pool_timeout=POOL_TIMEOUT_SECONDS,
+            pool_recycle=POOL_RECYCLE_SECONDS,
+        )
+    return options
+
+
+engine = create_engine(DATABASE_URL, **engine_options(DATABASE_URL))
 
 # Say which database this process uses (never the password), so nobody writes
 # to the wrong one: .env overrides the shell, which has caught us out before.

@@ -9,12 +9,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.deps import get_current_user, get_db, require_admin
 from app.core.security import hash_password
 from app.models.activity import Feedback, UserActivity
-from app.models.cultivation import CultivationSession, CultivationTask
+from app.models.cultivation import CultivationSession
 from app.models.farm import Farm
 from app.models.marketplace import MarketplaceListing, MarketplaceListingStatus, MarketplaceOrder
 from app.models.user import User, UserRole
@@ -978,18 +978,34 @@ def admin_harvest_forecast(
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    q = select(CultivationSession).where(CultivationSession.status == "active")
+    # Tasks are already joined onto the session, and farms come in with one extra
+    # query; users are looked up in one batch below. The number of queries stays
+    # the same however many sessions there are.
+    q = (
+        select(CultivationSession)
+        .where(CultivationSession.status == "active")
+        .options(selectinload(CultivationSession.farm))
+    )
     if district:
         q = q.where(CultivationSession.district == district)
     sessions = db.execute(q).unique().scalars().all()
 
+    def _owner_id(session):
+        try:
+            return int(session.user_id) if session.user_id else None
+        except (ValueError, TypeError):
+            return None
+
+    owner_ids = {oid for oid in map(_owner_id, sessions) if oid is not None}
+    users = (
+        {u.id: u for u in db.execute(select(User).where(User.id.in_(owner_ids))).scalars()}
+        if owner_ids
+        else {}
+    )
+
     results = []
     for session in sessions:
-        tasks = (
-            db.execute(select(CultivationTask).where(CultivationTask.session_id == session.id))
-            .scalars()
-            .all()
-        )
+        tasks = session.tasks
         if not tasks:
             continue
 
@@ -1001,11 +1017,8 @@ def admin_harvest_forecast(
         except (ValueError, TypeError):
             harvest_str = None
 
-        farm = db.get(Farm, session.farm_id) if session.farm_id else None
-        try:
-            user = db.get(User, int(session.user_id)) if session.user_id else None
-        except (ValueError, TypeError):
-            user = None
+        farm = session.farm
+        user = users.get(_owner_id(session))
         # A session whose owner no longer exists is left-over data, not a harvest to plan for.
         if user is None:
             continue

@@ -5,6 +5,9 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 ## [Unreleased]
 
 ### Added
+- Database fixes: indexes on the four foreign keys that had none (migration `r8s9t0u1v2w3`), explicit connection-pool
+  settings (`DB_POOL_*` env vars), gzip for text responses in nginx, and `scripts/move_photos_to_files.py` (dry run by
+  default) to move old base64 photos into `/uploads` files.
 - TypeScript start (`docs/adr/0002`): `tsconfig.json`, and `services/`, `utils/` and the app context are now `.ts` and
   `.tsx`, with every API call typed. Request and response shapes are generated from both services' OpenAPI schemas
   (`npm run gen:api`, committed in `frontend/src/types/`). CI runs `npm run typecheck` and fails if the generated types

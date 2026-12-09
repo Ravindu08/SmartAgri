@@ -7,6 +7,7 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.database import Base
+from app.models.farm import Farm
 
 
 class CultivationSession(Base):
@@ -27,6 +28,7 @@ class CultivationSession(Base):
         PG_UUID(as_uuid=True),
         ForeignKey("farms.id", ondelete="SET NULL"),
         nullable=True,
+        index=True,
     )
     planting_date: Mapped[str] = mapped_column(String(16), nullable=False)
     district: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
@@ -37,6 +39,7 @@ class CultivationSession(Base):
         default=lambda: datetime.now(timezone.utc),
     )
 
+    farm: Mapped[Optional["Farm"]] = relationship("Farm", lazy="select")
     tasks: Mapped[list["CultivationTask"]] = relationship(
         "CultivationTask",
         back_populates="session",
