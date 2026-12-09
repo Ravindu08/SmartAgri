@@ -5,10 +5,10 @@ Revises: 0002_create_farms_table
 Create Date: 2026-06-06 00:00:00.000000
 
 """
-from alembic import op
-import sqlalchemy as sa
-from sqlalchemy.dialects import postgresql
 
+import sqlalchemy as sa
+from alembic import op
+from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
 revision = "0003_create_crops_table"

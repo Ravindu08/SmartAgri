@@ -2,6 +2,7 @@
 Accounts created by a CSV import share one password, so each must choose its
 own before it can use the app.
 """
+
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -12,7 +13,6 @@ from app.core.limiter import limiter
 from app.core.security import hash_password
 from app.main import app
 from app.models.user import User, UserRole
-
 from tests.db import TestingSessionLocal
 
 SHARED = "Shared-Import-1!"
@@ -47,8 +47,17 @@ def _h(token: str) -> dict[str, str]:
 
 def _add_user(email: str, role: UserRole, **fields) -> None:
     db = TestingSessionLocal()
-    db.add(User(full_name="Existing Person", email=email, hashed_password=hash_password(SHARED),
-                role=role, roles=[role.value], is_verified=True, **fields))
+    db.add(
+        User(
+            full_name="Existing Person",
+            email=email,
+            hashed_password=hash_password(SHARED),
+            role=role,
+            roles=[role.value],
+            is_verified=True,
+            **fields,
+        )
+    )
     db.commit()
     db.close()
 
@@ -78,10 +87,15 @@ def admin(admin_email) -> dict:
 
 
 def _import_user(admin: dict, email: str) -> None:
-    r = client.post("/api/admin/users/bulk", headers=admin, json={
-        "users": [{"full_name": "Imported Person", "email": email}],
-        "default_password": SHARED, "role": "Land Owner",
-    })
+    r = client.post(
+        "/api/admin/users/bulk",
+        headers=admin,
+        json={
+            "users": [{"full_name": "Imported Person", "email": email}],
+            "default_password": SHARED,
+            "role": "Land Owner",
+        },
+    )
     assert r.status_code == 201 and r.json()["created"] == 1, r.text
 
 
@@ -94,22 +108,35 @@ def test_imported_user_is_held_until_the_password_is_changed(admin):
     assert session["user"]["must_change_password"] is True
     token = session["access_token"]
 
-    for method, path in [("GET", "/api/farms"), ("GET", "/api/notifications"), ("DELETE", "/auth/me")]:
+    for method, path in [
+        ("GET", "/api/farms"),
+        ("GET", "/api/notifications"),
+        ("DELETE", "/auth/me"),
+    ]:
         r = client.request(method, path, headers=_h(token))
         assert (r.status_code, r.json()["detail"]) == (403, "PASSWORD_CHANGE_REQUIRED"), path
     r = client.put("/auth/me", headers=_h(token), json={"full_name": "New Name"})
     assert r.status_code == 403
     assert client.get("/auth/me", headers=_h(token)).status_code == 200
     # Refreshing still works, so an expired access token cannot lock them out.
-    assert client.post("/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code == 200
+    assert (
+        client.post("/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code
+        == 200
+    )
 
     # The shared password cannot be "changed" to itself.
-    r = client.put("/auth/me/password", headers=_h(token),
-                   json={"current_password": SHARED, "new_password": SHARED})
+    r = client.put(
+        "/auth/me/password",
+        headers=_h(token),
+        json={"current_password": SHARED, "new_password": SHARED},
+    )
     assert r.status_code == 400
 
-    r = client.put("/auth/me/password", headers=_h(token),
-                   json={"current_password": SHARED, "new_password": OWN})
+    r = client.put(
+        "/auth/me/password",
+        headers=_h(token),
+        json={"current_password": SHARED, "new_password": OWN},
+    )
     assert r.status_code == 200, r.text
     assert r.json()["must_change_password"] is False
     assert client.get("/api/farms", headers=_h(r.json()["access_token"])).status_code == 200
@@ -120,12 +147,23 @@ def test_imported_user_is_held_until_the_password_is_changed(admin):
 def test_farm_import_flags_only_the_accounts_it_creates(admin):
     existing = "already@imports-smartagri.com"
     _add_user(existing, UserRole.LAND_OWNER)
-    row = {"farm_name": "North Field", "farmer_name": "New Farmer", "district": "Kandy",
-           "soil_type": "Alluvial", "size": 2, "size_unit": "acres", "irrigation_type": "Rainfed"}
-    r = client.post("/api/admin/farms/bulk", headers=admin, json={
-        "farms": [{**row, "email": "new@imports-smartagri.com"}, {**row, "email": existing}],
-        "default_password": SHARED,
-    })
+    row = {
+        "farm_name": "North Field",
+        "farmer_name": "New Farmer",
+        "district": "Kandy",
+        "soil_type": "Alluvial",
+        "size": 2,
+        "size_unit": "acres",
+        "irrigation_type": "Rainfed",
+    }
+    r = client.post(
+        "/api/admin/farms/bulk",
+        headers=admin,
+        json={
+            "farms": [{**row, "email": "new@imports-smartagri.com"}, {**row, "email": existing}],
+            "default_password": SHARED,
+        },
+    )
     assert r.status_code == 201 and r.json()["created_farms"] == 2, r.text
     assert _user("new@imports-smartagri.com").must_change_password is True
     assert _user(existing).must_change_password is False
@@ -133,14 +171,25 @@ def test_farm_import_flags_only_the_accounts_it_creates(admin):
 
 def test_reset_link_also_clears_the_flag(admin):
     email = "reset@imports-smartagri.com"
-    _add_user(email, UserRole.TRADER, must_change_password=True, reset_token="reset-me",  # allow-secret
-              reset_token_expires=datetime.now(timezone.utc) + timedelta(hours=1))
+    _add_user(
+        email,
+        UserRole.TRADER,
+        must_change_password=True,
+        reset_token="reset-me",  # allow-secret
+        reset_token_expires=datetime.now(timezone.utc) + timedelta(hours=1),
+    )
 
-    r = client.post("/auth/reset-password", json={"token": "reset-me", "new_password": SHARED})  # allow-secret
+    r = client.post(
+        "/auth/reset-password",
+        json={"token": "reset-me", "new_password": SHARED},  # allow-secret
+    )
     assert r.status_code == 400
     assert _user(email).must_change_password is True
 
-    r = client.post("/auth/reset-password", json={"token": "reset-me", "new_password": OWN})  # allow-secret
+    r = client.post(
+        "/auth/reset-password",
+        json={"token": "reset-me", "new_password": OWN},  # allow-secret
+    )
     assert r.status_code == 200, r.text
     assert _login(email, OWN)["user"]["must_change_password"] is False
 

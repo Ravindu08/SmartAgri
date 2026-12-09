@@ -5,8 +5,8 @@ Revises:
 Create Date: 2026-05-17 00:00:00.000000
 
 """
-from alembic import op
 
+from alembic import op
 
 revision = "0001_create_users_table"
 down_revision = None

@@ -4,7 +4,13 @@ import { createCrop, getCropsByFarm } from '../../services/cropService';
 import { getFarm, getFarms } from '../../services/farmService';
 import { CROP_EMOJI, getCropLabel, getSoilLabel } from '../../data/cropData';
 import { useApp } from '../../context/AppContext';
-import { LAND_T, GROWTH_STAGE_LABELS, CROP_STATUS_LABELS, SEA_LABELS, IRR_LABELS } from '../../data/translations';
+import {
+  LAND_T,
+  GROWTH_STAGE_LABELS,
+  CROP_STATUS_LABELS,
+  SEA_LABELS,
+  IRR_LABELS,
+} from '../../data/translations';
 import Toast from '../../components/Toast';
 import CustomSelect from '../../components/CustomSelect';
 
@@ -63,7 +69,10 @@ export default function AddCrop() {
   }, [farmIdParam]);
 
   const plannedCrops = contextFarm?.cultivated_crops
-    ? contextFarm.cultivated_crops.split(',').map(c => c.trim()).filter(Boolean)
+    ? contextFarm.cultivated_crops
+        .split(',')
+        .map((c) => c.trim())
+        .filter(Boolean)
     : [];
 
   const effectiveCropName =
@@ -90,7 +99,10 @@ export default function AddCrop() {
     e.preventDefault();
     setValidationError('');
     const err = validate();
-    if (err) { setValidationError(err); return; }
+    if (err) {
+      setValidationError(err);
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -119,7 +131,6 @@ export default function AddCrop() {
 
   return (
     <section className="crop-form-page">
-
       {farmIdParam && (
         <div className="add-crop-context">
           <Link className="add-crop-back" to={`/landowner/farms/${farmIdParam}`}>
@@ -141,10 +152,19 @@ export default function AddCrop() {
                   {contextFarm.district && (
                     <span className="add-crop-farm-badge">📍 {contextFarm.district}</span>
                   )}
-                  <span>{contextFarm.farm_size} {contextFarm.size_unit}</span>
+                  <span>
+                    {contextFarm.farm_size} {contextFarm.size_unit}
+                  </span>
                   <span>{getSoilLabel(contextFarm.soil_type, lang)}</span>
-                  <span>{SEA_LABELS[lang]?.[contextFarm.season] || contextFarm.season} {t.seasonSuffix}</span>
-                  {contextFarm.irrigation_type && <span>{IRR_LABELS[lang]?.[contextFarm.irrigation_type] || contextFarm.irrigation_type}</span>}
+                  <span>
+                    {SEA_LABELS[lang]?.[contextFarm.season] || contextFarm.season} {t.seasonSuffix}
+                  </span>
+                  {contextFarm.irrigation_type && (
+                    <span>
+                      {IRR_LABELS[lang]?.[contextFarm.irrigation_type] ||
+                        contextFarm.irrigation_type}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -164,7 +184,7 @@ export default function AddCrop() {
               <p className="add-crop-summary__empty">{t.noExistingCrops}</p>
             ) : (
               <div className="add-crop-summary__grid">
-                {existingCrops.map(crop => (
+                {existingCrops.map((crop) => (
                   <Link
                     key={crop.id}
                     className="add-crop-summary-card"
@@ -175,9 +195,13 @@ export default function AddCrop() {
                     </span>
                     <div className="add-crop-summary-card__body">
                       <strong>{getCropLabel(crop.crop_name, lang)}</strong>
-                      <span className="add-crop-summary-card__stage">{GROWTH_STAGE_LABELS[lang]?.[crop.growth_stage] || crop.growth_stage}</span>
+                      <span className="add-crop-summary-card__stage">
+                        {GROWTH_STAGE_LABELS[lang]?.[crop.growth_stage] || crop.growth_stage}
+                      </span>
                     </div>
-                    <span className={`add-crop-summary-card__status status--${(crop.status || '').toLowerCase()}`}>
+                    <span
+                      className={`add-crop-summary-card__status status--${(crop.status || '').toLowerCase()}`}
+                    >
                       {CROP_STATUS_LABELS[lang]?.[crop.status] || crop.status}
                     </span>
                   </Link>
@@ -196,7 +220,6 @@ export default function AddCrop() {
 
       <form className="crop-form" onSubmit={handleSubmit}>
         <div className="crop-form__grid">
-
           <label>
             {t.farmField}
             {farmIdParam && contextFarm ? (
@@ -222,8 +245,10 @@ export default function AddCrop() {
             {plannedCrops.length > 0 ? (
               <CustomSelect name="crop_name" value={formData.crop_name} onChange={handleChange}>
                 <option value="">{t.selectCropPh}</option>
-                {plannedCrops.map(c => (
-                  <option key={c} value={c}>{CROP_EMOJI[c] || '🌱'} {getCropLabel(c, lang)}</option>
+                {plannedCrops.map((c) => (
+                  <option key={c} value={c}>
+                    {CROP_EMOJI[c] || '🌱'} {getCropLabel(c, lang)}
+                  </option>
                 ))}
                 <option value="__other__">{t.otherCropOpt}</option>
               </CustomSelect>
@@ -233,7 +258,9 @@ export default function AddCrop() {
                 value={formData.crop_name}
                 onChange={handleChange}
                 required
-                placeholder={lang === "si" ? "උදා. මිරිස්" : lang === "ta" ? "எ.கா. மிளகாய்" : "e.g. Chilli"}
+                placeholder={
+                  lang === 'si' ? 'උදා. මිරිස්' : lang === 'ta' ? 'எ.கா. மிளகாய்' : 'e.g. Chilli'
+                }
               />
             )}
           </label>
@@ -275,7 +302,9 @@ export default function AddCrop() {
             {t.growthStageField}
             <CustomSelect name="growth_stage" value={formData.growth_stage} onChange={handleChange}>
               {GROWTH_STAGES.map((stage) => (
-                <option key={stage} value={stage}>{GROWTH_STAGE_LABELS[lang]?.[stage] || stage}</option>
+                <option key={stage} value={stage}>
+                  {GROWTH_STAGE_LABELS[lang]?.[stage] || stage}
+                </option>
               ))}
             </CustomSelect>
           </label>
@@ -303,7 +332,9 @@ export default function AddCrop() {
             {t.statusField}
             <CustomSelect name="status" value={formData.status} onChange={handleChange}>
               {STATUSES.map((status) => (
-                <option key={status} value={status}>{CROP_STATUS_LABELS[lang]?.[status] || status}</option>
+                <option key={status} value={status}>
+                  {CROP_STATUS_LABELS[lang]?.[status] || status}
+                </option>
               ))}
             </CustomSelect>
           </label>
@@ -312,7 +343,9 @@ export default function AddCrop() {
             <CustomSelect name="season" value={formData.season} onChange={handleChange}>
               <option value="">{t.selectSeasonPh || 'Select season…'}</option>
               {SEASONS.map((s) => (
-                <option key={s} value={s}>{SEA_LABELS[lang]?.[s] || s}</option>
+                <option key={s} value={s}>
+                  {SEA_LABELS[lang]?.[s] || s}
+                </option>
               ))}
             </CustomSelect>
           </label>
@@ -343,7 +376,11 @@ export default function AddCrop() {
         </div>
       </form>
 
-      <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
+      <Toast
+        type={toast.type}
+        message={toast.message}
+        onClose={() => setToast({ type: '', message: '' })}
+      />
     </section>
   );
 }

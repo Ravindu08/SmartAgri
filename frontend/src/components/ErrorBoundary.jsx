@@ -1,4 +1,4 @@
-import { Component } from "react";
+import { Component } from 'react';
 
 // Catches render/lifecycle errors in the page beneath a layout so a bug on
 // one page doesn't take down the sidebar/nav shell around it. Must stay a
@@ -12,7 +12,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error("Page crashed:", error, info.componentStack);
+    console.error('Page crashed:', error, info.componentStack);
   }
 
   componentDidUpdate(prevProps) {
@@ -26,20 +26,34 @@ export default class ErrorBoundary extends Component {
   render() {
     if (!this.state.error) return this.props.children;
     return (
-      <div style={{
-        display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-        gap: "12px", padding: "60px 24px", textAlign: "center", color: "var(--text)",
-      }}>
-        <div style={{ fontSize: "40px" }}>⚠️</div>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '12px',
+          padding: '60px 24px',
+          textAlign: 'center',
+          color: 'var(--text)',
+        }}
+      >
+        <div style={{ fontSize: '40px' }}>⚠️</div>
         <h3 style={{ margin: 0 }}>Something went wrong on this page</h3>
-        <p style={{ margin: 0, color: "var(--muted)", fontSize: "16px", maxWidth: "420px" }}>
+        <p style={{ margin: 0, color: 'var(--muted)', fontSize: '16px', maxWidth: '420px' }}>
           Try reloading — if the problem continues, please let us know what you were doing.
         </p>
         <button
           onClick={() => window.location.reload()}
           style={{
-            marginTop: "8px", padding: "10px 20px", borderRadius: "8px", border: "none",
-            background: "var(--green-primary)", color: "#fff", fontWeight: 600, cursor: "pointer",
+            marginTop: '8px',
+            padding: '10px 20px',
+            borderRadius: '8px',
+            border: 'none',
+            background: 'var(--green-primary)',
+            color: '#fff',
+            fontWeight: 600,
+            cursor: 'pointer',
           }}
         >
           Reload page

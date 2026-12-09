@@ -5,6 +5,7 @@ Defaults to in-memory SQLite. Set TEST_DATABASE_URL to a PostgreSQL database to
 run the same tests there (CI does), which is what exercises the foreign-key
 cascades and row locks SQLite ignores. conftest.py empties it between modules.
 """
+
 import os
 
 from sqlalchemy import create_engine

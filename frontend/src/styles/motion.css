@@ -255,7 +255,7 @@ html {
   to   { clip-path: circle(150vmax at var(--fx-x) var(--fx-y)); }
 }
 
-/* ── Confetti canvas (utils/celebrate.js) ───────────────────────────────── */
+/* ── Confetti canvas (utils/celebrate.ts) ───────────────────────────────── */
 .fx-confetti {
   position: fixed;
   inset: 0;

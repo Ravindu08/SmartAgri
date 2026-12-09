@@ -96,10 +96,10 @@ class SizeUnit(str, Enum):
 # Sri Lankan holding (national farmland is roughly 5 million acres), so this
 # rejects nonsense without ever getting in a real user's way.
 _ACRES_PER_UNIT = {
-    SizeUnit.ACRES:    1.0,
+    SizeUnit.ACRES: 1.0,
     SizeUnit.HECTARES: 2.47105,
-    SizeUnit.PERCHES:  1.0 / 160.0,
-    SizeUnit.SQM:      1.0 / 4046.86,
+    SizeUnit.PERCHES: 1.0 / 160.0,
+    SizeUnit.SQM: 1.0 / 4046.86,
 }
 MAX_FARM_SIZE_ACRES = 100_000.0
 

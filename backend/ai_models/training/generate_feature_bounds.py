@@ -32,13 +32,13 @@ FEATURES = ["N", "P", "K", "Temperature", "Rainfall", "pH", "Humidity"]
 
 # Presentation only — how each feature is shown and typed in the UI.
 DISPLAY = {
-    "N":           {"unit": "kg/ha", "suffix": " kg/ha", "step": 1},
-    "P":           {"unit": "kg/ha", "suffix": " kg/ha", "step": 1},
-    "K":           {"unit": "kg/ha", "suffix": " kg/ha", "step": 1},
-    "Temperature": {"unit": "C",     "suffix": " C",     "step": 0.1},
-    "Rainfall":    {"unit": "mm",    "suffix": " mm",    "step": 1},
-    "pH":          {"unit": "pH",    "suffix": "",       "step": 0.1},
-    "Humidity":    {"unit": "%",     "suffix": "%",      "step": 1},
+    "N": {"unit": "kg/ha", "suffix": " kg/ha", "step": 1},
+    "P": {"unit": "kg/ha", "suffix": " kg/ha", "step": 1},
+    "K": {"unit": "kg/ha", "suffix": " kg/ha", "step": 1},
+    "Temperature": {"unit": "C", "suffix": " C", "step": 0.1},
+    "Rainfall": {"unit": "mm", "suffix": " mm", "step": 1},
+    "pH": {"unit": "pH", "suffix": "", "step": 0.1},
+    "Humidity": {"unit": "%", "suffix": "%", "step": 1},
 }
 
 WARN_LOWER_PCT = 0.01
@@ -57,6 +57,7 @@ def round_out(v, step):
     """Round a bound outward to the input's step, so a value the form lets you
     type is never one the server then rejects."""
     import math
+
     if step >= 1:
         return float(math.floor(v)) if v >= 0 else float(math.ceil(v))
     return round(v, 1)
@@ -65,10 +66,7 @@ def round_out(v, step):
 def build_bounds(rows):
     bounds = {}
     for feature in FEATURES:
-        values = sorted(
-            float(r[feature]) for r in rows
-            if r.get(feature) not in (None, "")
-        )
+        values = sorted(float(r[feature]) for r in rows if r.get(feature) not in (None, ""))
         if not values:
             raise ValueError(f"no values for {feature} in {DATASET_PATH}")
 
@@ -97,15 +95,18 @@ def main():
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         json.dump(
             {"_source": DATASET_PATH.name, "_rows": len(rows), "features": bounds},
-            f, indent=2,
+            f,
+            indent=2,
         )
 
     print(f"Derived from {len(rows)} rows of {DATASET_PATH.name}\n")
     print(f"{'feature':<13}{'accept':>18}{'warn':>20}")
     print("-" * 51)
     for feature, b in bounds.items():
-        print(f"{feature:<13}{f'{b['min']:g} - {b['max']:g}':>18}"
-              f"{f'{b['warn_min']:g} - {b['warn_max']:g}':>20}")
+        print(
+            f"{feature:<13}{f'{b["min"]:g} - {b["max"]:g}':>18}"
+            f"{f'{b["warn_min"]:g} - {b["warn_max"]:g}':>20}"
+        )
     print(f"\nWritten to {OUTPUT_PATH}")
 
 

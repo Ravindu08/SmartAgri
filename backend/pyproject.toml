@@ -1,0 +1,108 @@
+[project]
+name = "smartagri-backend"
+version = "2.0.0"
+description = "SmartAgri API and ML service"
+requires-python = "==3.13.*"
+# Exact pins: the same versions run on the dev PC, in Docker and in CI.
+# The ML model was trained with these; change them together and retest.
+dependencies = [
+    # ML service (port 8001)
+    "fastapi==0.136.1",
+    "uvicorn[standard]==0.50.0",
+    "pydantic==2.13.3",
+    "httpx==0.27.0",
+    "python-dotenv==1.2.2",
+    # Inference
+    "xgboost==3.2.0",
+    "scikit-learn==1.8.0",
+    "joblib==1.5.3",
+    "numpy==2.4.4",
+    # Auth / farm / crop service (port 8000)
+    "SQLAlchemy==2.0.49",
+    "psycopg2-binary==2.9.12",
+    "alembic==1.18.4",
+    "email-validator==2.3.0",
+    "slowapi==0.1.10",
+    "Pillow==12.2.0",
+    "pyjwt==2.15.1",
+    "pwdlib[argon2]==0.4.2",
+]
+
+# Tests and training only; the Docker image leaves these out.
+[dependency-groups]
+dev = [
+    "import-linter==2.17",
+    "pandas==3.0.2",
+    "pre-commit==4.7.0",
+    "pytest==9.0.3",
+    "pytest-cov==7.1.0",
+    "ruff==0.17.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+# E501 is left to the formatter; B008 is how FastAPI declares Depends().
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "ml_service"]
+# The alembic/ folder holds our migrations; the "alembic" import is the library.
+known-third-party = ["alembic"]
+
+# These set up the environment or the import path before importing the app.
+[tool.ruff.lint.per-file-ignores]
+"app/main.py" = ["E402"]
+"ml_service/cultivation/routes.py" = ["E402"]
+"tests/conftest.py" = ["E402"]
+
+# Layer rules (uv run lint-imports): a layer may import the ones below it, never above.
+[tool.importlinter]
+root_packages = ["app", "ml_service"]
+
+[[tool.importlinter.contracts]]
+name = "Backend layers"
+type = "layers"
+layers = [
+    "app.main",
+    "app.api | app.routers",
+    "app.services",
+    "app.core",
+    "app.schemas",
+    "app.models",
+    "app.db | app.utils",
+]
+
+[[tool.importlinter.contracts]]
+name = "The backend never imports the ML service"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["ml_service"]
+
+[[tool.importlinter.contracts]]
+name = "ML helpers never import routes"
+type = "forbidden"
+source_modules = [
+    "ml_service.schemas",
+    "ml_service.cache",
+    "ml_service.predict.features",
+    "ml_service.predict.xai",
+    "ml_service.predict.model",
+    "ml_service.guidance.data",
+    "ml_service.weather.data",
+    "ml_service.weather.advice",
+    "ml_service.cultivation.tasks",
+]
+forbidden_modules = [
+    "ml_service.app",
+    "ml_service.predict.routes",
+    "ml_service.guidance.routes",
+    "ml_service.weather.routes",
+    "ml_service.cultivation.routes",
+]

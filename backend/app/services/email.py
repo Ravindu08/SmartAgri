@@ -3,6 +3,7 @@ Email sending service.
 When EMAIL_ENABLED=false (or SMTP vars not set), emails are printed to the console
 so the feature works in local dev without a real SMTP account.
 """
+
 import logging
 import os
 import smtplib
@@ -10,7 +11,6 @@ import ssl
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from html import escape
-
 
 logger = logging.getLogger(__name__)
 
@@ -21,15 +21,21 @@ def _is_enabled() -> bool:
     return os.getenv("EMAIL_ENABLED", "true").lower() == "true"
 
 
-def _send(to_email: str, subject: str, html_body: str, otp_code: str | None = None, reply_to: str | None = None) -> None:
+def _send(
+    to_email: str,
+    subject: str,
+    html_body: str,
+    otp_code: str | None = None,
+    reply_to: str | None = None,
+) -> None:
     if not _is_enabled():
-        print(f"\n{'='*60}")
+        print(f"\n{'=' * 60}")
         print("[EMAIL — console fallback]")
         print(f"To:      {to_email}")
         print(f"Subject: {subject}")
         if otp_code:
             print(f"Code:    {otp_code}")
-        print('='*60 + "\n")
+        print("=" * 60 + "\n")
         return
 
     host = os.getenv("SMTP_HOST", "smtp.gmail.com")
@@ -100,23 +106,44 @@ def send_verification_email(to_email: str, full_name: str, code: str) -> None:
     _send(to_email, subject, html, otp_code=code)
 
 
-def send_order_event_email_quietly(to_email: str, full_name: str, event: str, crop_name: str, order_link: str) -> None:
+def send_order_event_email_quietly(
+    to_email: str, full_name: str, event: str, crop_name: str, order_link: str
+) -> None:
     """Background-task wrapper: an email failure must never affect the order action that triggered it."""
     send_quietly(send_order_event_email, to_email, full_name, event, crop_name, order_link)
 
 
-def send_order_event_email(to_email: str, full_name: str, event: str, crop_name: str, order_link: str) -> None:
+def send_order_event_email(
+    to_email: str, full_name: str, event: str, crop_name: str, order_link: str
+) -> None:
     event_labels = {
-        "order_created":   ("New Purchase Request",   "A trader has placed a purchase request for your listing."),
-        "order_confirmed": ("Order Confirmed",         "The seller has confirmed your order."),
-        "order_rejected":  ("Order Rejected",          "The seller has declined your order request."),
-        "order_delivered": ("Order Marked Delivered",  "The seller has marked your order as delivered."),
-        "order_completed": ("Order Completed",         "The buyer has confirmed receipt. The order is now complete."),
-        "counter_accepted": ("Counter-Offer Accepted", "The buyer accepted your counter-offer, so the order is confirmed."),
-        "counter_offer":   ("Counter-Offer Received",  "You have received a counter-offer on your order."),
-        "payment_received": ("Payment Received",       "The buyer has completed payment for this order."),
+        "order_created": (
+            "New Purchase Request",
+            "A trader has placed a purchase request for your listing.",
+        ),
+        "order_confirmed": ("Order Confirmed", "The seller has confirmed your order."),
+        "order_rejected": ("Order Rejected", "The seller has declined your order request."),
+        "order_delivered": (
+            "Order Marked Delivered",
+            "The seller has marked your order as delivered.",
+        ),
+        "order_completed": (
+            "Order Completed",
+            "The buyer has confirmed receipt. The order is now complete.",
+        ),
+        "counter_accepted": (
+            "Counter-Offer Accepted",
+            "The buyer accepted your counter-offer, so the order is confirmed.",
+        ),
+        "counter_offer": (
+            "Counter-Offer Received",
+            "You have received a counter-offer on your order.",
+        ),
+        "payment_received": ("Payment Received", "The buyer has completed payment for this order."),
     }
-    label, body_text = event_labels.get(event, ("Order Update", "Your order status has been updated."))
+    label, body_text = event_labels.get(
+        event, ("Order Update", "Your order status has been updated.")
+    )
     subject = f"SmartAgri — {label}: {crop_name}"
     url = f"{_frontend_url()}{order_link}"
     html = f"""
@@ -201,7 +228,9 @@ def send_contact_message_email(name: str, from_email: str, subject: str, message
     _send(admin_email, f"SmartAgri Contact: {safe_subject}", html, reply_to=from_email)
 
 
-def send_feedback_reply_email(to_email: str, full_name: str, original_subject: str, reply: str) -> None:
+def send_feedback_reply_email(
+    to_email: str, full_name: str, original_subject: str, reply: str
+) -> None:
     subject = f"SmartAgri — Reply to your feedback: {original_subject}"
     html = f"""
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#f9f9f9">

@@ -15,10 +15,8 @@ function getVisibleTarget(target) {
     // and each step scrolls its target into view. Requiring it to be inside
     // the window already cut every tour down to what happened to be on screen
     // when "Need Help" was pressed.
-    if (
-      rect.width > 0 && rect.height > 0 &&
-      rect.right > 0 && rect.left < window.innerWidth
-    ) return el;
+    if (rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < window.innerWidth)
+      return el;
   }
   return null;
 }
@@ -45,7 +43,7 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
 
   const visibleSteps = useMemo(() => {
     if (!open) return steps;
-    const filtered = steps.filter(s => getVisibleTarget(s.target));
+    const filtered = steps.filter((s) => getVisibleTarget(s.target));
     return filtered.length > 0 ? filtered : steps;
   }, [open, steps]);
 
@@ -57,7 +55,10 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
   }, [onClose]);
 
   const recompute = useCallback(() => {
-    if (!step) { setRect(null); return; }
+    if (!step) {
+      setRect(null);
+      return;
+    }
     const el = getVisibleTarget(step.target);
     setRect(el ? el.getBoundingClientRect() : null);
   }, [step]);
@@ -71,8 +72,11 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
     // ~280ms entrance transition, smooth-scrolling still in flight, and any
     // target whose layout shifts once async content (SWR data, a prediction
     // result) finishes loading in after the step already mounted.
-    const settleTimers = [100, 250, 400, 700, 1100, 1600].map(ms => setTimeout(recompute, ms));
-    return () => { cancelAnimationFrame(raf); settleTimers.forEach(clearTimeout); };
+    const settleTimers = [100, 250, 400, 700, 1100, 1600].map((ms) => setTimeout(recompute, ms));
+    return () => {
+      cancelAnimationFrame(raf);
+      settleTimers.forEach(clearTimeout);
+    };
   }, [open, stepIndex, step, recompute]);
 
   useEffect(() => {
@@ -92,7 +96,9 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+    };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
@@ -108,12 +114,14 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
   const margin = 16;
   const tooltipWidth = 320;
 
-  const holeStyle = rect ? {
-    top: rect.top - 8,
-    left: rect.left - 8,
-    width: rect.width + 16,
-    height: rect.height + 16,
-  } : null;
+  const holeStyle = rect
+    ? {
+        top: rect.top - 8,
+        left: rect.left - 8,
+        width: rect.width + 16,
+        height: rect.height + 16,
+      }
+    : null;
 
   let tooltipStyle;
   if (rect) {
@@ -156,24 +164,39 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
       <div ref={tipRef} className="tour-tooltip" style={tooltipStyle}>
         <div className="tour-tooltip__dots">
           {visibleSteps.map((_, i) => (
-            <span key={i} className={`tour-tooltip__dot${i === stepIndex ? ' tour-tooltip__dot--active' : ''}`} />
+            <span
+              key={i}
+              className={`tour-tooltip__dot${i === stepIndex ? ' tour-tooltip__dot--active' : ''}`}
+            />
           ))}
         </div>
         <div className="tour-tooltip__title">{step.title}</div>
         <div className="tour-tooltip__body">{step.body}</div>
         <div className="tour-tooltip__actions">
-          <button type="button" className="tour-tooltip__skip" onClick={close}>{labels.skip}</button>
+          <button type="button" className="tour-tooltip__skip" onClick={close}>
+            {labels.skip}
+          </button>
           <div className="tour-tooltip__nav">
             {stepIndex > 0 && (
-              <button type="button" className="tour-tooltip__back" onClick={() => setStepIndex(i => i - 1)}>{labels.back}</button>
+              <button
+                type="button"
+                className="tour-tooltip__back"
+                onClick={() => setStepIndex((i) => i - 1)}
+              >
+                {labels.back}
+              </button>
             )}
-            <button type="button" className="tour-tooltip__next" onClick={() => (isLast ? close() : setStepIndex(i => i + 1))}>
+            <button
+              type="button"
+              className="tour-tooltip__next"
+              onClick={() => (isLast ? close() : setStepIndex((i) => i + 1))}
+            >
               {isLast ? labels.done : labels.next}
             </button>
           </div>
         </div>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

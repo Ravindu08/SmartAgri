@@ -38,7 +38,11 @@ export function SkeletonTable({ rows = 5, cols = 4 }) {
       {Array.from({ length: rows }).map((_, r) => (
         <div className="skel-table__row" key={r}>
           {Array.from({ length: cols }).map((_, c) => (
-            <div className="skel skel-line" key={c} style={{ width: c === 0 ? '80%' : `${50 + (c * 13) % 35}%` }} />
+            <div
+              className="skel skel-line"
+              key={c}
+              style={{ width: c === 0 ? '80%' : `${50 + ((c * 13) % 35)}%` }}
+            />
           ))}
         </div>
       ))}

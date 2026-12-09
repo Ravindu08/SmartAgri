@@ -4,7 +4,11 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models.marketplace import MarketplaceListingStatus, MarketplaceOrderStatus, OrderPaymentStatus
+from app.models.marketplace import (
+    MarketplaceListingStatus,
+    MarketplaceOrderStatus,
+    OrderPaymentStatus,
+)
 
 
 class MarketplaceListingBase(BaseModel):

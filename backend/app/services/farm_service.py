@@ -29,9 +29,11 @@ def create_farm(db: Session, farm_in: FarmCreate, owner_id: int) -> Farm:
 
 
 def get_farms_by_owner(db: Session, owner_id: int) -> list[Farm]:
-    return db.execute(
-        select(Farm).where(Farm.owner_id == owner_id).order_by(Farm.created_at.desc())
-    ).scalars().all()
+    return (
+        db.execute(select(Farm).where(Farm.owner_id == owner_id).order_by(Farm.created_at.desc()))
+        .scalars()
+        .all()
+    )
 
 
 def get_farm_by_owner(db: Session, farm_id: UUID, owner_id: int) -> Farm | None:

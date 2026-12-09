@@ -38,13 +38,20 @@ export async function api(method, urlPath, { token, body } = {}) {
   });
   const text = await res.text();
   let data = null;
-  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = text;
+  }
   return { status: res.status, data };
 }
 
 export async function apiOk(method, urlPath, opts) {
   const { status, data } = await api(method, urlPath, opts);
-  if (status >= 300) throw new Error(`${method} ${urlPath} returned ${status}: ${JSON.stringify(data).slice(0, 300)}`);
+  if (status >= 300)
+    throw new Error(
+      `${method} ${urlPath} returned ${status}: ${JSON.stringify(data).slice(0, 300)}`,
+    );
   return data;
 }
 
@@ -70,7 +77,7 @@ export function storageState({ account, lang = 'en', theme = 'light', activeRole
 
 // Kaspersky injects its own scripts into local pages; they are not ours.
 export async function blockNoise(context) {
-  await context.route(/kaspersky-labs\.com/, route => route.abort());
+  await context.route(/kaspersky-labs\.com/, (route) => route.abort());
 }
 
 export async function openAs(browser, opts = {}) {
@@ -89,14 +96,14 @@ export async function openAs(browser, opts = {}) {
 // itself (shown as a message to the user) are not errors here.
 export function watchErrors(page) {
   const errors = [];
-  page.on('console', msg => {
+  page.on('console', (msg) => {
     if (msg.type() !== 'error') return;
     const where = msg.location()?.url || '';
     const text = msg.text();
     if (/kaspersky/i.test(text + where)) return;
     errors.push(where && /Failed to load resource/.test(text) ? `${text} ${where}` : text);
   });
-  page.on('pageerror', err => errors.push(`pageerror: ${err.message}`));
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
   return errors;
 }
 
@@ -104,10 +111,16 @@ export function watchErrors(page) {
 export async function settle(page) {
   await page.waitForLoadState('domcontentloaded');
   // PageLoader (the lazy-route spinner) gone and the page has real text.
-  await page.waitForFunction(() => {
-    const root = document.getElementById('root');
-    return root && root.innerText.trim().length > 40 && !root.querySelector('[style*="spin 0.7s"]');
-  }, null, { timeout: 30_000 });
+  await page.waitForFunction(
+    () => {
+      const root = document.getElementById('root');
+      return (
+        root && root.innerText.trim().length > 40 && !root.querySelector('[style*="spin 0.7s"]')
+      );
+    },
+    null,
+    { timeout: 30_000 },
+  );
   await page.evaluate(() => document.fonts.ready);
   // Lists fill in from the API just after the first paint.
   await page.waitForTimeout(800);

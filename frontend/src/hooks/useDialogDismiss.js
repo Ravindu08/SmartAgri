@@ -12,7 +12,9 @@ export default function useDialogDismiss(open, onClose) {
 
   useEffect(() => {
     if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') closeRef.current?.(); };
+    const onKey = (e) => {
+      if (e.key === 'Escape') closeRef.current?.();
+    };
     document.addEventListener('keydown', onKey);
 
     // Counted, so a dialog opened from another dialog doesn't unlock the page early.

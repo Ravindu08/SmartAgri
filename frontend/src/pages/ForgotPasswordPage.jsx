@@ -37,7 +37,8 @@ const T = {
     btnSend: 'மீட்டமைப்பு இணைப்பை அனுப்பவும்',
     btnLoading: 'அனுப்புகிறது…',
     successTitle: 'உங்கள் மின்னஞ்சலை சரிபாருங்கள்',
-    successSub: 'அந்த மின்னஞ்சல் சரிபார்க்கப்பட்ட கணக்கிற்குச் சொந்தமானதாக இருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பு அனுப்பப்பட்டுள்ளது.',
+    successSub:
+      'அந்த மின்னஞ்சல் சரிபார்க்கப்பட்ட கணக்கிற்குச் சொந்தமானதாக இருந்தால், கடவுச்சொல் மீட்டமைப்பு இணைப்பு அனுப்பப்பட்டுள்ளது.',
     backLogin: 'உள்நுழைவுக்குத் திரும்பு',
   },
 };
@@ -66,7 +67,9 @@ export default function ForgotPasswordPage() {
     <main className="auth-page">
       <div className="auth-split">
         <div className="auth-split__left">
-          <Link className="auth-logo" to="/"><span>🌿</span> <strong>Smart</strong>Agri</Link>
+          <Link className="auth-logo" to="/">
+            <span>🌿</span> <strong>Smart</strong>Agri
+          </Link>
           <div className="auth-split__illustration">
             <div style={{ fontSize: '80px', marginTop: '32px' }}>🔑</div>
           </div>
@@ -78,7 +81,9 @@ export default function ForgotPasswordPage() {
           {status === 'done' ? (
             <div style={{ textAlign: 'center', padding: '40px 0' }}>
               <div style={{ fontSize: '56px', marginBottom: '16px' }}>📧</div>
-              <h2 className="auth-form-title" style={{ marginBottom: '12px' }}>{t.successTitle}</h2>
+              <h2 className="auth-form-title" style={{ marginBottom: '12px' }}>
+                {t.successTitle}
+              </h2>
               <p style={{ color: 'var(--muted)', marginBottom: '32px' }}>{t.successSub}</p>
               <Link to="/login" style={{ color: 'var(--green-primary)', fontWeight: 500 }}>
                 ← {t.backLogin}
@@ -93,8 +98,11 @@ export default function ForgotPasswordPage() {
                   <div className="auth-field__input-wrap">
                     <span className="auth-field__icon">📧</span>
                     <input
-                      type="email" value={email} onChange={e => setEmail(e.target.value)}
-                      placeholder={t.emailPlaceholder} required
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={t.emailPlaceholder}
+                      required
                     />
                   </div>
                 </label>

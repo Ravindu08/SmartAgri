@@ -30,12 +30,16 @@ def list_notifications(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    rows = db.execute(
-        select(Notification)
-        .where(Notification.user_id == current_user.id)
-        .order_by(Notification.created_at.desc())
-        .limit(50)
-    ).scalars().all()
+    rows = (
+        db.execute(
+            select(Notification)
+            .where(Notification.user_id == current_user.id)
+            .order_by(Notification.created_at.desc())
+            .limit(50)
+        )
+        .scalars()
+        .all()
+    )
     return rows
 
 
@@ -45,8 +49,10 @@ def unread_count(
     db: Session = Depends(get_db),
 ):
     count = db.execute(
-        select(func.count(Notification.id))
-        .where(Notification.user_id == current_user.id, Notification.is_read == False)  # noqa: E712
+        select(func.count(Notification.id)).where(
+            Notification.user_id == current_user.id,
+            Notification.is_read == False,  # noqa: E712
+        )
     ).scalar()
     return {"count": count or 0}
 

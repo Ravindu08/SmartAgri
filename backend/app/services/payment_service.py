@@ -24,7 +24,9 @@ def simulate_payment(db: Session, order: MarketplaceOrder) -> Payment:
     if amount <= 0:
         raise ValueError("Order has no agreed price to charge")
 
-    payment = Payment(order_id=order.id, amount=amount, currency=CURRENCY, status=PaymentStatus.PAID)
+    payment = Payment(
+        order_id=order.id, amount=amount, currency=CURRENCY, status=PaymentStatus.PAID
+    )
     db.add(payment)
     order.payment_status = OrderPaymentStatus.PAID
     order.paid_at = datetime.now(timezone.utc)

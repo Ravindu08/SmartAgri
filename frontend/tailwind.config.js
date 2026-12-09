@@ -11,10 +11,10 @@ export default {
     extend: {
       // Raised type scale — default Tailwind sizes read too small for our users
       fontSize: {
-        xs: ['0.8125rem', { lineHeight: '1.15rem' }],   // 13px (was 12px)
-        sm: ['0.9375rem', { lineHeight: '1.35rem' }],   // 15px (was 14px)
-        base: ['1.0625rem', { lineHeight: '1.6rem' }],  // 17px (was 16px)
-        lg: ['1.1875rem', { lineHeight: '1.75rem' }],   // 19px (was 18px)
+        xs: ['0.8125rem', { lineHeight: '1.15rem' }], // 13px (was 12px)
+        sm: ['0.9375rem', { lineHeight: '1.35rem' }], // 15px (was 14px)
+        base: ['1.0625rem', { lineHeight: '1.6rem' }], // 17px (was 16px)
+        lg: ['1.1875rem', { lineHeight: '1.75rem' }], // 19px (was 18px)
       },
       colors: {
         border: 'var(--border)',

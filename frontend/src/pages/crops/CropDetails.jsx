@@ -3,7 +3,11 @@ import { useEffect, useState } from 'react';
 import useDialogDismiss from '../../hooks/useDialogDismiss';
 import { Link, useNavigate, useParams } from 'react-router';
 import { getCrop, deleteCrop } from '../../services/cropService';
-import { listCultivations, abandonCultivation, findSessionForCrop } from '../../utils/cultivationApi';
+import {
+  listCultivations,
+  abandonCultivation,
+  findSessionForCrop,
+} from '../../utils/cultivationApi';
 import { getAuthSession } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { getCropLabel } from '../../data/cropData';
@@ -26,14 +30,14 @@ export default function CropDetails() {
   const { user } = getAuthSession();
   const userId = user?.id ? String(user.id) : null;
 
-  const [crop,          setCrop]          = useState(null);
-  const [cultStatus,    setCultStatus]    = useState(null);
-  const [cultSession,   setCultSession]   = useState(null);
-  const [isLoading,     setIsLoading]     = useState(true);
-  const [showAbandon,   setShowAbandon]   = useState(false);
+  const [crop, setCrop] = useState(null);
+  const [cultStatus, setCultStatus] = useState(null);
+  const [cultSession, setCultSession] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [showAbandon, setShowAbandon] = useState(false);
   useDialogDismiss(showAbandon, () => setShowAbandon(false));
-  const [isAbandoning,  setIsAbandoning]  = useState(false);
-  const [toast,         setToast]         = useState({ type: 'success', message: '' });
+  const [isAbandoning, setIsAbandoning] = useState(false);
+  const [toast, setToast] = useState({ type: 'success', message: '' });
 
   useEffect(() => {
     const load = async () => {
@@ -80,7 +84,11 @@ export default function CropDetails() {
         <div className="crop-form-header">
           <h1>{t.cropNotFound}</h1>
           <p>{t.cropNotFoundDesc}</p>
-          <button className="button button--outline" type="button" onClick={() => navigate('/landowner/crops')}>
+          <button
+            className="button button--outline"
+            type="button"
+            onClick={() => navigate('/landowner/crops')}
+          >
             {t.backToCropsBtn}
           </button>
         </div>
@@ -94,14 +102,18 @@ export default function CropDetails() {
 
   return (
     <section className="crop-detail-page">
-      <Link className="crop-detail-back" to="/landowner/crops">{t.backToCropsLink}</Link>
+      <Link className="crop-detail-back" to="/landowner/crops">
+        {t.backToCropsLink}
+      </Link>
 
       <div className="crop-detail-card">
         <div className="crop-detail-header">
           <div>
             <p className="section__label">{t.cropDetailsLabel}</p>
             <h1>{getCropLabel(crop.crop_name, lang)}</h1>
-            <p className="crop-detail-header__meta">{categoryLabel(getCropLabel(crop.crop_type, lang), lang)}</p>
+            <p className="crop-detail-header__meta">
+              {categoryLabel(getCropLabel(crop.crop_type, lang), lang)}
+            </p>
           </div>
           <span className={`crop-card__status-badge crop-card__status-badge--${statusCls}`}>
             {displayStatus}
@@ -113,14 +125,20 @@ export default function CropDetails() {
             <div className="detail-row">
               <span className="detail-row__label">{t.farmField}</span>
               <span className="detail-row__value">
-                {crop.farm_id
-                  ? <Link to={`/landowner/farms/${crop.farm_id}`}>{crop.farm_name || crop.farm_id}</Link>
-                  : (crop.farm_name || '—')}
+                {crop.farm_id ? (
+                  <Link to={`/landowner/farms/${crop.farm_id}`}>
+                    {crop.farm_name || crop.farm_id}
+                  </Link>
+                ) : (
+                  crop.farm_name || '—'
+                )}
               </span>
             </div>
             <div className="detail-row">
               <span className="detail-row__label">{t.cropTypeRow}</span>
-              <span className="detail-row__value">{categoryLabel(getCropLabel(crop.crop_type, lang), lang)}</span>
+              <span className="detail-row__value">
+                {categoryLabel(getCropLabel(crop.crop_type, lang), lang)}
+              </span>
             </div>
             <div className="detail-row">
               <span className="detail-row__label">{t.statusRow}</span>
@@ -142,7 +160,9 @@ export default function CropDetails() {
         </div>
 
         <div className="crop-detail-footer">
-          <Link className="button button--outline" to="/landowner/crops">{t.allCropsLink}</Link>
+          <Link className="button button--outline" to="/landowner/crops">
+            {t.allCropsLink}
+          </Link>
           <button
             className="button button--danger"
             type="button"
@@ -158,13 +178,23 @@ export default function CropDetails() {
           <div className="modal-panel">
             <h2>{t.abandonCropTitle}</h2>
             <p>
-              {t.abandonBtn} <strong>{getCropLabel(crop.crop_name, lang)}</strong>? {cultSession ? t.abandonCropMsg : t.abandonCropOnlyMsg}
+              {t.abandonBtn} <strong>{getCropLabel(crop.crop_name, lang)}</strong>?{' '}
+              {cultSession ? t.abandonCropMsg : t.abandonCropOnlyMsg}
             </p>
             <div className="modal-actions">
-              <button className="button button--ghost" type="button" onClick={() => setShowAbandon(false)}>
+              <button
+                className="button button--ghost"
+                type="button"
+                onClick={() => setShowAbandon(false)}
+              >
                 {t.cancelBtn}
               </button>
-              <button className="button button--danger" type="button" onClick={confirmAbandon} disabled={isAbandoning}>
+              <button
+                className="button button--danger"
+                type="button"
+                onClick={confirmAbandon}
+                disabled={isAbandoning}
+              >
                 {isAbandoning ? t.abandoningDots : t.yesAbandonBtn}
               </button>
             </div>
@@ -172,7 +202,11 @@ export default function CropDetails() {
         </div>
       )}
 
-      <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
+      <Toast
+        type={toast.type}
+        message={toast.message}
+        onClose={() => setToast({ type: '', message: '' })}
+      />
     </section>
   );
 }

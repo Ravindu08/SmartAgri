@@ -50,6 +50,14 @@ Full-stack web application for Sri Lankan agribusiness. Farmers get AI-driven cr
 
 ## Quick Start
 
+### First time
+
+Install [uv](https://docs.astral.sh/uv/) and Node.js, create `backend/.env` (see below), then double-click **`setup.bat`**.
+It installs Python 3.13 with the exact versions in `backend/uv.lock` into `backend/.venv`, and the frontend packages.
+Run it again after pulling changes to the dependencies.
+
+`setup.bat` also installs the commit checks (pre-commit): ruff, ESLint, Prettier, the backend layer rules, gitleaks, and a check that no value from your `.env` files is being committed. The first commit takes a few minutes while gitleaks is fetched. A check that rewrites a file stops the commit; stage the file again and commit. The frontend is also type-checked (`npm run typecheck` in `frontend/`). The API types in `frontend/src/types/` are generated from the backend and ML service; after changing a request or response model run `npm run gen:api` and commit the result. To keep the one-time reformat out of `git blame`, run once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+
 ### One command (recommended)
 
 Double-click **`start-services.bat`** — checks that ports 8000/8001/5173 are free, starts the Docker database if `backend/.env` points at port 5434, opens three Command Prompt service windows, and polls each until ready. **`stop-services.bat`** stops them all (the database keeps its data). Do **not** run it as Administrator.
@@ -59,15 +67,15 @@ Double-click **`start-services.bat`** — checks that ports 8000/8001/5173 are f
 **Terminal 1 — Main Backend (port 8000)**
 ```bash
 cd backend
-python -m alembic upgrade head    # first run only — creates DB tables
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+uv run alembic upgrade head       # first run only — creates DB tables
+uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 # http://localhost:8000/docs
 ```
 
 **Terminal 2 — ML / AI Service (port 8001)**
 ```bash
 cd backend
-python -m uvicorn ml_service.app:app --host 127.0.0.1 --port 8001 --reload
+uv run uvicorn ml_service.app:app --host 127.0.0.1 --port 8001 --reload
 # http://localhost:8001/docs
 ```
 
@@ -102,7 +110,8 @@ The admin account is created automatically on first startup. Set `ADMIN_EMAIL` a
 ### Tests
 
 ```bash
-python -m pytest backend/tests/test_main_api.py backend/tests/test_payments.py backend/tests/test_ml_endpoints.py -v --cov=app --cov=ml_service
+cd backend
+uv run python -m pytest tests -v --cov=app --cov=ml_service
 ```
 
 (`backend/tests/test_api.py` is the ML service's own suite — it requires the trained model `.pkl` files, which CI downloads from the `model-v1` release before running every test file; without them those tests fail. CI also sets `FAIL_ON_SKIP=1`, so any skipped test fails the run.)
@@ -111,7 +120,7 @@ python -m pytest backend/tests/test_main_api.py backend/tests/test_payments.py b
 
 ## CI/CD
 
-- **CI** (`.github/workflows/ci.yml`) runs on every push to any branch and on every pull request into `main`: backend pytest suite, frontend vitest suite, a production `vite build`, and a Docker smoke test that starts the whole `docker-compose.yml` stack and registers and logs in a user through nginx (`.github/scripts/smoke.sh`).
+- **CI** (`.github/workflows/ci.yml`) runs on every push to any branch and on every pull request into `main`: lint, format, layer rules and a secret scan of the new commits, backend pytest suite, frontend vitest suite, a production `vite build`, and a Docker smoke test that starts the whole `docker-compose.yml` stack and registers and logs in a user through nginx (`.github/scripts/smoke.sh`).
 - **CD** (`.github/workflows/cd.yml`) runs after CI passes on a push to `main` (i.e. after a PR merges), and never when CI fails: downloads the trained model from the GitHub Release named by `MODEL_RELEASE` in `cd.yml` (the `.pkl` files are git-ignored), then builds `backend/Dockerfile` and `frontend/Dockerfile` and publishes them to GitHub Container Registry, tagged `latest` and `sha-<commit>`. It stops at "image published" and does not deploy; the live Azure VM is updated by hand (see the live deployment note below).
 
 Pull an image manually:

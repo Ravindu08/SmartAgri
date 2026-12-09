@@ -2,6 +2,7 @@
 Shared pytest configuration for backend tests.
 This file runs before any test module is imported.
 """
+
 import os
 import sys
 from pathlib import Path
@@ -14,6 +15,7 @@ if str(BACKEND_DIR) not in sys.path:
 # Patch load_dotenv to a no-op BEFORE any app module imports it.
 # This prevents the production .env from overriding our test env vars.
 import dotenv as _dotenv
+
 _dotenv.load_dotenv = lambda *a, **kw: None  # type: ignore[assignment]
 
 # Set required env vars for the test session
@@ -48,6 +50,7 @@ def pytest_sessionfinish(session, exitstatus):
 @pytest.fixture(autouse=True, scope="session")
 def _ml_service_runs_as_test_user():
     import ml_service.app as ml
+
     ml.app.dependency_overrides[ml.current_user_id] = lambda: ML_TEST_USER
     yield
 

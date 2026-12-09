@@ -36,8 +36,20 @@ const T = {
 };
 
 const ROLE_CONFIG = {
-  'Land Owner': { icon: '🌾', descKey: 'landOwnerDesc', labelKey: 'landOwner', path: '/landowner/dashboard', color: '#2d6a4f' },
-  'Trader':     { icon: '🏪', descKey: 'traderDesc',    labelKey: 'trader',    path: '/trader/dashboard',   color: '#1565c0' },
+  'Land Owner': {
+    icon: '🌾',
+    descKey: 'landOwnerDesc',
+    labelKey: 'landOwner',
+    path: '/landowner/dashboard',
+    color: '#2d6a4f',
+  },
+  Trader: {
+    icon: '🏪',
+    descKey: 'traderDesc',
+    labelKey: 'trader',
+    path: '/trader/dashboard',
+    color: '#1565c0',
+  },
 };
 
 export default function RoleSelectPage() {
@@ -67,18 +79,37 @@ export default function RoleSelectPage() {
   };
 
   return (
-    <main style={{
-      minHeight: '100vh', display: 'flex', flexDirection: 'column',
-      alignItems: 'center', justifyContent: 'center',
-      background: 'var(--bg)', padding: '24px',
-    }}>
+    <main
+      style={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'var(--bg)',
+        padding: '24px',
+      }}
+    >
       <div className="role-hero" style={{ textAlign: 'center', marginBottom: '32px' }}>
-        <div className="role-hero__logo" style={{ fontSize: '48px', marginBottom: '12px' }}>🌿</div>
-        <h1 style={{ fontSize: '26px', fontWeight: 700, color: 'var(--text)', margin: 0 }}>{t.title}</h1>
+        <div className="role-hero__logo" style={{ fontSize: '48px', marginBottom: '12px' }}>
+          🌿
+        </div>
+        <h1 style={{ fontSize: '26px', fontWeight: 700, color: 'var(--text)', margin: 0 }}>
+          {t.title}
+        </h1>
         <p style={{ color: 'var(--muted)', marginTop: '8px', fontSize: '17px' }}>{t.sub}</p>
       </div>
 
-      <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center', maxWidth: '640px', width: '100%' }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: '20px',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          maxWidth: '640px',
+          width: '100%',
+        }}
+      >
         {roles.map((role, i) => {
           const cfg = ROLE_CONFIG[role];
           if (!cfg) return null;
@@ -89,21 +120,55 @@ export default function RoleSelectPage() {
               className="role-card"
               style={{
                 '--i': i,
-                flex: '1 1 260px', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                gap: '12px', padding: '32px 24px', borderRadius: '16px',
-                border: '2px solid var(--border)', background: 'var(--card)',
-                cursor: 'pointer', transition: 'all 0.18s ease',
+                flex: '1 1 260px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '12px',
+                padding: '32px 24px',
+                borderRadius: '16px',
+                border: '2px solid var(--border)',
+                background: 'var(--card)',
+                cursor: 'pointer',
+                transition: 'all 0.18s ease',
               }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = cfg.color; e.currentTarget.style.boxShadow = `0 4px 20px ${cfg.color}22`; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none'; }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = cfg.color;
+                e.currentTarget.style.boxShadow = `0 4px 20px ${cfg.color}22`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'var(--border)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
             >
-              <div className="role-card__icon" style={{ fontSize: '48px' }}>{cfg.icon}</div>
-              <div style={{ fontWeight: 700, fontSize: '19px', color: 'var(--text)' }}>{t[cfg.labelKey]}</div>
-              <div style={{ color: 'var(--muted)', fontSize: '16px', textAlign: 'center', lineHeight: '1.5' }}>{t[cfg.descKey]}</div>
-              <div className="role-card__cta" style={{
-                marginTop: '8px', padding: '8px 24px', borderRadius: '8px',
-                background: cfg.color, color: '#fff', fontSize: '16px', fontWeight: 600,
-              }}>
+              <div className="role-card__icon" style={{ fontSize: '48px' }}>
+                {cfg.icon}
+              </div>
+              <div style={{ fontWeight: 700, fontSize: '19px', color: 'var(--text)' }}>
+                {t[cfg.labelKey]}
+              </div>
+              <div
+                style={{
+                  color: 'var(--muted)',
+                  fontSize: '16px',
+                  textAlign: 'center',
+                  lineHeight: '1.5',
+                }}
+              >
+                {t[cfg.descKey]}
+              </div>
+              <div
+                className="role-card__cta"
+                style={{
+                  marginTop: '8px',
+                  padding: '8px 24px',
+                  borderRadius: '8px',
+                  background: cfg.color,
+                  color: '#fff',
+                  fontSize: '16px',
+                  fontWeight: 600,
+                }}
+              >
                 {t.continue}
               </div>
             </button>
@@ -114,8 +179,12 @@ export default function RoleSelectPage() {
       <button
         onClick={handleLogout}
         style={{
-          marginTop: '32px', background: 'none', border: 'none',
-          color: 'var(--muted)', cursor: 'pointer', fontSize: '16px',
+          marginTop: '32px',
+          background: 'none',
+          border: 'none',
+          color: 'var(--muted)',
+          cursor: 'pointer',
+          fontSize: '16px',
         }}
       >
         {t.logout}

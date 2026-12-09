@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { getFarm, updateFarm } from '../../services/farmService';
-import { DISTRICTS, IRRIGATION_TYPES, SEASONS, SIZE_UNITS, SOIL_TYPES, sizeUnitLabel } from '../../data/farmOptions';
+import {
+  DISTRICTS,
+  IRRIGATION_TYPES,
+  SEASONS,
+  SIZE_UNITS,
+  SOIL_TYPES,
+  sizeUnitLabel,
+} from '../../data/farmOptions';
 import { useApp } from '../../context/AppContext';
 import { LAND_T, SEA_LABELS, IRR_LABELS, DISTRICT_LABELS } from '../../data/translations';
 import { getSoilLabel } from '../../data/cropData';
@@ -50,7 +57,12 @@ export default function EditFarm() {
           image_data: r.image_data || '',
         });
         if (r.cultivated_crops) {
-          setSelectedCrops(r.cultivated_crops.split(',').map(c => c.trim()).filter(Boolean));
+          setSelectedCrops(
+            r.cultivated_crops
+              .split(',')
+              .map((c) => c.trim())
+              .filter(Boolean),
+          );
         }
         if (r.image_data) setImagePreview(r.image_data);
       } catch (error) {
@@ -103,7 +115,10 @@ export default function EditFarm() {
     e.preventDefault();
     setValidationError('');
     const err = validate();
-    if (err) { setValidationError(err); return; }
+    if (err) {
+      setValidationError(err);
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -138,12 +153,13 @@ export default function EditFarm() {
       </div>
 
       <form className="farm-form" onSubmit={handleSubmit}>
-
         <div className="farm-form__image-upload">
           {imagePreview ? (
             <div className="farm-form__image-preview">
               <img src={imagePreview} alt="Farm preview" />
-              <button type="button" className="farm-form__image-remove" onClick={removeImage}>{t.removeImg}</button>
+              <button type="button" className="farm-form__image-remove" onClick={removeImage}>
+                {t.removeImg}
+              </button>
             </div>
           ) : (
             <label className="farm-form__image-drop" htmlFor="farm-image-input">
@@ -172,13 +188,23 @@ export default function EditFarm() {
             {t.districtField} <span className="req">*</span>
             <CustomSelect name="district" value={formData.district} onChange={handleChange}>
               <option value="">{t.selectDistrictPh}</option>
-              {DISTRICTS.map(d => <option key={d} value={d}>{DISTRICT_LABELS[lang]?.[d] || d}</option>)}
+              {DISTRICTS.map((d) => (
+                <option key={d} value={d}>
+                  {DISTRICT_LABELS[lang]?.[d] || d}
+                </option>
+              ))}
             </CustomSelect>
           </label>
 
           <label>
             {t.locationField} <span className="req">*</span>
-            <input name="location" value={formData.location} onChange={handleChange} placeholder={t.locationPh} required />
+            <input
+              name="location"
+              value={formData.location}
+              onChange={handleChange}
+              placeholder={t.locationPh}
+              required
+            />
           </label>
 
           <label className="farm-form__size-row">
@@ -194,7 +220,11 @@ export default function EditFarm() {
                 required
               />
               <CustomSelect name="size_unit" value={formData.size_unit} onChange={handleChange}>
-                {SIZE_UNITS.map(u => <option key={u} value={u}>{sizeUnitLabel(u, lang)}</option>)}
+                {SIZE_UNITS.map((u) => (
+                  <option key={u} value={u}>
+                    {sizeUnitLabel(u, lang)}
+                  </option>
+                ))}
               </CustomSelect>
             </div>
           </label>
@@ -203,22 +233,38 @@ export default function EditFarm() {
             {t.soilTypeField} <span className="req">*</span>
             <CustomSelect name="soil_type" value={formData.soil_type} onChange={handleChange}>
               <option value="">{t.selectSoilPh}</option>
-              {SOIL_TYPES.map(s => <option key={s} value={s}>{getSoilLabel(s, lang)}</option>)}
+              {SOIL_TYPES.map((s) => (
+                <option key={s} value={s}>
+                  {getSoilLabel(s, lang)}
+                </option>
+              ))}
             </CustomSelect>
           </label>
 
           <label>
             {t.irrigTypeField}
-            <CustomSelect name="irrigation_type" value={formData.irrigation_type} onChange={handleChange}>
+            <CustomSelect
+              name="irrigation_type"
+              value={formData.irrigation_type}
+              onChange={handleChange}
+            >
               <option value="">{t.selectIrrigPh}</option>
-              {IRRIGATION_TYPES.map(i => <option key={i} value={i}>{IRR_LABELS[lang]?.[i] || i}</option>)}
+              {IRRIGATION_TYPES.map((i) => (
+                <option key={i} value={i}>
+                  {IRR_LABELS[lang]?.[i] || i}
+                </option>
+              ))}
             </CustomSelect>
           </label>
 
           <label>
             {t.seasonField} <span className="req">*</span>
             <CustomSelect name="season" value={formData.season} onChange={handleChange}>
-              {SEASONS.map(s => <option key={s} value={s}>{SEA_LABELS[lang]?.[s] || s}</option>)}
+              {SEASONS.map((s) => (
+                <option key={s} value={s}>
+                  {SEA_LABELS[lang]?.[s] || s}
+                </option>
+              ))}
             </CustomSelect>
           </label>
         </div>
@@ -232,7 +278,11 @@ export default function EditFarm() {
         {validationError && <div className="form-error">{validationError}</div>}
 
         <div className="farm-form__actions">
-          <button className="button button--outline" type="button" onClick={() => navigate('/landowner/farms')}>
+          <button
+            className="button button--outline"
+            type="button"
+            onClick={() => navigate('/landowner/farms')}
+          >
             {t.cancelBtn}
           </button>
           <button className="button button--primary" type="submit" disabled={isSubmitting}>
@@ -241,7 +291,11 @@ export default function EditFarm() {
         </div>
       </form>
 
-      <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
+      <Toast
+        type={toast.type}
+        message={toast.message}
+        onClose={() => setToast({ type: '', message: '' })}
+      />
     </section>
   );
 }

@@ -1,5 +1,0 @@
-# Dev / training only — not needed in production API
--r requirements.txt
-pandas==3.0.2
-pytest==9.0.3
-pytest-cov==7.1.0

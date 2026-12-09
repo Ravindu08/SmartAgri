@@ -10,30 +10,35 @@ export default function CropPicker({ selected = [], onChange }) {
 
   const q = search.trim().toLowerCase();
   const filtered = q
-    ? ALL_CROPS.filter(c =>
-        c.toLowerCase().includes(q) ||
-        getCropLabel(c, lang).toLowerCase().includes(q)
+    ? ALL_CROPS.filter(
+        (c) => c.toLowerCase().includes(q) || getCropLabel(c, lang).toLowerCase().includes(q),
       )
     : ALL_CROPS;
 
   const toggle = (crop) => {
     if (selected.includes(crop)) {
-      onChange(selected.filter(c => c !== crop));
+      onChange(selected.filter((c) => c !== crop));
     } else {
       onChange([...selected, crop]);
     }
   };
 
-  const remove = (crop) => onChange(selected.filter(c => c !== crop));
+  const remove = (crop) => onChange(selected.filter((c) => c !== crop));
 
   return (
     <div className="crop-picker">
       {selected.length > 0 && (
         <div className="crop-picker__tags">
-          {selected.map(crop => (
+          {selected.map((crop) => (
             <span key={crop} className="crop-picker__tag">
               {CROP_EMOJI[crop] || '🌱'} {getCropLabel(crop, lang)}
-              <button type="button" className="crop-picker__tag-remove" onClick={() => remove(crop)}>✕</button>
+              <button
+                type="button"
+                className="crop-picker__tag-remove"
+                onClick={() => remove(crop)}
+              >
+                ✕
+              </button>
             </span>
           ))}
         </div>
@@ -44,11 +49,11 @@ export default function CropPicker({ selected = [], onChange }) {
         type="text"
         placeholder={t.cropPickerSearchPh}
         value={search}
-        onChange={e => setSearch(e.target.value)}
+        onChange={(e) => setSearch(e.target.value)}
       />
 
       <div className="crop-picker__list">
-        {filtered.map(crop => {
+        {filtered.map((crop) => {
           const active = selected.includes(crop);
           return (
             <button
@@ -63,9 +68,7 @@ export default function CropPicker({ selected = [], onChange }) {
             </button>
           );
         })}
-        {filtered.length === 0 && (
-          <p className="crop-picker__empty">{t.cropPickerEmpty(search)}</p>
-        )}
+        {filtered.length === 0 && <p className="crop-picker__empty">{t.cropPickerEmpty(search)}</p>}
       </div>
     </div>
   );

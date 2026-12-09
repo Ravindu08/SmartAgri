@@ -13,7 +13,9 @@ from app.services.payment_service import simulate_payment
 router = APIRouter(tags=["payments"])
 
 
-@router.post("/api/marketplace/orders/{order_id}/payment/simulate", response_model=PaymentSimulateResponse)
+@router.post(
+    "/api/marketplace/orders/{order_id}/payment/simulate", response_model=PaymentSimulateResponse
+)
 def simulate_payment_endpoint(
     order_id: UUID,
     background_tasks: BackgroundTasks,
@@ -24,7 +26,9 @@ def simulate_payment_endpoint(
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     if order.buyer_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can pay for this order")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can pay for this order"
+        )
     try:
         payment = simulate_payment(db, order)
     except ValueError as exc:
@@ -41,8 +45,14 @@ def simulate_payment_endpoint(
     db.commit()
     # Sent after the response so a slow SMTP server doesn't stall the request.
     if order.seller and order.seller.email:
-        background_tasks.add_task(send_order_event_email_quietly, order.seller.email, order.seller_name,
-                                  "payment_received", order.listing_name, "/marketplace?tab=incoming")
+        background_tasks.add_task(
+            send_order_event_email_quietly,
+            order.seller.email,
+            order.seller_name,
+            "payment_received",
+            order.listing_name,
+            "/marketplace?tab=incoming",
+        )
 
     return PaymentSimulateResponse(
         status=payment.status.value,

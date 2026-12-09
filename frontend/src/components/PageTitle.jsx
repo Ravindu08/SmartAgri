@@ -57,6 +57,8 @@ export function titleFor(pathname) {
 /** Gives each page its own browser-tab title, so tabs, history and bookmarks can be told apart. */
 export default function PageTitle() {
   const { pathname } = useLocation();
-  useEffect(() => { document.title = titleFor(pathname); }, [pathname]);
+  useEffect(() => {
+    document.title = titleFor(pathname);
+  }, [pathname]);
   return null;
 }

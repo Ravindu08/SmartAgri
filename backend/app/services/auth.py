@@ -1,13 +1,12 @@
 import os
 import secrets
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password, verify_password
+from app.core.security import hash_password, needs_rehash, verify_password
 from app.models.user import User, UserRole
 from app.schemas.auth import UserRegister
-
 
 ALLOWED_REGISTRATION_ROLES = {UserRole.TRADER, UserRole.LAND_OWNER}
 
@@ -26,9 +25,11 @@ def normalize_email(email: str) -> str:
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
-    return db.execute(
-        select(User).where(func.lower(User.email) == normalize_email(email))
-    ).scalars().first()
+    return (
+        db.execute(select(User).where(func.lower(User.email) == normalize_email(email)))
+        .scalars()
+        .first()
+    )
 
 
 def delete_user_and_data(db: Session, user: User) -> None:
@@ -49,20 +50,28 @@ def delete_user_and_data(db: Session, user: User) -> None:
     from app.services.marketplace_service import restore_order_stock
 
     # Stock this user was still holding as a buyer goes back to the sellers.
-    held = db.execute(
-        select(MarketplaceOrder).where(
-            MarketplaceOrder.buyer_id == user.id,
-            MarketplaceOrder.status.in_([MarketplaceOrderStatus.PENDING, MarketplaceOrderStatus.CONFIRMED]),
-            MarketplaceOrder.payment_status == OrderPaymentStatus.UNPAID,
+    held = (
+        db.execute(
+            select(MarketplaceOrder).where(
+                MarketplaceOrder.buyer_id == user.id,
+                MarketplaceOrder.status.in_(
+                    [MarketplaceOrderStatus.PENDING, MarketplaceOrderStatus.CONFIRMED]
+                ),
+                MarketplaceOrder.payment_status == OrderPaymentStatus.UNPAID,
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     for order in held:
         restore_order_stock(db, order)
     db.flush()
 
-    db.execute(delete(MarketplaceOrder).where(
-        (MarketplaceOrder.buyer_id == user.id) | (MarketplaceOrder.seller_id == user.id)
-    ))
+    db.execute(
+        delete(MarketplaceOrder).where(
+            (MarketplaceOrder.buyer_id == user.id) | (MarketplaceOrder.seller_id == user.id)
+        )
+    )
     db.execute(delete(MarketplaceListing).where(MarketplaceListing.owner_id == user.id))
     db.execute(delete(Farm).where(Farm.owner_id == user.id))
     # CultivationSession.user_id is a plain string column, so nothing cascades to it.
@@ -76,7 +85,8 @@ def _otp_code() -> str:
 
 def create_user(db: Session, user_in: UserRegister) -> User:
     import os
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
+
     valid_roles = [r for r in user_in.roles if r in ALLOWED_REGISTRATION_ROLES]
     if not valid_roles:
         raise ValueError("Only Trader and Land Owner accounts can register")
@@ -102,7 +112,8 @@ def create_user(db: Session, user_in: UserRegister) -> User:
 
 
 def generate_verification_token(db: Session, user: User) -> str:
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
+
     code = _otp_code()
     user.email_verification_token = code
     user.email_code_expires = datetime.now(timezone.utc) + timedelta(minutes=10)
@@ -111,7 +122,8 @@ def generate_verification_token(db: Session, user: User) -> str:
 
 
 def generate_reset_token(db: Session, user: User) -> str:
-    from datetime import datetime, timezone, timedelta
+    from datetime import datetime, timedelta, timezone
+
     token = secrets.token_urlsafe(32)
     user.reset_token = token
     user.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
@@ -125,6 +137,15 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
         return None
     if not verify_password(password, user.hashed_password):
         return None
+    if needs_rehash(user.hashed_password):
+        # Only if the stored hash is still the one just checked: a password
+        # change that landed in between must not be overwritten.
+        db.execute(
+            update(User)
+            .where(User.id == user.id, User.hashed_password == user.hashed_password)
+            .values(hashed_password=hash_password(password))
+        )
+        db.commit()
     return user
 
 

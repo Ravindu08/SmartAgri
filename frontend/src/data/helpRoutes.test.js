@@ -1,19 +1,29 @@
 import { readFileSync } from 'node:fs';
+import { parseAst } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { HELP_ROUTES, helpPathFor } from './helpRoutes';
 
-// Every <Route path="..."> in App.jsx, with section prefixes added back.
+// Every <Route path="..."> in App.jsx, with parent paths added back. Read from the
+// syntax tree, so the way the file is formatted does not matter.
 function appRoutes() {
   const source = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
   const routes = [];
-  let section = '';
-  for (const line of source.split('\n')) {
-    if (/^\s*<\/Route>/.test(line)) section = '';
-    const m = line.match(/<Route (?:index )?(?:path="([^"]+)")?/);
-    if (!m?.[1] || line.includes('<Navigate') || m[1] === '*') continue;
-    if (/^\s*<Route path="\/(landowner|trader|admin)" /.test(line)) { section = m[1]; continue; }
-    routes.push(m[1].startsWith('/') ? m[1] : `${section}/${m[1]}`);
-  }
+  const walk = (node, section) => {
+    if (!node || typeof node !== 'object') return;
+    if (node.type === 'JSXElement' && node.openingElement.name.name === 'Route') {
+      const attrs = node.openingElement.attributes;
+      const path = attrs.find((a) => a.name?.name === 'path')?.value.value;
+      const element = attrs.find((a) => a.name?.name === 'element')?.value;
+      const redirect = element?.expression.openingElement?.name.name === 'Navigate';
+      const full = path && (path.startsWith('/') ? path : `${section}/${path}`);
+      const isSection = ['/landowner', '/trader', '/admin'].includes(path);
+      if (path && path !== '*' && !redirect && !isSection) routes.push(full);
+      node.children.forEach((child) => walk(child, full || section));
+      return;
+    }
+    Object.values(node).forEach((child) => walk(child, section));
+  };
+  walk(parseAst(source, { lang: 'jsx' }), '');
   return routes;
 }
 

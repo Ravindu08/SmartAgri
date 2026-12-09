@@ -20,35 +20,98 @@ import { formatMonthYear } from '../utils/formatDate';
 import { roleLabel, passwordToggleLabel } from '../utils/labels';
 
 const PHONE_T = {
-  en: { label: 'Phone Number', hint: 'Shared with the other party once an order is confirmed.', invalid: 'Enter a valid phone number, for example +94 77 123 4567.' },
-  si: { label: 'දුරකථන අංකය', hint: 'ඇණවුමක් තහවුරු වූ පසු අනෙක් පාර්ශවයට පෙන්වයි.', invalid: 'වලංගු දුරකථන අංකයක් ඇතුළත් කරන්න, උදා: +94 77 123 4567.' },
-  ta: { label: 'தொலைபேசி எண்', hint: 'ஆர்டர் உறுதியான பிறகு மறு தரப்புக்குக் காட்டப்படும்.', invalid: 'சரியான தொலைபேசி எண்ணை உள்ளிடவும், எ.கா. +94 77 123 4567.' },
+  en: {
+    label: 'Phone Number',
+    hint: 'Shared with the other party once an order is confirmed.',
+    invalid: 'Enter a valid phone number, for example +94 77 123 4567.',
+  },
+  si: {
+    label: 'දුරකථන අංකය',
+    hint: 'ඇණවුමක් තහවුරු වූ පසු අනෙක් පාර්ශවයට පෙන්වයි.',
+    invalid: 'වලංගු දුරකථන අංකයක් ඇතුළත් කරන්න, උදා: +94 77 123 4567.',
+  },
+  ta: {
+    label: 'தொலைபேசி எண்',
+    hint: 'ஆர்டர் உறுதியான பிறகு மறு தரப்புக்குக் காட்டப்படும்.',
+    invalid: 'சரியான தொலைபேசி எண்ணை உள்ளிடவும், எ.கா. +94 77 123 4567.',
+  },
 };
 
 const AS_TOUR_T = {
   en: {
     steps: [
-      { target: 'settings-tabs', title: 'Three sections', body: 'Profile for your details, Security for your password, and Account for danger-zone actions.' },
-      { target: 'settings-avatar', title: 'Update your photo', body: 'Click the camera icon to upload a new profile photo (max 2MB).' },
-      { target: 'settings-save-profile-btn', title: 'Save your changes', body: 'Don’t forget to save after editing your name, email, or phone number.' },
+      {
+        target: 'settings-tabs',
+        title: 'Three sections',
+        body: 'Profile for your details, Security for your password, and Account for danger-zone actions.',
+      },
+      {
+        target: 'settings-avatar',
+        title: 'Update your photo',
+        body: 'Click the camera icon to upload a new profile photo (max 2MB).',
+      },
+      {
+        target: 'settings-save-profile-btn',
+        title: 'Save your changes',
+        body: 'Don’t forget to save after editing your name, email, or phone number.',
+      },
     ],
-    next: 'Next →', back: '← Back', skip: 'Skip tour', done: 'Got it', helpAria: 'Replay the guided tour', needHelp: 'Need Help',
+    next: 'Next →',
+    back: '← Back',
+    skip: 'Skip tour',
+    done: 'Got it',
+    helpAria: 'Replay the guided tour',
+    needHelp: 'Need Help',
   },
   si: {
     steps: [
-      { target: 'settings-tabs', title: 'කොටස් තුනක්', body: 'ඔබේ විස්තර සඳහා පැතිකඩ, මුරපදය සඳහා ආරක්ෂාව, සහ ගිණුම මැකීම වැනි සැලකිලිමත් විය යුතු ක්‍රියා සඳහා ගිණුම.' },
-      { target: 'settings-avatar', title: 'ඔබේ ඡායාරූපය යාවත්කාලීන කරන්න', body: 'නව පැතිකඩ ඡායාරූපයක් උඩුගත කිරීමට කැමරා අයිකනය ක්ලික් කරන්න (උපරිම 2MB).' },
-      { target: 'settings-save-profile-btn', title: 'ඔබේ වෙනස්කම් සුරකින්න', body: 'ඔබේ නම, ඊමේල්, හෝ දුරකථන අංකය සංස්කරණය කිරීමෙන් පසු සුරැකීමට අමතක නොකරන්න.' },
+      {
+        target: 'settings-tabs',
+        title: 'කොටස් තුනක්',
+        body: 'ඔබේ විස්තර සඳහා පැතිකඩ, මුරපදය සඳහා ආරක්ෂාව, සහ ගිණුම මැකීම වැනි සැලකිලිමත් විය යුතු ක්‍රියා සඳහා ගිණුම.',
+      },
+      {
+        target: 'settings-avatar',
+        title: 'ඔබේ ඡායාරූපය යාවත්කාලීන කරන්න',
+        body: 'නව පැතිකඩ ඡායාරූපයක් උඩුගත කිරීමට කැමරා අයිකනය ක්ලික් කරන්න (උපරිම 2MB).',
+      },
+      {
+        target: 'settings-save-profile-btn',
+        title: 'ඔබේ වෙනස්කම් සුරකින්න',
+        body: 'ඔබේ නම, ඊමේල්, හෝ දුරකථන අංකය සංස්කරණය කිරීමෙන් පසු සුරැකීමට අමතක නොකරන්න.',
+      },
     ],
-    next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
+    next: 'ඊළඟට →',
+    back: '← ආපසු',
+    skip: 'මඟ හරින්න',
+    done: 'තේරුණා',
+    helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න',
+    needHelp: 'උදව් අවශ්‍යද?',
   },
   ta: {
     steps: [
-      { target: 'settings-tabs', title: 'மூன்று பிரிவுகள்', body: 'உங்கள் விவரங்களுக்குச் சுயவிவரம், உங்கள் கடவுச்சொல்லுக்குப் பாதுகாப்பு, மற்றும் ஆபத்தான செயல்களுக்குக் கணக்கு.' },
-      { target: 'settings-avatar', title: 'உங்கள் புகைப்படத்தைப் புதுப்பிக்கவும்', body: 'புதிய சுயவிவரப் படத்தைப் பதிவேற்ற கேமரா ஐகானைக் கிளிக் செய்யுங்கள் (அதிகபட்சம் 2MB).' },
-      { target: 'settings-save-profile-btn', title: 'உங்கள் மாற்றங்களைச் சேமிக்கவும்', body: 'உங்கள் பெயர், மின்னஞ்சல் அல்லது தொலைபேசி எண்ணைத் திருத்திய பிறகு சேமிக்க மறக்காதீர்கள்.' },
+      {
+        target: 'settings-tabs',
+        title: 'மூன்று பிரிவுகள்',
+        body: 'உங்கள் விவரங்களுக்குச் சுயவிவரம், உங்கள் கடவுச்சொல்லுக்குப் பாதுகாப்பு, மற்றும் ஆபத்தான செயல்களுக்குக் கணக்கு.',
+      },
+      {
+        target: 'settings-avatar',
+        title: 'உங்கள் புகைப்படத்தைப் புதுப்பிக்கவும்',
+        body: 'புதிய சுயவிவரப் படத்தைப் பதிவேற்ற கேமரா ஐகானைக் கிளிக் செய்யுங்கள் (அதிகபட்சம் 2MB).',
+      },
+      {
+        target: 'settings-save-profile-btn',
+        title: 'உங்கள் மாற்றங்களைச் சேமிக்கவும்',
+        body: 'உங்கள் பெயர், மின்னஞ்சல் அல்லது தொலைபேசி எண்ணைத் திருத்திய பிறகு சேமிக்க மறக்காதீர்கள்.',
+      },
     ],
-    next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
+    next: 'அடுத்து →',
+    back: '← பின்',
+    skip: 'தவிர்',
+    done: 'சரி',
+    helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு',
+    needHelp: 'உதவி வேண்டுமா?',
   },
 };
 
@@ -59,47 +122,52 @@ const AS_TOUR_T = {
  */
 export default function AccountSettings() {
   const navigate = useNavigate();
-  const { user }  = getAuthSession();
-  const { lang }  = useApp();
-  const t         = LAND_T[lang] || LAND_T.en;
+  const { user } = getAuthSession();
+  const { lang } = useApp();
+  const t = LAND_T[lang] || LAND_T.en;
 
   const TABS = [
-    { key: 'Profile',  label: t.settingsTabProfile,  icon: '👤' },
+    { key: 'Profile', label: t.settingsTabProfile, icon: '👤' },
     { key: 'Security', label: t.settingsTabSecurity, icon: '🔒' },
-    { key: 'Account',  label: t.settingsTabAccount,  icon: '⚠️' },
+    { key: 'Account', label: t.settingsTabAccount, icon: '⚠️' },
   ];
 
   const [activeTab, setActiveTab] = useState('Profile');
-  const [toast, setToast]         = useState({ type: 'success', message: '' });
+  const [toast, setToast] = useState({ type: 'success', message: '' });
   const asTourT = AS_TOUR_T[lang] || AS_TOUR_T.en;
   useHelpTour(asTourT);
 
   // ── Profile form ──────────────────────────────────────────────────────────
   const [profileForm, setProfileForm] = useState({
-    full_name:    user?.full_name    || '',
-    email:        user?.email        || '',
+    full_name: user?.full_name || '',
+    email: user?.email || '',
     phone_number: user?.phone_number || '',
   });
   const [profileSaving, setProfileSaving] = useState(false);
 
-  const handleProfileChange = e =>
-    setProfileForm(p => ({ ...p, [e.target.name]: e.target.value }));
+  const handleProfileChange = (e) =>
+    setProfileForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
-  const handleProfileSave = async e => {
+  const handleProfileSave = async (e) => {
     e.preventDefault();
     if (!profileForm.full_name.trim()) {
-      setToast({ type: 'error', message: t.settingsToastNameRequired }); return;
+      setToast({ type: 'error', message: t.settingsToastNameRequired });
+      return;
     }
     const phone = profileForm.phone_number.trim();
     const phoneDigits = phone.replace(/\D/g, '');
-    if (phone && (!/^\+?[0-9][0-9 ()-]*$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15)) {
-      setToast({ type: 'error', message: PHONE_T[lang]?.invalid || PHONE_T.en.invalid }); return;
+    if (
+      phone &&
+      (!/^\+?[0-9][0-9 ()-]*$/.test(phone) || phoneDigits.length < 7 || phoneDigits.length > 15)
+    ) {
+      setToast({ type: 'error', message: PHONE_T[lang]?.invalid || PHONE_T.en.invalid });
+      return;
     }
     setProfileSaving(true);
     try {
       const updated = await updateUserProfile({
-        full_name:    profileForm.full_name.trim(),
-        email:        profileForm.email.trim() || undefined,
+        full_name: profileForm.full_name.trim(),
+        email: profileForm.email.trim() || undefined,
         phone_number: profileForm.phone_number.trim() || null,
       });
       updateUserInSession(updated);
@@ -114,34 +182,39 @@ export default function AccountSettings() {
   // ── Password form ─────────────────────────────────────────────────────────
   const [pwForm, setPwForm] = useState({
     current_password: '',
-    new_password:     '',
+    new_password: '',
     confirm_password: '',
   });
-  const [showCurrentPw, setShowCurrentPw]   = useState(false);
-  const [showNewPw, setShowNewPw]           = useState(false);
-  const [showConfirmPw, setShowConfirmPw]   = useState(false);
+  const [showCurrentPw, setShowCurrentPw] = useState(false);
+  const [showNewPw, setShowNewPw] = useState(false);
+  const [showConfirmPw, setShowConfirmPw] = useState(false);
   const [pwSaving, setPwSaving] = useState(false);
 
-  const handlePwChange = e =>
-    setPwForm(p => ({ ...p, [e.target.name]: e.target.value }));
+  const handlePwChange = (e) => setPwForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
-  const handlePwSave = async e => {
+  const handlePwSave = async (e) => {
     e.preventDefault();
     if (pwForm.new_password !== pwForm.confirm_password) {
-      setToast({ type: 'error', message: t.settingsToastPwMismatch }); return;
+      setToast({ type: 'error', message: t.settingsToastPwMismatch });
+      return;
     }
     if (pwForm.new_password.length < 8) {
-      setToast({ type: 'error', message: t.settingsToastPwShort }); return;
+      setToast({ type: 'error', message: t.settingsToastPwShort });
+      return;
     }
     setPwSaving(true);
     try {
       const res = await changePassword({
         current_password: pwForm.current_password,
-        new_password:     pwForm.new_password,
+        new_password: pwForm.new_password,
       });
       // The change invalidates every existing token, this device's included;
       // the response carries a fresh pair so only the other devices sign out.
-      saveAuthSession({ access_token: res.access_token, refresh_token: res.refresh_token, user: getAuthSession().user });
+      saveAuthSession({
+        access_token: res.access_token,
+        refresh_token: res.refresh_token,
+        user: getAuthSession().user,
+      });
       setPwForm({ current_password: '', new_password: '', confirm_password: '' });
       setToast({ type: 'success', message: t.settingsToastPwChanged });
     } catch (err) {
@@ -152,14 +225,15 @@ export default function AccountSettings() {
   };
 
   // ── Delete account ────────────────────────────────────────────────────────
-  const [deleteConfirm, setDeleteConfirm]   = useState('');
-  const [deleteLoading, setDeleteLoading]   = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   useDialogDismiss(showDeleteModal, () => setShowDeleteModal(false));
 
   const handleDelete = async () => {
     if (deleteConfirm.toLowerCase() !== 'delete') {
-      setToast({ type: 'error', message: t.settingsToastTypeDelete }); return;
+      setToast({ type: 'error', message: t.settingsToastTypeDelete });
+      return;
     }
     setDeleteLoading(true);
     try {
@@ -175,14 +249,15 @@ export default function AccountSettings() {
   // ── Profile image ─────────────────────────────────────────────────────────
   const [avatarSaving, setAvatarSaving] = useState(false);
 
-  const handleAvatarChange = async e => {
+  const handleAvatarChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setToast({ type: 'error', message: t.settingsToastImgLarge }); return;
+      setToast({ type: 'error', message: t.settingsToastImgLarge });
+      return;
     }
     const reader = new FileReader();
-    reader.onload = async ev => {
+    reader.onload = async (ev) => {
       setAvatarSaving(true);
       try {
         const updated = await updateUserAvatar(ev.target.result);
@@ -213,34 +288,49 @@ export default function AccountSettings() {
   };
 
   // ── Derived display values ────────────────────────────────────────────────
-  const initial  = (user?.full_name?.charAt(0) || 'U').toUpperCase();
-  const joinDate = user?.created_at
-    ? formatMonthYear(user.created_at, lang)
-    : '—';
+  const initial = (user?.full_name?.charAt(0) || 'U').toUpperCase();
+  const joinDate = user?.created_at ? formatMonthYear(user.created_at, lang) : '—';
   const activeRole = getActiveRole();
-  const prefix   = activeRole === 'Trader' ? 'TR' : 'LO';
+  const prefix = activeRole === 'Trader' ? 'TR' : 'LO';
   const accountId = `${prefix}-${String(user?.id || 0).padStart(6, '0')}`;
 
   return (
     <section className="settings-page">
-
       {/* User card */}
       <div className="settings-user-card">
         <div className="settings-avatar-wrap" data-tour="settings-avatar">
-          {user?.profile_image
-            ? <img className="settings-avatar-img" src={user.profile_image} alt="avatar" />
-            : <div className="settings-avatar">{initial}</div>
-          }
-          <label className="settings-avatar-edit" title={{ si: 'ඡායාරූපය වෙනස් කරන්න (උපරිම 2MB)', ta: 'புகைப்படத்தை மாற்றவும் (அதிகபட்சம் 2MB)' }[lang] || 'Change photo (max 2MB)'}>
+          {user?.profile_image ? (
+            <img className="settings-avatar-img" src={user.profile_image} alt="avatar" />
+          ) : (
+            <div className="settings-avatar">{initial}</div>
+          )}
+          <label
+            className="settings-avatar-edit"
+            title={
+              { si: 'ඡායාරූපය වෙනස් කරන්න (උපරිම 2MB)', ta: 'புகைப்படத்தை மாற்றவும் (அதிகபட்சம் 2MB)' }[
+                lang
+              ] || 'Change photo (max 2MB)'
+            }
+          >
             📷
-            <input type="file" accept="image/*" className="settings-avatar-input" onChange={handleAvatarChange} disabled={avatarSaving} />
+            <input
+              type="file"
+              accept="image/*"
+              className="settings-avatar-input"
+              onChange={handleAvatarChange}
+              disabled={avatarSaving}
+            />
           </label>
         </div>
         <div style={{ flex: 1 }}>
           <h1 className="settings-user-name">{user?.full_name}</h1>
-          <div className="settings-user-meta">{user?.email} · {roleLabel(activeRole, lang)} · {t.settingsJoined} {joinDate}</div>
+          <div className="settings-user-meta">
+            {user?.email} · {roleLabel(activeRole, lang)} · {t.settingsJoined} {joinDate}
+          </div>
           {user?.phone_number && (
-            <div className="settings-user-meta" style={{ marginTop: '2px', opacity: 0.8 }}>📞 {user.phone_number}</div>
+            <div className="settings-user-meta" style={{ marginTop: '2px', opacity: 0.8 }}>
+              📞 {user.phone_number}
+            </div>
           )}
           {user?.profile_image && (
             <button
@@ -257,7 +347,7 @@ export default function AccountSettings() {
 
       {/* Tab bar */}
       <div className="settings-tabs" data-tour="settings-tabs">
-        {TABS.map(tab => (
+        {TABS.map((tab) => (
           <button
             key={tab.key}
             className={`settings-tab${activeTab === tab.key ? ' active' : ''}`}
@@ -314,7 +404,13 @@ export default function AccountSettings() {
             </div>
             <div className="settings-field settings-field--readonly">
               <label htmlFor="settings-role">{t.settingsRole}</label>
-              <input id="settings-role" type="text" value={roleLabel(activeRole, lang) || '—'} readOnly disabled />
+              <input
+                id="settings-role"
+                type="text"
+                value={roleLabel(activeRole, lang) || '—'}
+                readOnly
+                disabled
+              />
               <span className="settings-field__hint">{t.settingsRoleHint}</span>
             </div>
             <div className="settings-field settings-field--readonly">
@@ -322,7 +418,12 @@ export default function AccountSettings() {
               <input id="settings-account-id" type="text" value={accountId} readOnly disabled />
             </div>
             <div className="settings-actions">
-              <button className="button button--primary" type="submit" disabled={profileSaving} data-tour="settings-save-profile-btn">
+              <button
+                className="button button--primary"
+                type="submit"
+                disabled={profileSaving}
+                data-tour="settings-save-profile-btn"
+              >
                 {profileSaving ? t.settingsSaving : t.settingsSaveChanges}
               </button>
             </div>
@@ -349,11 +450,54 @@ export default function AccountSettings() {
                   required
                   style={{ paddingRight: '38px', width: '100%', boxSizing: 'border-box' }}
                 />
-                <button type="button" onClick={() => setShowCurrentPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showCurrentPw, lang)} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
-                  {showCurrentPw
-                    ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  }
+                <button
+                  type="button"
+                  onClick={() => setShowCurrentPw((p) => !p)}
+                  tabIndex={-1}
+                  aria-label={passwordToggleLabel(showCurrentPw, lang)}
+                  style={{
+                    position: 'absolute',
+                    right: '10px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    color: 'var(--muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {showCurrentPw ? (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
@@ -370,11 +514,54 @@ export default function AccountSettings() {
                   required
                   style={{ paddingRight: '38px', width: '100%', boxSizing: 'border-box' }}
                 />
-                <button type="button" onClick={() => setShowNewPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showNewPw, lang)} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
-                  {showNewPw
-                    ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  }
+                <button
+                  type="button"
+                  onClick={() => setShowNewPw((p) => !p)}
+                  tabIndex={-1}
+                  aria-label={passwordToggleLabel(showNewPw, lang)}
+                  style={{
+                    position: 'absolute',
+                    right: '10px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    color: 'var(--muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {showNewPw ? (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
                 </button>
               </div>
             </div>
@@ -391,11 +578,54 @@ export default function AccountSettings() {
                   required
                   style={{ paddingRight: '38px', width: '100%', boxSizing: 'border-box' }}
                 />
-                <button type="button" onClick={() => setShowConfirmPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showConfirmPw, lang)} style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
-                  {showConfirmPw
-                    ? <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    : <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  }
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPw((p) => !p)}
+                  tabIndex={-1}
+                  aria-label={passwordToggleLabel(showConfirmPw, lang)}
+                  style={{
+                    position: 'absolute',
+                    right: '10px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    color: 'var(--muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {showConfirmPw ? (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
                 </button>
               </div>
               {pwForm.confirm_password && pwForm.new_password !== pwForm.confirm_password && (
@@ -427,10 +657,12 @@ export default function AccountSettings() {
               <strong className="settings-badge--active">{t.settingsActive}</strong>
             </div>
             <div className="settings-info-row">
-              <span>{t.settingsMemberSince}</span><strong>{joinDate}</strong>
+              <span>{t.settingsMemberSince}</span>
+              <strong>{joinDate}</strong>
             </div>
             <div className="settings-info-row">
-              <span>{t.settingsRole}</span><strong>{roleLabel(activeRole, lang)}</strong>
+              <span>{t.settingsRole}</span>
+              <strong>{roleLabel(activeRole, lang)}</strong>
             </div>
           </div>
 
@@ -460,14 +692,15 @@ export default function AccountSettings() {
             <h2>{t.settingsDeleteModalTitle}</h2>
             <p>
               {t.settingsDeleteModalDesc}
-              <br /><br />
+              <br />
+              <br />
               {t.settingsDeleteInstructions}
             </p>
             <input
               className="settings-delete-input"
               type="text"
               value={deleteConfirm}
-              onChange={e => setDeleteConfirm(e.target.value)}
+              onChange={(e) => setDeleteConfirm(e.target.value)}
               placeholder={t.settingsDeleteModalTypePh}
               autoFocus
             />
@@ -475,7 +708,10 @@ export default function AccountSettings() {
               <button
                 className="button button--ghost"
                 type="button"
-                onClick={() => { setShowDeleteModal(false); setDeleteConfirm(''); }}
+                onClick={() => {
+                  setShowDeleteModal(false);
+                  setDeleteConfirm('');
+                }}
               >
                 {t.settingsCancel}
               </button>
@@ -492,8 +728,11 @@ export default function AccountSettings() {
         </div>
       )}
 
-      <Toast type={toast.type} message={toast.message} onClose={() => setToast({ type: '', message: '' })} />
-
+      <Toast
+        type={toast.type}
+        message={toast.message}
+        onClose={() => setToast({ type: '', message: '' })}
+      />
     </section>
   );
 }

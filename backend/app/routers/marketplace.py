@@ -20,7 +20,6 @@ from app.schemas.marketplace import (
     NegotiationMessageRead,
 )
 from app.services.email import send_order_event_email_quietly
-from app.utils.image_storage import ImageTooLargeError, InvalidImageError
 from app.services.marketplace_service import (
     add_negotiation,
     create_listing,
@@ -30,15 +29,15 @@ from app.services.marketplace_service import (
     get_listing_for_owner,
     get_order,
     list_active_listings,
-    listing_has_orders,
     list_negotiation_messages,
     list_orders_for_user,
     list_owner_listings,
+    listing_has_orders,
     update_listing,
     update_order_status,
 )
 from app.services.notification_service import create_notification
-
+from app.utils.image_storage import ImageTooLargeError, InvalidImageError
 
 router = APIRouter(prefix="/api/marketplace", tags=["marketplace"])
 
@@ -50,7 +49,9 @@ _BUYER_ROLE = {"crop": UserRole.TRADER, "product": UserRole.LAND_OWNER}
 
 def _require_role(user: User, role: UserRole) -> None:
     if not has_role(user, role):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"{role.value} access required")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail=f"{role.value} access required"
+        )
 
 
 def _orders_link(order, user_id: int) -> str:
@@ -60,9 +61,11 @@ def _orders_link(order, user_id: int) -> str:
     return "/marketplace?tab=incoming"
 
 
-def _attach_seller_ratings(db: Session, listings: list[MarketplaceListing]) -> list[MarketplaceListing]:
+def _attach_seller_ratings(
+    db: Session, listings: list[MarketplaceListing]
+) -> list[MarketplaceListing]:
     """Annotate each listing with the seller's average rating (one grouped query)."""
-    owner_ids = {l.owner_id for l in listings}
+    owner_ids = {item.owner_id for item in listings}
     stats: dict[int, tuple[float, int]] = {}
     if owner_ids:
         rows = db.execute(
@@ -87,7 +90,14 @@ def read_listings(
     district: Optional[str] = Query(default=None, max_length=128),
     db: Session = Depends(get_db),
 ) -> list[MarketplaceListingRead]:
-    listings = list_active_listings(db, search=search, crop_type=crop_type, min_price=min_price, max_price=max_price, district=district)
+    listings = list_active_listings(
+        db,
+        search=search,
+        crop_type=crop_type,
+        min_price=min_price,
+        max_price=max_price,
+        district=district,
+    )
     return _attach_seller_ratings(db, listings)
 
 
@@ -99,7 +109,9 @@ def read_my_listings(
     return list_owner_listings(db, owner_id=current_user.id)
 
 
-@router.post("/listings", response_model=MarketplaceListingRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/listings", response_model=MarketplaceListingRead, status_code=status.HTTP_201_CREATED
+)
 def create_listing_endpoint(
     payload: MarketplaceListingCreate,
     current_user=Depends(get_current_user),
@@ -109,7 +121,9 @@ def create_listing_endpoint(
     try:
         return create_listing(db, payload, owner_id=current_user.id)
     except ImageTooLargeError as exc:
-        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)
+        ) from exc
     except InvalidImageError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
@@ -135,7 +149,9 @@ def update_listing_endpoint(
     try:
         return update_listing(db, listing, payload)
     except ImageTooLargeError as exc:
-        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)
+        ) from exc
     except InvalidImageError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
@@ -171,7 +187,10 @@ def create_order_endpoint(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Listing not found")
     _require_role(current_user, _BUYER_ROLE.get(listing.listing_type, UserRole.TRADER))
     if listing.owner_id == current_user.id:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="You cannot place an order on your own listing")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="You cannot place an order on your own listing",
+        )
     try:
         order = create_order(db, payload, buyer_id=current_user.id)
     except ValueError as exc:
@@ -189,15 +208,25 @@ def create_order_endpoint(
     db.commit()
     # Sent after the response so a slow SMTP server doesn't stall the request.
     if order.seller and order.seller.email:
-        background_tasks.add_task(send_order_event_email_quietly, order.seller.email, order.seller_name,
-                                  "order_created", order.listing_name, "/marketplace?tab=incoming")
+        background_tasks.add_task(
+            send_order_event_email_quietly,
+            order.seller.email,
+            order.seller_name,
+            "order_created",
+            order.listing_name,
+            "/marketplace?tab=incoming",
+        )
     return order
 
 
 def _attach_rated(db: Session, orders: list) -> list:
     """Mark the orders that already have a rating (one query for the whole list)."""
     ids = [o.id for o in orders]
-    rated = set(db.execute(select(Rating.order_id).where(Rating.order_id.in_(ids))).scalars()) if ids else set()
+    rated = (
+        set(db.execute(select(Rating.order_id).where(Rating.order_id.in_(ids))).scalars())
+        if ids
+        else set()
+    )
     for order in orders:
         order.rated = order.id in rated
     return orders
@@ -225,7 +254,11 @@ def update_order_status_endpoint(
     if order.seller_id != current_user.id and order.buyer_id != current_user.id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
     # Only seller can confirm/reject/deliver; buyer can mark completed
-    seller_only = {MarketplaceOrderStatus.CONFIRMED, MarketplaceOrderStatus.REJECTED, MarketplaceOrderStatus.DELIVERED}
+    seller_only = {
+        MarketplaceOrderStatus.CONFIRMED,
+        MarketplaceOrderStatus.REJECTED,
+        MarketplaceOrderStatus.DELIVERED,
+    }
     # While a counter-offer is open, only the buyer can confirm: the seller cannot accept their own price.
     accepting_offer = (
         payload.status == MarketplaceOrderStatus.CONFIRMED
@@ -234,16 +267,31 @@ def update_order_status_endpoint(
     )
     if accepting_offer:
         if order.buyer_id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Waiting for the buyer to accept your counter-offer")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Waiting for the buyer to accept your counter-offer",
+            )
         if payload.accepted_price != order.counter_offer_price:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="The seller's offer has changed. Check the new price.")
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The seller's offer has changed. Check the new price.",
+            )
     elif payload.status in seller_only and order.seller_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the seller can perform this action")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Only the seller can perform this action"
+        )
     if payload.status == MarketplaceOrderStatus.COMPLETED and order.buyer_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can confirm completion")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can confirm completion"
+        )
     # The counter-offer feeds the agreed price on confirmation, so a buyer must not be able to write it.
-    if order.seller_id != current_user.id and (payload.seller_note is not None or payload.counter_offer_price is not None):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the seller can set a seller note or counter-offer")
+    if order.seller_id != current_user.id and (
+        payload.seller_note is not None or payload.counter_offer_price is not None
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the seller can set a seller note or counter-offer",
+        )
     try:
         updated = update_order_status(db, order, payload)
     except ValueError as exc:
@@ -252,10 +300,30 @@ def update_order_status_endpoint(
     # Determine who to notify and with what event key
     new_status = payload.status
     event_map = {
-        MarketplaceOrderStatus.CONFIRMED:  ("order_confirmed",  updated.buyer_id,  updated.buyer_name,  updated.buyer.email if updated.buyer else None),
-        MarketplaceOrderStatus.REJECTED:   ("order_rejected",   updated.buyer_id,  updated.buyer_name,  updated.buyer.email if updated.buyer else None),
-        MarketplaceOrderStatus.DELIVERED:  ("order_delivered",  updated.buyer_id,  updated.buyer_name,  updated.buyer.email if updated.buyer else None),
-        MarketplaceOrderStatus.COMPLETED:  ("order_completed",  updated.seller_id, updated.seller_name, updated.seller.email if updated.seller else None),
+        MarketplaceOrderStatus.CONFIRMED: (
+            "order_confirmed",
+            updated.buyer_id,
+            updated.buyer_name,
+            updated.buyer.email if updated.buyer else None,
+        ),
+        MarketplaceOrderStatus.REJECTED: (
+            "order_rejected",
+            updated.buyer_id,
+            updated.buyer_name,
+            updated.buyer.email if updated.buyer else None,
+        ),
+        MarketplaceOrderStatus.DELIVERED: (
+            "order_delivered",
+            updated.buyer_id,
+            updated.buyer_name,
+            updated.buyer.email if updated.buyer else None,
+        ),
+        MarketplaceOrderStatus.COMPLETED: (
+            "order_completed",
+            updated.seller_id,
+            updated.seller_name,
+            updated.seller.email if updated.seller else None,
+        ),
     }
     if new_status in event_map:
         event_key, notify_user_id, notify_name, notify_email = event_map[new_status]
@@ -276,8 +344,14 @@ def update_order_status_endpoint(
         )
         db.commit()
         if notify_email:
-            background_tasks.add_task(send_order_event_email_quietly, notify_email, notify_name, email_event,
-                                      updated.listing_name, notify_link)
+            background_tasks.add_task(
+                send_order_event_email_quietly,
+                notify_email,
+                notify_name,
+                email_event,
+                updated.listing_name,
+                notify_link,
+            )
 
     return updated
 
@@ -294,7 +368,9 @@ def add_negotiation_endpoint(
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     if current_user.id not in {order.buyer_id, order.seller_id}:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot negotiate this order")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="You cannot negotiate this order"
+        )
     sender_role = "Trader" if current_user.id == order.buyer_id else "Land Owner"
     try:
         updated = add_negotiation(db, order, payload, sender_role, sender_id=current_user.id)
@@ -303,13 +379,26 @@ def add_negotiation_endpoint(
 
     # The order now waits for the buyer, so tell them there is a price to answer.
     if payload.proposed_price is not None and current_user.id == updated.seller_id:
-        link = "/trader/requests" if updated.listing_type == "crop" else "/marketplace?tab=purchases"
-        create_notification(db, user_id=updated.buyer_id, type="counter_offer",
-                            title=f"Counter-Offer — {updated.listing_name}", link=link)
+        link = (
+            "/trader/requests" if updated.listing_type == "crop" else "/marketplace?tab=purchases"
+        )
+        create_notification(
+            db,
+            user_id=updated.buyer_id,
+            type="counter_offer",
+            title=f"Counter-Offer — {updated.listing_name}",
+            link=link,
+        )
         db.commit()
         if updated.buyer:
-            background_tasks.add_task(send_order_event_email_quietly, updated.buyer.email, updated.buyer_name,
-                                      "counter_offer", updated.listing_name, link)
+            background_tasks.add_task(
+                send_order_event_email_quietly,
+                updated.buyer.email,
+                updated.buyer_name,
+                "counter_offer",
+                updated.listing_name,
+                link,
+            )
     return updated
 
 
@@ -323,7 +412,9 @@ def list_negotiation_endpoint(
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     if current_user.id not in {order.buyer_id, order.seller_id}:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot view this negotiation")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="You cannot view this negotiation"
+        )
     return list_negotiation_messages(db, order_id)
 
 

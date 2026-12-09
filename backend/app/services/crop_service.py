@@ -9,7 +9,9 @@ from app.schemas.crop import CropCreate, CropUpdate
 
 
 def create_crop(db: Session, payload: CropCreate, owner_id: int) -> Crop:
-    farm = db.execute(select(Farm).where(Farm.id == payload.farm_id, Farm.owner_id == owner_id)).scalar_one_or_none()
+    farm = db.execute(
+        select(Farm).where(Farm.id == payload.farm_id, Farm.owner_id == owner_id)
+    ).scalar_one_or_none()
     if farm is None:
         raise ValueError("Farm not found or does not belong to the logged-in user")
 
@@ -32,9 +34,11 @@ def create_crop(db: Session, payload: CropCreate, owner_id: int) -> Crop:
 
 
 def get_crops_by_owner(db: Session, owner_id: int) -> list[Crop]:
-    return db.execute(
-        select(Crop).where(Crop.owner_id == owner_id).order_by(Crop.created_at.desc())
-    ).scalars().all()
+    return (
+        db.execute(select(Crop).where(Crop.owner_id == owner_id).order_by(Crop.created_at.desc()))
+        .scalars()
+        .all()
+    )
 
 
 def get_crop_by_owner(db: Session, crop_id: UUID, owner_id: int) -> Crop | None:
@@ -44,9 +48,15 @@ def get_crop_by_owner(db: Session, crop_id: UUID, owner_id: int) -> Crop | None:
 
 
 def get_crops_by_farm(db: Session, farm_id: UUID, owner_id: int) -> list[Crop]:
-    return db.execute(
-        select(Crop).where(Crop.farm_id == farm_id, Crop.owner_id == owner_id).order_by(Crop.created_at.desc())
-    ).scalars().all()
+    return (
+        db.execute(
+            select(Crop)
+            .where(Crop.farm_id == farm_id, Crop.owner_id == owner_id)
+            .order_by(Crop.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
 
 
 def update_crop(db: Session, crop: Crop, payload: CropUpdate) -> Crop:

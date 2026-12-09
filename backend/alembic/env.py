@@ -1,13 +1,14 @@
+import sys
 from logging.config import fileConfig
 from pathlib import Path
-import sys
 
 from alembic import context
+
 # pyrefly: ignore [missing-import]
 from dotenv import load_dotenv
+
 # pyrefly: ignore [missing-import]
 from sqlalchemy import engine_from_config, pool
-
 
 config = context.config
 
@@ -18,8 +19,8 @@ BASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE_DIR))
 load_dotenv(BASE_DIR / ".env")
 
-from app.db.database import Base, DATABASE_URL  # noqa: E402
 from app import models  # noqa: F401,E402
+from app.db.database import DATABASE_URL, Base  # noqa: E402
 
 # Escape % for configparser interpolation (e.g. URL-encoded chars like %40)
 config.set_main_option("sqlalchemy.url", DATABASE_URL.replace("%", "%%"))

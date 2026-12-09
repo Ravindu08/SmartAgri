@@ -52,7 +52,9 @@ def store_image(data_uri: Optional[str]) -> Optional[str]:
     except (binascii.Error, ValueError) as exc:
         raise InvalidImageError("File is not a valid image") from exc
     if len(raw) > MAX_UPLOAD_BYTES:
-        raise ImageTooLargeError(f"Image exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)}MB upload limit")
+        raise ImageTooLargeError(
+            f"Image exceeds the {MAX_UPLOAD_BYTES // (1024 * 1024)}MB upload limit"
+        )
 
     try:
         img = Image.open(BytesIO(raw))

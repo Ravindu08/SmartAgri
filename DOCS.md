@@ -33,11 +33,11 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 
 ## 2. Technology Stack
 
-### ML Service — Runtime (`requirements.txt`, port 8001)
+### ML Service — Runtime (`pyproject.toml`, port 8001)
 
 | Technology | Version | What it does in this project |
 |---|---|---|
-| **Python** | 3.10+ | Language the entire backend runs in |
+| **Python** | 3.13 | Language the entire backend runs in |
 | **FastAPI** | 0.136.1 | Web framework for all ML API endpoints |
 | **Uvicorn** | 0.50.0 | ASGI server — runs FastAPI on port 8001 |
 | **Pydantic** | 2.13.3 | Request validation — pH must be 3–10, Season must be Maha/Yala/Year-round, etc. |
@@ -48,7 +48,7 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **httpx** | 0.27.0 | HTTP client for calling Open-Meteo forecast and archive APIs |
 | **python-dotenv** | 1.2.2 | Loads `backend/.env` for both services |
 
-### Main API — Runtime (`requirements.txt`, port 8000)
+### Main API — Runtime (`pyproject.toml`, port 8000)
 
 | Technology | Version | What it does in this project |
 |---|---|---|
@@ -57,12 +57,12 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **SQLAlchemy** | 2.0.49 | ORM — `User`, `Farm`, `Crop`, `CultivationSession`, `CultivationTask` models |
 | **psycopg2-binary** | 2.9.12 | PostgreSQL driver |
 | **Alembic** | 1.18.4 | Database schema migrations |
-| **python-jose** | 3.5.0 | JWT creation and verification |
-| **passlib** | 1.7.4 | Password hashing (pbkdf2_sha256) |
+| **PyJWT** | 2.15.1 | JWT creation and verification |
+| **pwdlib** | 0.4.2 | Password hashing (Argon2) |
 | **pydantic-settings** | ≥2.4.0 | Settings management |
 | **email-validator** | 2.3.0 | Email field validation in Pydantic schemas |
 
-### Backend — Dev & Training Only (`requirements-dev.txt`)
+### Backend — Dev & Training Only (`pyproject.toml`, group `dev`)
 
 | Technology | What it does |
 |---|---|
@@ -104,8 +104,8 @@ SmartAgri/
 │   └── Zone.txt
 │
 ├── backend/
-│   ├── requirements.txt                # Runtime dependencies (both services)
-│   ├── requirements-dev.txt            # Training + test dependencies
+│   ├── pyproject.toml                  # Dependencies (both services, plus the dev group)
+│   ├── uv.lock                         # Exact versions; setup.bat installs these
 │   ├── .env                            # Active environment variables (git-ignored)
 │   ├── .env.example                    # Template
 │   ├── alembic.ini                     # Alembic configuration
@@ -131,7 +131,12 @@ SmartAgri/
 │   │   # removed 2026-07-14 — see §5a "Retired: Simplified Model" for why.
 │   │
 │   ├── ml_service/
-│   │   └── app.py                      # ML FastAPI app (port 8001)
+│   │   ├── app.py                      # ML FastAPI app (port 8001): setup, /health, /meta
+│   │   ├── schemas.py, cache.py, config.py, auth.py
+│   │   ├── predict/                    # Model loading, /predict/full, explanations
+│   │   ├── guidance/                   # Crop guidance and its translations
+│   │   ├── cultivation/                # Cultivation tracker
+│   │   └── weather/                    # Open-Meteo weather and farming advice
 │   │
 │   ├── app/                            # Main FastAPI app (port 8000)
 │   │   ├── main.py                     # App factory, CORS, lifespan, router registration
@@ -199,7 +204,7 @@ SmartAgri/
         ├── styles.css                  # Page and component styles
         │
         ├── context/
-        │   └── AppContext.jsx          # Global state: lang, weather, theme (dark/light)
+        │   └── AppContext.tsx          # Global state: lang, weather, theme (dark/light)
         │
         ├── components/                 # Shared UI components
         │   ├── AppLayout.jsx           # Navbar + Outlet for all public/ML pages
@@ -370,9 +375,9 @@ npm run dev
 
 ```bash
 cd backend
-pip install -r requirements-dev.txt
-python ai_models/training/train_full_model.py
-python ai_models/training/generate_guidance.py   # optional — regenerates crop_guidance.json
+uv sync --locked
+uv run python ai_models/training/train_full_model.py
+uv run python ai_models/training/generate_guidance.py   # optional — regenerates crop_guidance.json
 ```
 
 Training takes 3–5 minutes and writes `.pkl` files to `backend/ai_models/training/models/`.
@@ -501,7 +506,7 @@ The backend is **two independent FastAPI applications**, both started from the `
 
 ### ML Service — `ml_service/app.py` (port 8001)
 
-Single-file FastAPI app. At startup it:
+One FastAPI app, split by feature into packages. At startup it:
 1. Loads 3 pickle files from `models/` (full model + label encoder + model info)
 2. Loads `crop_info.json` (ideal ranges for 34 crops) and `crop_guidance.json` (lifecycle data for 41 crops)
 3. Pre-computes `feature_columns` as a set for O(1) lookup during inference
@@ -538,7 +543,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 | `models/` | SQLAlchemy ORM models: User, Farm, Crop, CultivationSession, CultivationTask, MarketplaceListing, MarketplaceOrder, MarketplaceNegotiationMessage, Notification, Rating, Payment, UserActivity, Feedback |
 | `schemas/` | Pydantic request/response models |
 | `services/` | Business logic layer (auth, farm, crop, marketplace CRUD; notifications; email; simulated payment logic) |
-| `core/security.py` | JWT creation/verification, password hashing (pbkdf2_sha256) |
+| `core/security.py` | JWT creation/verification, password hashing (Argon2; older PBKDF2 hashes are upgraded at login) |
 | `core/deps.py` | FastAPI dependencies: `get_db`, `get_current_user`, `get_current_land_owner`, `get_current_trader` |
 | `core/limiter.py` | slowapi rate limiter, applied per-route via `@limiter.limit(...)` |
 | `db/database.py` | SQLAlchemy engine, `SessionLocal`, declarative `Base` |
@@ -653,11 +658,11 @@ All routes are defined in `App.jsx` using React Router v7:
 | `theme` | `"dark" \| "light"` | UI theme — persisted to localStorage as `sa-theme` |
 | `toggleTheme` | function | Flips between dark and light mode |
 
-### Auth Session & Multi-Role — `services/api.js`
+### Auth Session & Multi-Role — `services/api.ts`
 
 JWT token and user object are stored in localStorage (`smartagri_token`, `smartagri_user`). The `request()` wrapper attaches the token as a Bearer header on every call. A 401 response clears the session and redirects to `/login`.
 
-Multi-role helpers also live in `services/api.js`:
+Multi-role helpers also live in `services/api.ts`:
 - `getActiveRole()` — reads `localStorage('sa-active-role')`; falls back to the first role in `user.roles`
 - `setActiveRole(role)` — writes to localStorage
 - `isDualRole()` — true if user holds both Land Owner and Trader roles

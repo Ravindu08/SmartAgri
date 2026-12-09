@@ -3,7 +3,8 @@ from datetime import datetime, timezone
 from enum import Enum
 from typing import Optional
 
-from sqlalchemy import Boolean, DateTime, Enum as SAEnum, Integer, JSON, String, Text
+from sqlalchemy import JSON, Boolean, DateTime, Integer, String, Text
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
@@ -33,19 +34,31 @@ class User(Base):
         default=UserRole.VISITOR,
     )
     roles: Mapped[list | None] = mapped_column(JSON, nullable=True)
-    is_suspended: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default='false')
-    is_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default='false')
+    is_suspended: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
+    is_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     # Carried in every token as "ver". Bumped when the password changes, which
     # invalidates every token issued before it.
-    token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default='0')
+    token_version: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     # Set on accounts imported with a shared password; until the owner chooses
     # their own, the API refuses everything except reading /auth/me and
     # changing the password.
-    must_change_password: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default='false')
+    must_change_password: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="false"
+    )
     email_verification_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     reset_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    reset_token_expires: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
-    email_code_expires: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    reset_token_expires: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    email_code_expires: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

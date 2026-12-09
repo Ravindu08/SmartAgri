@@ -9,21 +9,25 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.deps import get_current_user, get_db, require_admin
 from app.core.security import hash_password
 from app.models.activity import Feedback, UserActivity
-from app.models.cultivation import CultivationSession, CultivationTask
+from app.models.cultivation import CultivationSession
 from app.models.farm import Farm
-from app.schemas.farm import SriLankaDistrict
 from app.models.marketplace import MarketplaceListing, MarketplaceListingStatus, MarketplaceOrder
 from app.models.user import User, UserRole
+from app.schemas.farm import SriLankaDistrict
 from app.schemas.user import UserRead
-from app.services.auth import delete_user_and_data, generate_verification_token, get_user_by_email, normalize_email
+from app.services.auth import (
+    delete_user_and_data,
+    generate_verification_token,
+    get_user_by_email,
+    normalize_email,
+)
 from app.services.email import send_feedback_reply_email, send_verification_email
 from app.services.notification_service import create_notification
-
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +38,7 @@ MAX_PAGE = 500
 
 
 # ── Pydantic schemas (admin-local) ────────────────────────────────────────────
+
 
 class AdminUserCreate(BaseModel):
     full_name: str = Field(min_length=2, max_length=255)
@@ -121,6 +126,7 @@ class BulkFarmImport(BaseModel):
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
+
 def _validated_roles(roles: list[str]) -> list[str]:
     """Role names as stored, without duplicates; 400 on anything that is not a role."""
     valid = {r.value for r in UserRole}
@@ -143,8 +149,15 @@ def _names_by_id(db: Session, ids) -> dict[int, str]:
     return dict(db.execute(select(User.id, User.full_name).where(User.id.in_(ids))).all())
 
 
-def log_activity(db: Session, *, user_id: int | None, actor_id: int | None,
-                 action: str, entity_type: str | None = None, details: str | None = None) -> None:
+def log_activity(
+    db: Session,
+    *,
+    user_id: int | None,
+    actor_id: int | None,
+    action: str,
+    entity_type: str | None = None,
+    details: str | None = None,
+) -> None:
     entry = UserActivity(
         user_id=user_id,
         actor_id=actor_id,
@@ -158,6 +171,7 @@ def log_activity(db: Session, *, user_id: int | None, actor_id: int | None,
 
 
 # ── User management ───────────────────────────────────────────────────────────
+
 
 @router.get("/users")
 def list_users(
@@ -175,7 +189,7 @@ def list_users(
         try:
             role_val = UserRole(role).value
         except ValueError:
-            raise HTTPException(status_code=422, detail=f"Invalid role: {role}")
+            raise HTTPException(status_code=422, detail=f"Invalid role: {role}") from None
 
     q = select(User)
     if search:
@@ -191,7 +205,7 @@ def list_users(
     if role_val:
         users = [u for u in users if role_val in (u.roles or [u.role.value])]
     # Paged after the role filter, which runs in Python (roles is a JSON column).
-    users = users[offset:offset + limit]
+    users = users[offset : offset + limit]
 
     rows = []
     for u in users:
@@ -213,7 +227,7 @@ def admin_create_user(
     try:
         role_enum = UserRole(payload.role)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}")
+        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}") from None
 
     roles_list = _validated_roles(payload.roles) if payload.roles else [payload.role]
     # `role` is what the admin check reads, so it must agree with the list.
@@ -230,8 +244,14 @@ def admin_create_user(
     db.add(user)
     db.commit()
     db.refresh(user)
-    log_activity(db, user_id=user.id, actor_id=admin.id, action="admin_create_user",
-                 entity_type="user", details=f"Created {user.email}")
+    log_activity(
+        db,
+        user_id=user.id,
+        actor_id=admin.id,
+        action="admin_create_user",
+        entity_type="user",
+        details=f"Created {user.email}",
+    )
     return UserRead.model_validate(user)
 
 
@@ -250,7 +270,9 @@ def admin_patch_user(
     # Other admins may not touch the main admin at all: a changed e-mail would
     # let them reset its password.
     if user.is_main_admin and user.id != admin.id:
-        raise HTTPException(status_code=403, detail="The main admin account cannot be changed by another admin")
+        raise HTTPException(
+            status_code=403, detail="The main admin account cannot be changed by another admin"
+        )
 
     changes = []
     if payload.full_name is not None:
@@ -280,8 +302,14 @@ def admin_patch_user(
 
     db.commit()
     db.refresh(user)
-    log_activity(db, user_id=user.id, actor_id=admin.id, action="admin_edit_user",
-                 entity_type="user", details=f"{user.email}: {', '.join(changes) or 'no changes'}")
+    log_activity(
+        db,
+        user_id=user.id,
+        actor_id=admin.id,
+        action="admin_edit_user",
+        entity_type="user",
+        details=f"{user.email}: {', '.join(changes) or 'no changes'}",
+    )
     return UserRead.model_validate(user)
 
 
@@ -298,13 +326,20 @@ def admin_delete_user(
         raise HTTPException(status_code=400, detail="Cannot delete yourself")
     if user.is_main_admin:
         raise HTTPException(status_code=403, detail="The main admin account cannot be deleted")
-    log_activity(db, user_id=None, actor_id=admin.id, action="admin_delete_user",
-                 entity_type="user", details=f"Deleted {user.email}")
+    log_activity(
+        db,
+        user_id=None,
+        actor_id=admin.id,
+        action="admin_delete_user",
+        entity_type="user",
+        details=f"Deleted {user.email}",
+    )
     delete_user_and_data(db, user)
     db.commit()
 
 
 # ── Marketplace oversight ─────────────────────────────────────────────────────
+
 
 @router.get("/marketplace/listings")
 def admin_list_listings(
@@ -313,24 +348,31 @@ def admin_list_listings(
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    listings = db.execute(
-        select(MarketplaceListing).order_by(MarketplaceListing.created_at.desc()).limit(limit).offset(offset)
-    ).scalars().all()
+    listings = (
+        db.execute(
+            select(MarketplaceListing)
+            .order_by(MarketplaceListing.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        .scalars()
+        .all()
+    )
     return [
         {
-            "id": str(l.id),
-            "crop_name": l.crop_name,
-            "crop_type": l.crop_type,
-            "quantity": l.quantity,
-            "unit": l.unit,
-            "price_per_unit": l.price_per_unit,
-            "status": l.status.value if hasattr(l.status, 'value') else l.status,
-            "listing_type": l.listing_type,
-            "owner_id": l.owner_id,
-            "owner_name": l.owner_name,
-            "created_at": l.created_at.isoformat() if l.created_at else None,
+            "id": str(listing.id),
+            "crop_name": listing.crop_name,
+            "crop_type": listing.crop_type,
+            "quantity": listing.quantity,
+            "unit": listing.unit,
+            "price_per_unit": listing.price_per_unit,
+            "status": listing.status.value if hasattr(listing.status, "value") else listing.status,
+            "listing_type": listing.listing_type,
+            "owner_id": listing.owner_id,
+            "owner_name": listing.owner_name,
+            "created_at": listing.created_at.isoformat() if listing.created_at else None,
         }
-        for l in listings
+        for listing in listings
     ]
 
 
@@ -343,14 +385,20 @@ def admin_archive_listing(
     try:
         uid = UUID(listing_id)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid listing ID")
+        raise HTTPException(status_code=400, detail="Invalid listing ID") from None
     listing = db.get(MarketplaceListing, uid)
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
     listing.status = MarketplaceListingStatus.ARCHIVED
     db.commit()
-    log_activity(db, user_id=listing.owner_id, actor_id=admin.id, action="admin_archive_listing",
-                 entity_type="listing", details=str(listing_id))
+    log_activity(
+        db,
+        user_id=listing.owner_id,
+        actor_id=admin.id,
+        action="admin_archive_listing",
+        entity_type="listing",
+        details=str(listing_id),
+    )
     return {"ok": True}
 
 
@@ -361,9 +409,16 @@ def admin_list_orders(
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    orders = db.execute(
-        select(MarketplaceOrder).order_by(MarketplaceOrder.created_at.desc()).limit(limit).offset(offset)
-    ).scalars().all()
+    orders = (
+        db.execute(
+            select(MarketplaceOrder)
+            .order_by(MarketplaceOrder.created_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        .scalars()
+        .all()
+    )
     return [
         {
             "id": str(o.id),
@@ -378,7 +433,7 @@ def admin_list_orders(
             "payment_status": o.payment_status.value,
             "agreed_price": o.agreed_price,
             "proposed_price": o.proposed_price,
-            "status": o.status.value if hasattr(o.status, 'value') else o.status,
+            "status": o.status.value if hasattr(o.status, "value") else o.status,
             "created_at": o.created_at.isoformat() if o.created_at else None,
         }
         for o in orders
@@ -387,6 +442,7 @@ def admin_list_orders(
 
 # ── Farm oversight ────────────────────────────────────────────────────────────
 
+
 @router.get("/farms")
 def admin_list_farms(
     limit: int = Query(MAX_PAGE, ge=1, le=MAX_PAGE),
@@ -394,9 +450,11 @@ def admin_list_farms(
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    farms = db.execute(
-        select(Farm).order_by(Farm.created_at.desc()).limit(limit).offset(offset)
-    ).scalars().all()
+    farms = (
+        db.execute(select(Farm).order_by(Farm.created_at.desc()).limit(limit).offset(offset))
+        .scalars()
+        .all()
+    )
     owners = _names_by_id(db, {f.owner_id for f in farms})
     return [
         {
@@ -415,15 +473,18 @@ def admin_list_farms(
 
 # ── Activity log ──────────────────────────────────────────────────────────────
 
+
 @router.get("/activity", response_model=list[ActivityRead])
 def admin_list_activity(
     limit: int = Query(100, ge=1, le=MAX_PAGE),
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ) -> list[ActivityRead]:
-    rows = db.execute(
-        select(UserActivity).order_by(UserActivity.created_at.desc()).limit(limit)
-    ).scalars().all()
+    rows = (
+        db.execute(select(UserActivity).order_by(UserActivity.created_at.desc()).limit(limit))
+        .scalars()
+        .all()
+    )
     names = _names_by_id(db, {i for r in rows for i in (r.user_id, r.actor_id)})
     result = []
     for r in rows:
@@ -435,6 +496,7 @@ def admin_list_activity(
 
 # ── Feedback ──────────────────────────────────────────────────────────────────
 
+
 @router.get("/feedback", response_model=list[FeedbackRead])
 def admin_list_feedback(
     feedback_status: Optional[str] = None,
@@ -445,11 +507,16 @@ def admin_list_feedback(
     if feedback_status:
         q = q.where(Feedback.status == feedback_status)
     rows = db.execute(q).scalars().all()
-    senders = {
-        u.id: u for u in db.execute(
-            select(User).where(User.id.in_({r.user_id for r in rows if r.user_id}))
-        ).scalars()
-    } if rows else {}
+    senders = (
+        {
+            u.id: u
+            for u in db.execute(
+                select(User).where(User.id.in_({r.user_id for r in rows if r.user_id}))
+            ).scalars()
+        }
+        if rows
+        else {}
+    )
     result = []
     for r in rows:
         item = FeedbackRead.model_validate(r)
@@ -513,6 +580,7 @@ def admin_reply_feedback(
 
 # ── Feedback submission (any authenticated user) ──────────────────────────────
 
+
 @router.post("/submit-feedback", status_code=status.HTTP_201_CREATED)
 def submit_feedback(
     payload: FeedbackCreate,
@@ -535,23 +603,30 @@ def submit_feedback(
 
 # ── Reports ───────────────────────────────────────────────────────────────────
 
+
 @router.get("/reports")
 def admin_reports(db: Session = Depends(get_db), _: User = Depends(require_admin)):
     all_non_admin = db.execute(select(User).where(User.role != UserRole.ADMIN)).scalars().all()
     total_users = len(all_non_admin)
     land_owners = sum(
-        1 for u in all_non_admin
-        if (u.roles and 'Land Owner' in u.roles) or (not u.roles and u.role == UserRole.LAND_OWNER)
+        1
+        for u in all_non_admin
+        if (u.roles and "Land Owner" in u.roles) or (not u.roles and u.role == UserRole.LAND_OWNER)
     )
     traders = sum(
-        1 for u in all_non_admin
-        if (u.roles and 'Trader' in u.roles) or (not u.roles and u.role == UserRole.TRADER)
+        1
+        for u in all_non_admin
+        if (u.roles and "Trader" in u.roles) or (not u.roles and u.role == UserRole.TRADER)
     )
-    suspended = db.execute(select(func.count(User.id)).where(User.is_suspended == True)).scalar() or 0
+    suspended = (
+        db.execute(select(func.count(User.id)).where(User.is_suspended == True)).scalar() or 0  # noqa: E712
+    )
     total_farms = db.execute(select(func.count(Farm.id))).scalar() or 0
     total_listings = db.execute(select(func.count(MarketplaceListing.id))).scalar() or 0
     total_orders = db.execute(select(func.count(MarketplaceOrder.id))).scalar() or 0
-    open_feedback = db.execute(select(func.count(Feedback.id)).where(Feedback.status == "open")).scalar() or 0
+    open_feedback = (
+        db.execute(select(func.count(Feedback.id)).where(Feedback.status == "open")).scalar() or 0
+    )
 
     return {
         "users": {
@@ -571,6 +646,7 @@ def admin_reports(db: Session = Depends(get_db), _: User = Depends(require_admin
 
 # ── Resend verification ────────────────────────────────────────────────────────
 
+
 @router.post("/users/{user_id}/resend-verification")
 def admin_resend_verification(
     user_id: int,
@@ -587,13 +663,23 @@ def admin_resend_verification(
         send_verification_email(user.email, user.full_name, token)
     except Exception:
         logger.warning("verification e-mail failed for user id=%s", user.id, exc_info=True)
-        raise HTTPException(status_code=502, detail="The verification e-mail could not be sent. Check the mail settings.")
-    log_activity(db, user_id=user.id, actor_id=admin.id, action="admin_resend_verification",
-                 entity_type="user", details=user.email)
+        raise HTTPException(
+            status_code=502,
+            detail="The verification e-mail could not be sent. Check the mail settings.",
+        ) from None
+    log_activity(
+        db,
+        user_id=user.id,
+        actor_id=admin.id,
+        action="admin_resend_verification",
+        entity_type="user",
+        details=user.email,
+    )
     return {"message": f"Verification email re-sent to {user.email}"}
 
 
 # ── CSV Exports ────────────────────────────────────────────────────────────────
+
 
 def _csv_safe(value):
     """Stop a spreadsheet running user-entered text as a formula.
@@ -644,7 +730,11 @@ def export_users_csv(db: Session = Depends(get_db), _: User = Depends(require_ad
 
 @router.get("/export/orders.csv")
 def export_orders_csv(db: Session = Depends(get_db), _: User = Depends(require_admin)):
-    orders = db.execute(select(MarketplaceOrder).order_by(MarketplaceOrder.created_at.desc())).scalars().all()
+    orders = (
+        db.execute(select(MarketplaceOrder).order_by(MarketplaceOrder.created_at.desc()))
+        .scalars()
+        .all()
+    )
     rows = [
         {
             "id": str(o.id),
@@ -664,7 +754,11 @@ def export_orders_csv(db: Session = Depends(get_db), _: User = Depends(require_a
 
 @router.get("/export/activity.csv")
 def export_activity_csv(db: Session = Depends(get_db), _: User = Depends(require_admin)):
-    activities = db.execute(select(UserActivity).order_by(UserActivity.created_at.desc()).limit(5000)).scalars().all()
+    activities = (
+        db.execute(select(UserActivity).order_by(UserActivity.created_at.desc()).limit(5000))
+        .scalars()
+        .all()
+    )
     rows = [
         {
             "id": a.id,
@@ -682,6 +776,7 @@ def export_activity_csv(db: Session = Depends(get_db), _: User = Depends(require
 
 # ── Bulk user import ──────────────────────────────────────────────────────────
 
+
 @router.post("/users/bulk", status_code=status.HTTP_201_CREATED)
 def admin_bulk_create_users(
     payload: BulkUserImport,
@@ -691,7 +786,7 @@ def admin_bulk_create_users(
     try:
         role_enum = UserRole(payload.role)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}")
+        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}") from None
 
     created, skipped, errors = 0, 0, []
     for row in payload.users:
@@ -703,27 +798,36 @@ def admin_bulk_create_users(
             # Savepoint per row: a bad row rolls back alone instead of leaving
             # the session unusable for every row after it.
             with db.begin_nested():
-                db.add(User(
-                    full_name=row.full_name,
-                    email=email_str,
-                    hashed_password=hash_password(payload.default_password),
-                    role=role_enum,
-                    roles=[payload.role],
-                    is_verified=True,
-                    must_change_password=True,
-                ))
+                db.add(
+                    User(
+                        full_name=row.full_name,
+                        email=email_str,
+                        hashed_password=hash_password(payload.default_password),
+                        role=role_enum,
+                        roles=[payload.role],
+                        is_verified=True,
+                        must_change_password=True,
+                    )
+                )
                 db.flush()
             created += 1
         except Exception as e:
             errors.append({"email": email_str, "error": str(e)})
 
     db.commit()
-    log_activity(db, user_id=None, actor_id=admin.id, action="admin_bulk_import_users",
-                 entity_type="user", details=f"created={created} skipped={skipped}")
+    log_activity(
+        db,
+        user_id=None,
+        actor_id=admin.id,
+        action="admin_bulk_import_users",
+        entity_type="user",
+        details=f"created={created} skipped={skipped}",
+    )
     return {"created": created, "skipped": skipped, "errors": errors}
 
 
 # ── Bulk farm + user import ───────────────────────────────────────────────────
+
 
 @router.post("/farms/bulk", status_code=status.HTTP_201_CREATED)
 def admin_bulk_import_farms(
@@ -738,10 +842,14 @@ def admin_bulk_import_farms(
         # Checked per row, so one bad line is reported and the rest still import.
         district = districts.get(row.district.strip().lower())
         problem = (
-            "Farm name is required" if not row.farm_name.strip()
-            else "Farmer name is required" if not row.farmer_name.strip()
-            else f"Unknown district: {row.district}" if district is None
-            else "Farm size must be greater than 0" if not row.size > 0
+            "Farm name is required"
+            if not row.farm_name.strip()
+            else "Farmer name is required"
+            if not row.farmer_name.strip()
+            else f"Unknown district: {row.district}"
+            if district is None
+            else "Farm size must be greater than 0"
+            if not row.size > 0
             else None
         )
         if problem:
@@ -766,17 +874,19 @@ def admin_bulk_import_farms(
                     db.add(user)
                     db.flush()
 
-                db.add(Farm(
-                    farm_name=row.farm_name.strip(),
-                    district=district,
-                    soil_type=row.soil_type.strip(),
-                    farm_size=row.size,
-                    size_unit=row.size_unit,
-                    irrigation_type=row.irrigation_type,
-                    owner_id=user.id,
-                    location=district,
-                    season="Maha",
-                ))
+                db.add(
+                    Farm(
+                        farm_name=row.farm_name.strip(),
+                        district=district,
+                        soil_type=row.soil_type.strip(),
+                        farm_size=row.size,
+                        size_unit=row.size_unit,
+                        irrigation_type=row.irrigation_type,
+                        owner_id=user.id,
+                        location=district,
+                        season="Maha",
+                    )
+                )
                 db.flush()
             # Counted only once the row's savepoint has been released.
             if is_new_user:
@@ -788,12 +898,24 @@ def admin_bulk_import_farms(
             errors.append({"email": email_str, "error": str(e)})
 
     db.commit()
-    log_activity(db, user_id=None, actor_id=admin.id, action="admin_bulk_import_farms",
-                 entity_type="farm", details=f"users={created_users} farms={created_farms} skipped={skipped}")
-    return {"created_users": created_users, "created_farms": created_farms, "skipped": skipped, "errors": errors}
+    log_activity(
+        db,
+        user_id=None,
+        actor_id=admin.id,
+        action="admin_bulk_import_farms",
+        entity_type="farm",
+        details=f"users={created_users} farms={created_farms} skipped={skipped}",
+    )
+    return {
+        "created_users": created_users,
+        "created_farms": created_farms,
+        "skipped": skipped,
+        "errors": errors,
+    }
 
 
 # ── Farm data export (for research) ──────────────────────────────────────────
+
 
 @router.get("/export/farms.csv")
 def export_farms_csv(db: Session = Depends(get_db), _: User = Depends(require_admin)):
@@ -801,12 +923,34 @@ def export_farms_csv(db: Session = Depends(get_db), _: User = Depends(require_ad
     rows = []
     for f in farms:
         owner = db.get(User, f.owner_id)
-        sessions = db.execute(
-            select(CultivationSession).where(CultivationSession.farm_id == f.id)
-        ).unique().scalars().all()
+        sessions = (
+            db.execute(select(CultivationSession).where(CultivationSession.farm_id == f.id))
+            .unique()
+            .scalars()
+            .all()
+        )
         if sessions:
             for s in sessions:
-                rows.append({
+                rows.append(
+                    {
+                        "farm_id": str(f.id),
+                        "farm_name": f.farm_name,
+                        "district": f.district or "",
+                        "soil_type": f.soil_type or "",
+                        "irrigation_type": f.irrigation_type or "",
+                        "size": f.farm_size,
+                        "size_unit": f.size_unit,
+                        "season": f.season or "",
+                        "owner_name": owner.full_name if owner else "",
+                        "owner_email": owner.email if owner else "",
+                        "crop": s.crop,
+                        "cultivation_status": s.status,
+                        "planting_date": s.planting_date or "",
+                    }
+                )
+        else:
+            rows.append(
+                {
                     "farm_id": str(f.id),
                     "farm_name": f.farm_name,
                     "district": f.district or "",
@@ -817,30 +961,16 @@ def export_farms_csv(db: Session = Depends(get_db), _: User = Depends(require_ad
                     "season": f.season or "",
                     "owner_name": owner.full_name if owner else "",
                     "owner_email": owner.email if owner else "",
-                    "crop": s.crop,
-                    "cultivation_status": s.status,
-                    "planting_date": s.planting_date or "",
-                })
-        else:
-            rows.append({
-                "farm_id": str(f.id),
-                "farm_name": f.farm_name,
-                "district": f.district or "",
-                "soil_type": f.soil_type or "",
-                "irrigation_type": f.irrigation_type or "",
-                "size": f.farm_size,
-                "size_unit": f.size_unit,
-                "season": f.season or "",
-                "owner_name": owner.full_name if owner else "",
-                "owner_email": owner.email if owner else "",
-                "crop": "",
-                "cultivation_status": "",
-                "planting_date": "",
-            })
+                    "crop": "",
+                    "cultivation_status": "",
+                    "planting_date": "",
+                }
+            )
     return _csv_response(rows, "smartagri_farms.csv")
 
 
 # ── Harvest forecast ──────────────────────────────────────────────────────────
+
 
 @router.get("/harvest-forecast")
 def admin_harvest_forecast(
@@ -848,16 +978,34 @@ def admin_harvest_forecast(
     db: Session = Depends(get_db),
     _: User = Depends(require_admin),
 ):
-    q = select(CultivationSession).where(CultivationSession.status == "active")
+    # Tasks are already joined onto the session, and farms come in with one extra
+    # query; users are looked up in one batch below. The number of queries stays
+    # the same however many sessions there are.
+    q = (
+        select(CultivationSession)
+        .where(CultivationSession.status == "active")
+        .options(selectinload(CultivationSession.farm))
+    )
     if district:
         q = q.where(CultivationSession.district == district)
     sessions = db.execute(q).unique().scalars().all()
 
+    def _owner_id(session):
+        try:
+            return int(session.user_id) if session.user_id else None
+        except (ValueError, TypeError):
+            return None
+
+    owner_ids = {oid for oid in map(_owner_id, sessions) if oid is not None}
+    users = (
+        {u.id: u for u in db.execute(select(User).where(User.id.in_(owner_ids))).scalars()}
+        if owner_ids
+        else {}
+    )
+
     results = []
     for session in sessions:
-        tasks = db.execute(
-            select(CultivationTask).where(CultivationTask.session_id == session.id)
-        ).scalars().all()
+        tasks = session.tasks
         if not tasks:
             continue
 
@@ -869,26 +1017,25 @@ def admin_harvest_forecast(
         except (ValueError, TypeError):
             harvest_str = None
 
-        farm = db.get(Farm, session.farm_id) if session.farm_id else None
-        try:
-            user = db.get(User, int(session.user_id)) if session.user_id else None
-        except (ValueError, TypeError):
-            user = None
+        farm = session.farm
+        user = users.get(_owner_id(session))
         # A session whose owner no longer exists is left-over data, not a harvest to plan for.
         if user is None:
             continue
 
-        results.append({
-            "session_id": str(session.id),
-            "farm_name": farm.farm_name if farm else "—",
-            "district": session.district or (farm.district if farm else "—") or "—",
-            "crop": session.crop,
-            "farmer_name": user.full_name if user else "—",
-            "planting_date": session.planting_date or "",
-            "estimated_harvest_date": harvest_str,
-            "farm_size": farm.farm_size if farm else None,
-            "size_unit": farm.size_unit if farm else "acres",
-        })
+        results.append(
+            {
+                "session_id": str(session.id),
+                "farm_name": farm.farm_name if farm else "—",
+                "district": session.district or (farm.district if farm else "—") or "—",
+                "crop": session.crop,
+                "farmer_name": user.full_name if user else "—",
+                "planting_date": session.planting_date or "",
+                "estimated_harvest_date": harvest_str,
+                "farm_size": farm.farm_size if farm else None,
+                "size_unit": farm.size_unit if farm else "acres",
+            }
+        )
 
     results.sort(key=lambda x: x["estimated_harvest_date"] or "9999-12-31")
     return results

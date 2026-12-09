@@ -61,16 +61,21 @@ def submit_rating(
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
     if order.status != MarketplaceOrderStatus.COMPLETED:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Ratings can only be submitted for completed orders")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Ratings can only be submitted for completed orders",
+        )
     # Only buyer can rate (rating the seller/trader)
     if order.buyer_id != current_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can rate this order")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="Only the buyer can rate this order"
+        )
 
-    existing = db.execute(
-        select(Rating).where(Rating.order_id == order_id)
-    ).scalar_one_or_none()
+    existing = db.execute(select(Rating).where(Rating.order_id == order_id)).scalar_one_or_none()
     if existing:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="This order has already been rated")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="This order has already been rated"
+        )
 
     rating = Rating(
         order_id=order_id,
@@ -101,9 +106,7 @@ def get_order_rating(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    rating = db.execute(
-        select(Rating).where(Rating.order_id == order_id)
-    ).scalar_one_or_none()
+    rating = db.execute(select(Rating).where(Rating.order_id == order_id)).scalar_one_or_none()
     return rating
 
 
@@ -113,8 +116,7 @@ def get_user_avg_rating(
     db: Session = Depends(get_db),
 ):
     result = db.execute(
-        select(func.avg(Rating.score), func.count(Rating.id))
-        .where(Rating.ratee_id == user_id)
+        select(func.avg(Rating.score), func.count(Rating.id)).where(Rating.ratee_id == user_id)
     ).one()
     avg, total = result
     return AvgRating(
@@ -142,8 +144,11 @@ def list_user_reviews(
     ).all()
     return [
         ReviewRead(
-            id=rating.id, score=rating.score, comment=rating.comment,
-            created_at=rating.created_at, rater_name=rater_name,
+            id=rating.id,
+            score=rating.score,
+            comment=rating.comment,
+            created_at=rating.created_at,
+            rater_name=rater_name,
         )
         for rating, rater_name in rows
     ]
