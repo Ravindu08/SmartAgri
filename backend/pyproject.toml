@@ -1,0 +1,40 @@
+[project]
+name = "smartagri-backend"
+version = "2.0.0"
+description = "SmartAgri API and ML service"
+requires-python = "==3.13.*"
+# Exact pins: the same versions run on the dev PC, in Docker and in CI.
+# The ML model was trained with these; change them together and retest.
+dependencies = [
+    # ML service (port 8001)
+    "fastapi==0.136.1",
+    "uvicorn[standard]==0.50.0",
+    "pydantic==2.13.3",
+    "httpx==0.27.0",
+    "python-dotenv==1.2.2",
+    # Inference
+    "xgboost==3.2.0",
+    "scikit-learn==1.8.0",
+    "joblib==1.5.3",
+    "numpy==2.4.4",
+    # Auth / farm / crop service (port 8000)
+    "SQLAlchemy==2.0.49",
+    "psycopg2-binary==2.9.12",
+    "python-jose[cryptography]==3.5.0",
+    "passlib==1.7.4",
+    "alembic==1.18.4",
+    "email-validator==2.3.0",
+    "slowapi==0.1.10",
+    "Pillow==12.2.0",
+]
+
+# Tests and training only; the Docker image leaves these out.
+[dependency-groups]
+dev = [
+    "pandas==3.0.2",
+    "pytest==9.0.3",
+    "pytest-cov==7.1.0",
+]
+
+[tool.uv]
+package = false

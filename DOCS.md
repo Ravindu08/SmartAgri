@@ -33,11 +33,11 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 
 ## 2. Technology Stack
 
-### ML Service — Runtime (`requirements.txt`, port 8001)
+### ML Service — Runtime (`pyproject.toml`, port 8001)
 
 | Technology | Version | What it does in this project |
 |---|---|---|
-| **Python** | 3.10+ | Language the entire backend runs in |
+| **Python** | 3.13 | Language the entire backend runs in |
 | **FastAPI** | 0.136.1 | Web framework for all ML API endpoints |
 | **Uvicorn** | 0.50.0 | ASGI server — runs FastAPI on port 8001 |
 | **Pydantic** | 2.13.3 | Request validation — pH must be 3–10, Season must be Maha/Yala/Year-round, etc. |
@@ -48,7 +48,7 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **httpx** | 0.27.0 | HTTP client for calling Open-Meteo forecast and archive APIs |
 | **python-dotenv** | 1.2.2 | Loads `backend/.env` for both services |
 
-### Main API — Runtime (`requirements.txt`, port 8000)
+### Main API — Runtime (`pyproject.toml`, port 8000)
 
 | Technology | Version | What it does in this project |
 |---|---|---|
@@ -62,7 +62,7 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **pydantic-settings** | ≥2.4.0 | Settings management |
 | **email-validator** | 2.3.0 | Email field validation in Pydantic schemas |
 
-### Backend — Dev & Training Only (`requirements-dev.txt`)
+### Backend — Dev & Training Only (`pyproject.toml`, group `dev`)
 
 | Technology | What it does |
 |---|---|
@@ -104,8 +104,8 @@ SmartAgri/
 │   └── Zone.txt
 │
 ├── backend/
-│   ├── requirements.txt                # Runtime dependencies (both services)
-│   ├── requirements-dev.txt            # Training + test dependencies
+│   ├── pyproject.toml                  # Dependencies (both services, plus the dev group)
+│   ├── uv.lock                         # Exact versions; setup.bat installs these
 │   ├── .env                            # Active environment variables (git-ignored)
 │   ├── .env.example                    # Template
 │   ├── alembic.ini                     # Alembic configuration
@@ -370,9 +370,9 @@ npm run dev
 
 ```bash
 cd backend
-pip install -r requirements-dev.txt
-python ai_models/training/train_full_model.py
-python ai_models/training/generate_guidance.py   # optional — regenerates crop_guidance.json
+uv sync --locked
+uv run python ai_models/training/train_full_model.py
+uv run python ai_models/training/generate_guidance.py   # optional — regenerates crop_guidance.json
 ```
 
 Training takes 3–5 minutes and writes `.pkl` files to `backend/ai_models/training/models/`.

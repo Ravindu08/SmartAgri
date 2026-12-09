@@ -18,7 +18,7 @@ if not DATABASE_URL:
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-# Name the driver explicitly. requirements.txt installs psycopg2, but from
+# Name the driver explicitly. pyproject.toml installs psycopg2, but from
 # SQLAlchemy 2.1 a bare postgresql:// URL selects psycopg (v3) instead, and
 # the app then fails to start with "No module named 'psycopg'".
 if DATABASE_URL.startswith("postgresql://"):

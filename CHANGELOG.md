@@ -27,6 +27,8 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 - `start-services.bat` and `stop-services.bat`: plain ASCII with Windows line endings, wait for each service to answer
   instead of a fixed 8 seconds, and stop services by command line and port instead of window title.
 - Container images pinned to exact versions in Compose, the Dockerfiles and CI.
+- The backend runs Python 3.13.18 on the PC, in CI and in Docker. uv (`backend/pyproject.toml` + `uv.lock`) replaces
+  the two `requirements*.txt` files, and the new `setup.bat` installs the backend and frontend packages.
 
 ## [2.0.0] - 2026-12-05
 
