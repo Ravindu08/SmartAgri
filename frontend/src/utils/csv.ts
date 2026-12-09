@@ -3,10 +3,12 @@
 
 // Returns [{ line, cells }], where `line` is the row's line number in the file.
 // Blank lines are left out.
-export function readCsv(text) {
+export type CsvRow = { line: number; cells: string[] };
+
+export function readCsv(text: unknown): CsvRow[] {
   const src = String(text).replace(/^\uFEFF/, '');
-  const rows = [];
-  let cells = [];
+  const rows: CsvRow[] = [];
+  let cells: string[] = [];
   let cell = '';
   let quoted = false;
   let line = 1;
@@ -20,7 +22,7 @@ export function readCsv(text) {
   };
 
   for (let i = 0; i < src.length; i++) {
-    const c = src[i];
+    const c = src.charAt(i);
     if (c === '\n') line++;
     if (quoted) {
       if (c !== '"') cell += c;
@@ -47,9 +49,12 @@ export function readCsv(text) {
 
 // Reads the rows under the header with `toRecord`, which returns null for a row
 // it cannot use. Those rows' line numbers are returned so they can be shown.
-export function parseImport(text, toRecord) {
-  const records = [];
-  const rejected = [];
+export function parseImport<T>(
+  text: unknown,
+  toRecord: (cells: string[]) => T | null,
+): { records: T[]; rejected: number[] } {
+  const records: T[] = [];
+  const rejected: number[] = [];
   for (const { line, cells } of readCsv(text).slice(1)) {
     const record = toRecord(cells);
     if (record) records.push(record);

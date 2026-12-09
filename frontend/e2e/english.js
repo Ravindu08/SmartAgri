@@ -9,7 +9,7 @@ import { DISTRICT_LABELS } from '../src/data/translations.js';
 const SRC = fileURLToPath(new URL('../src', import.meta.url));
 const lines = readdirSync(SRC, { recursive: true })
   .map(String)
-  .filter((f) => /\.jsx?$/.test(f) && !/\.test\./.test(f))
+  .filter((f) => /\.(jsx?|tsx?)$/.test(f) && !/\.test\./.test(f) && !/\.d\.ts$/.test(f))
   .flatMap((f) => readFileSync(join(SRC, f), 'utf8').split(/\r?\n/))
   .map((l) => l.trim());
 const code = lines.join('\n');

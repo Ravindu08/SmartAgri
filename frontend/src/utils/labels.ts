@@ -1,30 +1,45 @@
 // Words for values the server stores as English codes or sentences. Translating on
 // screen (not in the database) also covers rows written before this existed.
-const pick = (map, lang) => map[lang] || map.en;
+import type { Lang } from './formatDate';
 
-const ROLES = {
+type Translated = 'en' | 'si' | 'ta';
+// A table of words per language. Anything not listed falls back to English.
+const pick = <T>(map: { en: T } & Partial<Record<Translated, T>>, lang: Lang): T =>
+  (map as Record<string, T | undefined>)[String(lang)] || map.en;
+// A sentence builder: gets the parts captured from the saved English text.
+type Sentence = (...parts: string[]) => string;
+type Sentences = Partial<Record<Translated, Sentence>>;
+type Rule = [RegExp, Sentences];
+// Words for a code or title, per language (English is the code itself, so it is left out).
+type WordTable = Partial<Record<string, Record<string, string>>>;
+const lookup = (table: WordTable, lang: Lang, key: unknown): string | undefined =>
+  table[String(lang)]?.[String(key)];
+
+const ROLES: Record<Translated, Record<string, string>> = {
   en: { 'Land Owner': 'Land Owner', Trader: 'Trader', Admin: 'Admin', Visitor: 'Visitor' },
   si: { 'Land Owner': 'ඉඩම් හිමිකරු', Trader: 'වෙළෙන්දා', Admin: 'පරිපාලක', Visitor: 'අමුත්තා' },
   ta: { 'Land Owner': 'நில உரிமையாளர்', Trader: 'வணிகர்', Admin: 'நிர்வாகி', Visitor: 'விருந்தினர்' },
 };
-export const roleLabel = (role, lang) => pick(ROLES, lang)[role] || role;
+export const roleLabel = (role: string, lang: Lang) => pick(ROLES, lang)[role] || role;
 
-const FEEDBACK_TYPES = {
+const FEEDBACK_TYPES: Record<Translated, Record<string, string>> = {
   en: { feedback: 'Feedback', complaint: 'Complaint', bug: 'Bug' },
   si: { feedback: 'ප්‍රතිචාර', complaint: 'පැමිණිල්ල', bug: 'දෝෂය' },
   ta: { feedback: 'கருத்து', complaint: 'புகார்', bug: 'பிழை' },
 };
-export const feedbackTypeLabel = (type, lang) => pick(FEEDBACK_TYPES, lang)[type] || type;
+export const feedbackTypeLabel = (type: string, lang: Lang) =>
+  pick(FEEDBACK_TYPES, lang)[type] || type;
 
-const FEEDBACK_STATUS = {
+const FEEDBACK_STATUS: Record<Translated, Record<string, string>> = {
   en: { open: 'Open', resolved: 'Resolved' },
   si: { open: 'විවෘත', resolved: 'විසඳා ඇත' },
   ta: { open: 'திறந்தது', resolved: 'தீர்க்கப்பட்டது' },
 };
-export const feedbackStatusLabel = (status, lang) => pick(FEEDBACK_STATUS, lang)[status] || status;
+export const feedbackStatusLabel = (status: string, lang: Lang) =>
+  pick(FEEDBACK_STATUS, lang)[status] || status;
 
 /** "packs" → "pack", for prices ("Rs. 900/pack"). */
-export const singularUnit = (unit) =>
+export const singularUnit = (unit?: string | null) =>
   String(unit || 'unit')
     .replace(/(box)es$/i, '$1')
     .replace(/^([a-z]{3,})s$/i, '$1');
@@ -32,7 +47,7 @@ export const singularUnit = (unit) =>
 // ── Notifications ────────────────────────────────────────────────────────────
 // Each rule matches the English title the backend saves (routers/marketplace,
 // payments, ratings, admin). The captured part is the user's own text.
-const NOTIFICATION_RULES = [
+const NOTIFICATION_RULES: Rule[] = [
   [
     /^New purchase request — (.*)$/s,
     { si: (x) => `නව මිලදී ගැනීමේ ඉල්ලීමක් — ${x}`, ta: (x) => `புதிய கொள்முதல் கோரிக்கை — ${x}` },
@@ -68,7 +83,7 @@ const NOTIFICATION_RULES = [
   ],
 ];
 
-const BODY_RULES = [
+const BODY_RULES: Rule[] = [
   [
     /^(.*) wants to buy ([\d.]+) (\S+)\.$/s,
     {
@@ -85,19 +100,21 @@ const BODY_RULES = [
   ],
 ];
 
-function translate(text, rules, lang) {
+function translate(text: string, rules: Rule[], lang: Lang): string {
   for (const [pattern, words] of rules) {
-    const found = words[lang] && pattern.exec(text || '');
-    if (found) return words[lang](...found.slice(1));
+    const build = words[lang as Translated];
+    const found = build && pattern.exec(text || '');
+    if (build && found) return build(...found.slice(1));
   }
   return text;
 }
-export const notificationTitle = (title, lang) => translate(title, NOTIFICATION_RULES, lang);
-export const notificationBody = (body, lang) => translate(body, BODY_RULES, lang);
+export const notificationTitle = (title: string, lang: Lang) =>
+  translate(title, NOTIFICATION_RULES, lang);
+export const notificationBody = (body: string, lang: Lang) => translate(body, BODY_RULES, lang);
 
 // ── Admin activity log ───────────────────────────────────────────────────────
 // [action]: pattern for the saved details, then a sentence in each language.
-const ACTIVITY = {
+const ACTIVITY: Record<string, Rule> = {
   admin_create_user: [
     /^Created (.*)$/,
     {
@@ -157,7 +174,7 @@ const ACTIVITY = {
 };
 
 // The words routers/admin.py lists after an edited account.
-const CHANGES = {
+const CHANGES: WordTable = {
   en: {},
   si: {
     name: 'නම',
@@ -176,24 +193,28 @@ const CHANGES = {
     'no changes': 'மாற்றம் இல்லை',
   },
 };
-const changeList = (text, lang) =>
+const changeList = (text: string, lang: Lang) =>
   text
     .split(', ')
-    .map((word) => CHANGES[lang]?.[word] || word)
+    .map((word) => lookup(CHANGES, lang, word) || word)
     .join(', ');
 
-export function activityText({ action, details }, lang) {
-  const [pattern, words] = ACTIVITY[action] || [];
+export function activityText(
+  { action, details }: { action?: string | null; details?: string | null },
+  lang: Lang,
+): string {
+  const [pattern, words] = ACTIVITY[String(action)] || [];
   const found = pattern?.exec(details || '');
   if (found) {
     const parts = found.slice(1);
-    if (action === 'admin_edit_user') parts[1] = changeList(parts[1], lang);
-    return pick(words, lang)(...parts);
+    if (action === 'admin_edit_user') parts[1] = changeList(parts[1] ?? '', lang);
+    // The tables always list English, so there is a sentence for every language.
+    return (words ? pick(words as { en: Sentence } & Sentences, lang) : String)(...parts);
   }
   return [String(action || '').replace(/_/g, ' '), details].filter(Boolean).join(': ');
 }
 
-const TEAM_ROLES = {
+const TEAM_ROLES: WordTable = {
   si: {
     'Lead Developer': 'ප්‍රධාන සංවර්ධක',
     'Land Owner Module': 'ඉඩම් හිමිකරු කොටස',
@@ -207,30 +228,31 @@ const TEAM_ROLES = {
     Marketplace: 'சந்தை',
   },
 };
-export const teamRoleLabel = (role, lang) => TEAM_ROLES[lang]?.[role] || role;
+export const teamRoleLabel = (role: string, lang: Lang) => lookup(TEAM_ROLES, lang, role) || role;
 
 const PASSWORD_TOGGLE = {
   en: ['Show password', 'Hide password'],
   si: ['මුරපදය පෙන්වන්න', 'මුරපදය සඟවන්න'],
   ta: ['கடவுச்சொல்லைக் காட்டவும்', 'கடவுச்சொல்லை மறைக்கவும்'],
 };
-export const passwordToggleLabel = (shown, lang) => pick(PASSWORD_TOGGLE, lang)[shown ? 1 : 0];
+export const passwordToggleLabel = (shown: boolean, lang: Lang) =>
+  pick(PASSWORD_TOGGLE, lang)[shown ? 1 : 0];
 
 const DOWNLOAD_FAILED = {
   en: 'The download failed.',
   si: 'බාගැනීම අසාර්ථක විය.',
   ta: 'பதிவிறக்கம் தோல்வியடைந்தது.',
 };
-export const downloadFailedText = (lang) => pick(DOWNLOAD_FAILED, lang);
+export const downloadFailedText = (lang: Lang) => pick(DOWNLOAD_FAILED, lang);
 
 const UI_WORDS = {
   en: { profile: 'Profile', dismiss: 'Dismiss' },
   si: { profile: 'පැතිකඩ', dismiss: 'ඉවත් කරන්න' },
   ta: { profile: 'சுயவிவரம்', dismiss: 'நிராகரிக்கவும்' },
 };
-export const uiWord = (key, lang) => pick(UI_WORDS, lang)[key];
+export const uiWord = (key: 'profile' | 'dismiss', lang: Lang) => pick(UI_WORDS, lang)[key];
 
-const LISTING_STATUS = {
+const LISTING_STATUS: WordTable = {
   si: {
     Active: 'සක්‍රිය',
     Reserved: 'වෙන් කර ඇත',
@@ -256,11 +278,11 @@ const LISTING_STATUS = {
     Cancelled: 'ரத்து',
   },
 };
-const capital = (s) => String(s || '').replace(/^\w/, (c) => c.toUpperCase());
-export const listingStatusLabel = (status, lang) =>
-  LISTING_STATUS[lang]?.[capital(status)] || status;
+const capital = (s: unknown) => String(s || '').replace(/^\w/, (c) => c.toUpperCase());
+export const listingStatusLabel = (status: string, lang: Lang) =>
+  lookup(LISTING_STATUS, lang, capital(status)) || status;
 
-const CATEGORIES = {
+const CATEGORIES: WordTable = {
   si: {
     Vegetable: 'එළවළු',
     Grain: 'ධාන්‍ය',
@@ -290,10 +312,11 @@ const CATEGORIES = {
     Other: 'மற்றவை',
   },
 };
-export const categoryLabel = (category, lang) => CATEGORIES[lang]?.[category] || category;
+export const categoryLabel = (category: string, lang: Lang) =>
+  lookup(CATEGORIES, lang, category) || category;
 
 // About page: what each team member built, and what each tool does.
-const ABOUT_WORDS = {
+const ABOUT_WORDS: Record<string, { si: string; ta: string }> = {
   'Language Switcher': { si: 'භාෂා මාරුව', ta: 'மொழி மாற்றி' },
   'Light & Dark Mode': { si: 'ලා සහ අඳුරු තේමා', ta: 'ஒளி & இருள் பயன்முறை' },
   'Crop Recommendation': { si: 'බෝග නිර්දේශය', ta: 'பயிர் பரிந்துரை' },
@@ -325,4 +348,5 @@ const ABOUT_WORDS = {
   'UI utility classes': { si: 'අතුරුමුහුණත් මෝස්තර', ta: 'இடைமுக வடிவமைப்பு' },
   'ORM & migrations': { si: 'දත්ත ආකෘති සහ සංක්‍රමණ', ta: 'தரவு மாதிரிகள் & இடமாற்றங்கள்' },
 };
-export const aboutWord = (text, lang) => ABOUT_WORDS[text]?.[lang] || text;
+export const aboutWord = (text: string, lang: Lang) =>
+  (ABOUT_WORDS[text] as Partial<Record<string, string>> | undefined)?.[String(lang)] || text;

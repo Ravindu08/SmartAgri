@@ -99,43 +99,53 @@ const NAMES = {
   },
 };
 
-const names = (lang) => NAMES[lang] || NAMES.en;
-const pad = (n) => String(n).padStart(2, '0');
+// <html lang> can hold anything, so an unknown language falls back to English.
+export type Lang = string | null | undefined;
+export type DateInput = string | number | Date | null | undefined;
+
+const names = (lang: Lang) => NAMES[lang as keyof typeof NAMES] || NAMES.en;
+const pad = (n: number) => String(n).padStart(2, '0');
 
 // A date-only string ("2026-12-06") is a calendar day: new Date() would read it as
 // UTC and can show the day before.
-export function toDate(value) {
+export function toDate(value: DateInput): Date | null {
   const day = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  const date = day ? new Date(day[1], day[2] - 1, day[3]) : new Date(value ?? NaN);
+  const date = day
+    ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]))
+    : new Date(value ?? NaN);
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
 /** 06/12/2026 */
-export function formatDate(value) {
+export function formatDate(value: DateInput): string {
   const d = toDate(value);
   return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : '—';
 }
 
 /** 06/12/2026, 14:05 */
-export function formatDateTime(value) {
+export function formatDateTime(value: DateInput): string {
   const d = toDate(value);
   return d ? `${formatDate(d)}, ${pad(d.getHours())}:${pad(d.getMinutes())}` : '—';
 }
 
 /** 6 Dec */
-export function formatDayMonth(value, lang) {
+export function formatDayMonth(value: DateInput, lang?: Lang): string {
   const d = toDate(value);
   return d ? `${d.getDate()} ${names(lang).monthsShort[d.getMonth()]}` : '';
 }
 
 /** December 2026 */
-export function formatMonthYear(value, lang) {
+export function formatMonthYear(value: DateInput, lang?: Lang): string {
   const d = toDate(value);
   return d ? `${names(lang).months[d.getMonth()]} ${d.getFullYear()}` : '';
 }
 
 /** Sunday, 6 December (add { year: true } for the year) */
-export function formatLongDate(value, lang, { year = false } = {}) {
+export function formatLongDate(
+  value: DateInput,
+  lang?: Lang,
+  { year = false }: { year?: boolean } = {},
+): string {
   const d = toDate(value);
   if (!d) return '';
   const n = names(lang);
@@ -143,7 +153,7 @@ export function formatLongDate(value, lang, { year = false } = {}) {
 }
 
 /** Sun */
-export function formatWeekdayShort(value, lang) {
+export function formatWeekdayShort(value: DateInput, lang?: Lang): string {
   const d = toDate(value);
-  return d ? names(lang).daysShort[d.getDay()] : '';
+  return d ? (names(lang).daysShort[d.getDay()] ?? '') : '';
 }

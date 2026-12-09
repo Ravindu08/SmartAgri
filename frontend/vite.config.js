@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'node',
-    include: ['src/**/*.test.js', 'src/**/*.test.jsx'],
+    include: ['src/**/*.test.{js,jsx,ts,tsx}'],
   },
   server: {
     port: parseInt(process.env.PORT || '5173'),

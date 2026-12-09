@@ -1,9 +1,23 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 
-const AppContext = createContext(null);
+export type Theme = 'light' | 'dark';
+export type AppLang = 'en' | 'si' | 'ta';
+// The forecast the weather page keeps for other pages; its shape is the ML service's.
+export type WeatherState = Record<string, unknown> | null;
 
-function getInitialTheme() {
+export type AppContextValue = {
+  lang: AppLang;
+  setLang: (code: AppLang) => void;
+  weather: WeatherState;
+  setWeather: (weather: WeatherState) => void;
+  theme: Theme;
+  toggleTheme: () => void;
+};
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+function getInitialTheme(): Theme {
   try {
     const stored = localStorage.getItem('sa-theme');
     if (stored === 'dark' || stored === 'light') return stored;
@@ -11,10 +25,10 @@ function getInitialTheme() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function getInitialLang() {
+function getInitialLang(): AppLang {
   try {
     const stored = localStorage.getItem('smartagri_lang');
-    if (['en', 'si', 'ta'].includes(stored)) {
+    if (stored === 'en' || stored === 'si' || stored === 'ta') {
       // Set before the first render: date and time helpers read it.
       document.documentElement.lang = stored;
       return stored;
@@ -23,10 +37,10 @@ function getInitialLang() {
   return 'en';
 }
 
-export function AppProvider({ children }) {
-  const [lang, setLang] = useState(getInitialLang);
-  const [weather, setWeather] = useState(null);
-  const [theme, setTheme] = useState(getInitialTheme);
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [lang, setLang] = useState<AppLang>(getInitialLang);
+  const [weather, setWeather] = useState<WeatherState>(null);
+  const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -36,7 +50,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     if (!mq) return;
-    const handler = (e) => {
+    const handler = (e: MediaQueryListEvent) => {
       try {
         if (!localStorage.getItem('sa-theme')) {
           setTheme(e.matches ? 'dark' : 'light');
@@ -48,7 +62,7 @@ export function AppProvider({ children }) {
   }, []);
 
   const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
     try {
       localStorage.setItem('sa-theme', next);
     } catch (_) {}
@@ -76,7 +90,7 @@ export function AppProvider({ children }) {
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const changeLang = (code) => {
+  const changeLang = (code: AppLang) => {
     document.documentElement.lang = code;
     setLang(code);
     try {
@@ -93,6 +107,8 @@ export function AppProvider({ children }) {
   );
 }
 
-export function useApp() {
-  return useContext(AppContext);
+export function useApp(): AppContextValue {
+  const value = useContext(AppContext);
+  if (!value) throw new Error('useApp must be used inside <AppProvider>');
+  return value;
 }

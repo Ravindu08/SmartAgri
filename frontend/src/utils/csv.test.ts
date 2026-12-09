@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseImport, readCsv } from './csv';
 
-const cells = (text) => readCsv(text).map((r) => r.cells);
+const cells = (text: string) => readCsv(text).map((r) => r.cells);
 
 describe('readCsv', () => {
   it('keeps a comma inside quotes', () => {
@@ -24,7 +24,8 @@ describe('readCsv', () => {
 
 describe('parseImport', () => {
   it('reports the lines it cannot use', () => {
-    const toRecord = ([name, email]) => (name && email?.includes('@') ? { name, email } : null);
+    const toRecord = ([name, email]: string[]) =>
+      name && email?.includes('@') ? { name, email } : null;
     expect(parseImport('name,email\nA,a@b.lk\nB,not-an-email\n,c@d.lk', toRecord)).toEqual({
       records: [{ name: 'A', email: 'a@b.lk' }],
       rejected: [3, 4],

@@ -56,7 +56,7 @@ Install [uv](https://docs.astral.sh/uv/) and Node.js, create `backend/.env` (see
 It installs Python 3.13 with the exact versions in `backend/uv.lock` into `backend/.venv`, and the frontend packages.
 Run it again after pulling changes to the dependencies.
 
-`setup.bat` also installs the commit checks (pre-commit): ruff, ESLint, Prettier, the backend layer rules, gitleaks, and a check that no value from your `.env` files is being committed. The first commit takes a few minutes while gitleaks is fetched. A check that rewrites a file stops the commit; stage the file again and commit. To keep the one-time reformat out of `git blame`, run once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
+`setup.bat` also installs the commit checks (pre-commit): ruff, ESLint, Prettier, the backend layer rules, gitleaks, and a check that no value from your `.env` files is being committed. The first commit takes a few minutes while gitleaks is fetched. A check that rewrites a file stops the commit; stage the file again and commit. The frontend is also type-checked (`npm run typecheck` in `frontend/`). The API types in `frontend/src/types/` are generated from the backend and ML service; after changing a request or response model run `npm run gen:api` and commit the result. To keep the one-time reformat out of `git blame`, run once: `git config blame.ignoreRevsFile .git-blame-ignore-revs`.
 
 ### One command (recommended)
 

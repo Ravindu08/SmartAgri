@@ -5,6 +5,10 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 ## [Unreleased]
 
 ### Added
+- TypeScript start (`docs/adr/0002`): `tsconfig.json`, and `services/`, `utils/` and the app context are now `.ts` and
+  `.tsx`, with every API call typed. Request and response shapes are generated from both services' OpenAPI schemas
+  (`npm run gen:api`, committed in `frontend/src/types/`). CI runs `npm run typecheck` and fails if the generated types
+  are out of date. The page files stay JavaScript for now. Unit tests are found in `.ts` files too.
 - Lint and format checks: ruff and layer rules (import-linter) for Python, ESLint and Prettier for the frontend, run
   before each commit (pre-commit, installed by `setup.bat`) and in CI. gitleaks and a check against the local `.env`
   values stop secrets from being committed. The code was reformatted once (`.git-blame-ignore-revs`).

@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import react from 'eslint-plugin-react';
 import hooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default [
   {
@@ -13,11 +14,15 @@ export default [
       // Local screenshot helpers, never committed.
       'shoot.config.js',
       'e2e/shoot.spec.js',
+      // Generated from the APIs by npm run gen:api.
+      'src/types',
     ],
   },
   js.configs.recommended,
+  // TypeScript files: the same rules, with the type-aware parser. tsc does the type checking.
+  ...tseslint.configs.recommended.map((config) => ({ ...config, files: ['**/*.{ts,tsx}'] })),
   {
-    files: ['**/*.{js,jsx}'],
+    files: ['**/*.{js,jsx,mjs,ts,tsx}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
@@ -37,6 +42,18 @@ export default [
         { argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
       ],
       'no-empty': ['error', { allowEmptyCatch: true }],
+    },
+  },
+  {
+    // The TypeScript versions of the rules above. tsc already reports undefined names.
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'no-unused-vars': 'off',
+      'no-undef': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
+      ],
     },
   },
 ];

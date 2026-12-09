@@ -204,7 +204,7 @@ SmartAgri/
         ├── styles.css                  # Page and component styles
         │
         ├── context/
-        │   └── AppContext.jsx          # Global state: lang, weather, theme (dark/light)
+        │   └── AppContext.tsx          # Global state: lang, weather, theme (dark/light)
         │
         ├── components/                 # Shared UI components
         │   ├── AppLayout.jsx           # Navbar + Outlet for all public/ML pages
@@ -658,11 +658,11 @@ All routes are defined in `App.jsx` using React Router v7:
 | `theme` | `"dark" \| "light"` | UI theme — persisted to localStorage as `sa-theme` |
 | `toggleTheme` | function | Flips between dark and light mode |
 
-### Auth Session & Multi-Role — `services/api.js`
+### Auth Session & Multi-Role — `services/api.ts`
 
 JWT token and user object are stored in localStorage (`smartagri_token`, `smartagri_user`). The `request()` wrapper attaches the token as a Bearer header on every call. A 401 response clears the session and redirects to `/login`.
 
-Multi-role helpers also live in `services/api.js`:
+Multi-role helpers also live in `services/api.ts`:
 - `getActiveRole()` — reads `localStorage('sa-active-role')`; falls back to the first role in `user.roles`
 - `setActiveRole(role)` — writes to localStorage
 - `isDualRole()` — true if user holds both Land Owner and Trader roles

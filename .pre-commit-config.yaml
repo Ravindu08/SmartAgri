@@ -37,10 +37,10 @@ repos:
         name: eslint
         entry: python scripts/run_tool.py eslint --no-warn-ignored
         language: python
-        files: ^frontend/.*\.jsx?$
+        files: ^frontend/.*\.(jsx?|tsx?|mjs)$
 
       - id: prettier
         name: prettier
         entry: python scripts/run_tool.py prettier --write --ignore-unknown
         language: python
-        files: ^frontend/.*\.jsx?$
+        files: ^frontend/.*\.(jsx?|tsx?|mjs)$

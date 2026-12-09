@@ -10,7 +10,7 @@ const SRC = fileURLToPath(new URL('..', import.meta.url));
 
 const sources = readdirSync(SRC, { recursive: true })
   .map(String)
-  .filter((f) => /\.jsx?$/.test(f) && !/\.test\./.test(f));
+  .filter((f) => /\.(jsx?|tsx?)$/.test(f) && !/\.test\./.test(f) && !/\.d\.ts$/.test(f));
 
 const keyOf = (p) => p.key?.name ?? p.key?.value;
 
@@ -39,7 +39,10 @@ function blocks(node, found) {
 
 const all = sources.flatMap((file) => {
   const code = readFileSync(join(SRC, file), 'utf8');
-  return blocks(parseAst(code, { lang: 'jsx' }), []).map(({ node, props }) => ({
+  return blocks(
+    parseAst(code, { lang: file.endsWith('.tsx') ? 'tsx' : file.endsWith('.ts') ? 'ts' : 'jsx' }),
+    [],
+  ).map(({ node, props }) => ({
     where: `${relative('.', file)}:${code.slice(0, node.start).split('\n').length}`,
     props,
   }));

@@ -1,7 +1,16 @@
 // "2h ago" / "Just now" / "3d ago" style relative timestamps for notification lists.
-import { formatDayMonth } from './formatDate';
+import { formatDayMonth, type DateInput, type Lang } from './formatDate';
 
-const TEXT = {
+type Words = {
+  now: string;
+  s: (n: number) => string;
+  m: (n: number) => string;
+  h: (n: number) => string;
+  d: (n: number) => string;
+  w: (n: number) => string;
+};
+
+const TEXT: Record<'en' | 'si' | 'ta', Words> = {
   en: {
     now: 'Just now',
     s: (n) => `${n}s ago`,
@@ -29,11 +38,14 @@ const TEXT = {
 };
 
 // <html lang> always carries the language in use (see AppContext).
-export function relativeTime(isoString, lang = globalThis.document?.documentElement.lang) {
+export function relativeTime(
+  isoString: DateInput,
+  lang: Lang = globalThis.document?.documentElement.lang,
+): string {
   if (!isoString) return '';
-  const then = new Date(isoString).getTime();
+  const then = new Date(isoString as string | number | Date).getTime();
   if (Number.isNaN(then)) return '';
-  const t = TEXT[lang] || TEXT.en;
+  const t = TEXT[lang as keyof typeof TEXT] || TEXT.en;
   const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
 
   if (diffSec < 30) return t.now;

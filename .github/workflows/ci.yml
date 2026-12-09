@@ -61,6 +61,15 @@ jobs:
           npm ci
           npm run lint
           npm run format:check
+          npm run typecheck
+        working-directory: frontend
+
+      # The API types are generated from both services, so a changed endpoint or schema
+      # that was not regenerated fails here. Needs the backend environment from above.
+      - name: API types are up to date
+        run: |
+          npm run gen:api
+          git diff --exit-code -- src/types
         working-directory: frontend
 
   backend-tests:

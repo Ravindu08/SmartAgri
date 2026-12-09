@@ -1,5 +1,5 @@
 /**
- * Frontend unit tests — pure logic helpers from api.js
+ * Frontend unit tests — pure logic helpers from api.ts
  * Run with: npm run test (in frontend/)
  *
  * Uses Vitest in Node environment. No DOM or network calls needed.
@@ -8,15 +8,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 // ── localStorage stub (Node has no localStorage) ─────────────────────────────
-// Must be set before any test function runs. api.js only reads localStorage
+// Must be set before any test function runs. api.ts only reads localStorage
 // inside function bodies (not at module load), so this timing is safe.
-const _store = {};
+const _store: Record<string, string> = {};
 vi.stubGlobal('localStorage', {
-  getItem: (k) => _store[k] ?? null,
-  setItem: (k, v) => {
+  getItem: (k: string) => _store[k] ?? null,
+  setItem: (k: string, v: unknown) => {
     _store[k] = String(v);
   },
-  removeItem: (k) => {
+  removeItem: (k: string) => {
     delete _store[k];
   },
   clear: () => {
@@ -33,7 +33,7 @@ import {
   isDualRole,
   errorMessage,
   mustChangeFrom,
-} from './api.js';
+} from './api';
 
 beforeEach(() => localStorage.clear());
 
@@ -52,7 +52,7 @@ describe('getAuthSession', () => {
     localStorage.setItem('smartagri_user', JSON.stringify(u));
     const { token, user } = getAuthSession();
     expect(token).toBe('mytoken');
-    expect(user.email).toBe('lo@test.com');
+    expect(user?.email).toBe('lo@test.com');
   });
 });
 
@@ -60,15 +60,15 @@ describe('getAuthSession', () => {
 
 describe('saveAuthSession', () => {
   it('stores access token, refresh token, and user', () => {
-    const u = { id: 2, email: 'tr@test.com', role: 'Trader', roles: ['Trader'] };
+    const u = { id: 2, email: 'tr@test.com', role: 'Trader' as const, roles: ['Trader'] };
     saveAuthSession({ access_token: 'acc', refresh_token: 'ref', user: u });
     expect(localStorage.getItem('smartagri_token')).toBe('acc');
     expect(localStorage.getItem('smartagri_refresh')).toBe('ref');
-    expect(JSON.parse(localStorage.getItem('smartagri_user')).email).toBe('tr@test.com');
+    expect(JSON.parse(localStorage.getItem('smartagri_user') ?? '{}').email).toBe('tr@test.com');
   });
 
   it('skips refresh token when not provided', () => {
-    const u = { id: 3, email: 'x@x.com', role: 'Land Owner', roles: ['Land Owner'] };
+    const u = { id: 3, email: 'x@x.com', role: 'Land Owner' as const, roles: ['Land Owner'] };
     saveAuthSession({ access_token: 'acc2', user: u });
     expect(localStorage.getItem('smartagri_refresh')).toBeNull();
   });
@@ -176,7 +176,10 @@ describe('getAuthSession with damaged storage', () => {
 });
 
 describe('mustChangeFrom', () => {
-  const flagged = { access_token: 't', user: { role: 'Trader', must_change_password: true } };
+  const flagged = {
+    access_token: 't',
+    user: { role: 'Trader' as const, must_change_password: true },
+  };
 
   it('sends a flagged account away from the app but not from help or contact', () => {
     saveAuthSession(flagged);
@@ -189,7 +192,10 @@ describe('mustChangeFrom', () => {
 
   it('leaves everyone else alone', () => {
     expect(mustChangeFrom('/')).toBe(false);
-    saveAuthSession({ access_token: 't', user: { role: 'Trader', must_change_password: false } });
+    saveAuthSession({
+      access_token: 't',
+      user: { role: 'Trader' as const, must_change_password: false },
+    });
     expect(mustChangeFrom('/trader/dashboard')).toBe(false);
   });
 });

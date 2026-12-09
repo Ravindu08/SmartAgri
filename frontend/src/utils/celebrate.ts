@@ -8,7 +8,7 @@ const PARTICLES = 130;
 
 let running = false;
 
-export function celebrate() {
+export function celebrate(): void {
   if (typeof window === 'undefined' || running) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   running = true;
@@ -21,7 +21,14 @@ export function celebrate() {
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   document.body.appendChild(canvas);
-  const ctx = canvas.getContext('2d');
+  const context = canvas.getContext('2d');
+  if (!context) {
+    // No 2D canvas (very old browser): skip the effect instead of failing the page.
+    canvas.remove();
+    running = false;
+    return;
+  }
+  const ctx: CanvasRenderingContext2D = context;
   ctx.scale(dpr, dpr);
 
   // Two cannons, one from each lower corner, firing toward the middle.
@@ -35,7 +42,7 @@ export function celebrate() {
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       size: 5 + Math.random() * 6,
-      color: COLORS[i % COLORS.length],
+      color: COLORS[i % COLORS.length] ?? '#ffffff',
       spin: Math.random() * Math.PI,
       spinSpeed: (Math.random() - 0.5) * 0.35,
       round: Math.random() < 0.3,
@@ -43,7 +50,7 @@ export function celebrate() {
   });
 
   const start = performance.now();
-  function frame(now) {
+  function frame(now: number) {
     const t = (now - start) / DURATION_MS;
     ctx.clearRect(0, 0, w, h);
     if (t >= 1) {
