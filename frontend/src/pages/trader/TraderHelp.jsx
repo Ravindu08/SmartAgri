@@ -6,47 +6,84 @@ import { useHelpTour } from '../../components/tour/HelpProvider';
 const TRHS_TOUR_T = {
   en: {
     steps: [
-      { target: 'tr-help-search', title: 'Search for an answer', body: 'Type any keyword to filter the FAQ down to what you need.' },
+      {
+        target: 'tr-help-search',
+        title: 'Search for an answer',
+        body: 'Type any keyword to filter the FAQ down to what you need.',
+      },
       { target: 'tr-help-contact', title: 'Still stuck?', body: 'Email us and we will help you.' },
     ],
-    next: 'Next →', back: '← Back', skip: 'Skip tour', done: 'Got it', helpAria: 'Replay the guided tour', needHelp: 'Need Help',
+    next: 'Next →',
+    back: '← Back',
+    skip: 'Skip tour',
+    done: 'Got it',
+    helpAria: 'Replay the guided tour',
+    needHelp: 'Need Help',
   },
   si: {
     steps: [
-      { target: 'tr-help-search', title: 'පිළිතුරක් සොයන්න', body: 'ඔබට අවශ්‍ය දේට FAQ පෙරහන් කිරීමට ඕනෑම මූලපදයක් ටයිප් කරන්න.' },
-      { target: 'tr-help-contact', title: 'තවමත් අතරමං ද?', body: 'අපට ඊමේල් කරන්න, අපි ඔබට උදව් කරන්නෙමු.' },
+      {
+        target: 'tr-help-search',
+        title: 'පිළිතුරක් සොයන්න',
+        body: 'ඔබට අවශ්‍ය දේට FAQ පෙරහන් කිරීමට ඕනෑම මූලපදයක් ටයිප් කරන්න.',
+      },
+      {
+        target: 'tr-help-contact',
+        title: 'තවමත් අතරමං ද?',
+        body: 'අපට ඊමේල් කරන්න, අපි ඔබට උදව් කරන්නෙමු.',
+      },
     ],
-    next: 'ඊළඟට →', back: '← ආපසු', skip: 'මඟ හරින්න', done: 'තේරුණා', helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න', needHelp: 'උදව් අවශ්‍යද?',
+    next: 'ඊළඟට →',
+    back: '← ආපසු',
+    skip: 'මඟ හරින්න',
+    done: 'තේරුණා',
+    helpAria: 'මාර්ගෝපදේශය නැවත ධාවනය කරන්න',
+    needHelp: 'උදව් අවශ්‍යද?',
   },
   ta: {
     steps: [
-      { target: 'tr-help-search', title: 'பதிலைத் தேடுங்கள்', body: 'உங்களுக்குத் தேவையானதற்கு FAQ-ஐ வடிகட்ட எந்த முக்கிய வார்த்தையையும் தட்டச்சு செய்யுங்கள்.' },
-      { target: 'tr-help-contact', title: 'இன்னும் சிக்கலா?', body: 'எங்களுக்கு மின்னஞ்சல் அனுப்புங்கள், நாங்கள் உதவுகிறோம்.' },
+      {
+        target: 'tr-help-search',
+        title: 'பதிலைத் தேடுங்கள்',
+        body: 'உங்களுக்குத் தேவையானதற்கு FAQ-ஐ வடிகட்ட எந்த முக்கிய வார்த்தையையும் தட்டச்சு செய்யுங்கள்.',
+      },
+      {
+        target: 'tr-help-contact',
+        title: 'இன்னும் சிக்கலா?',
+        body: 'எங்களுக்கு மின்னஞ்சல் அனுப்புங்கள், நாங்கள் உதவுகிறோம்.',
+      },
     ],
-    next: 'அடுத்து →', back: '← பின்', skip: 'தவிர்', done: 'சரி', helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு', needHelp: 'உதவி வேண்டுமா?',
+    next: 'அடுத்து →',
+    back: '← பின்',
+    skip: 'தவிர்',
+    done: 'சரி',
+    helpAria: 'வழிகாட்டலை மீண்டும் இயக்கு',
+    needHelp: 'உதவி வேண்டுமா?',
   },
 };
 
 export default function TraderHelp() {
-  const { lang }   = useApp();
-  const t          = LAND_T[lang] || LAND_T.en;
+  const { lang } = useApp();
+  const t = LAND_T[lang] || LAND_T.en;
   const trhsTourT = TRHS_TOUR_T[lang] || TRHS_TOUR_T.en;
   useHelpTour(trhsTourT);
-  const faqs       = TRADER_HELP_FAQS[lang] || TRADER_HELP_FAQS.en;
-  const channels   = HELP_CONTACT_CHANNELS[lang] || HELP_CONTACT_CHANNELS.en;
+  const faqs = TRADER_HELP_FAQS[lang] || TRADER_HELP_FAQS.en;
+  const channels = HELP_CONTACT_CHANNELS[lang] || HELP_CONTACT_CHANNELS.en;
   const [openFaq, setOpenFaq] = useState(null);
-  const [search,  setSearch]  = useState('');
+  const [search, setSearch] = useState('');
 
-  const toggle   = key => setOpenFaq(prev => prev === key ? null : key);
-  const filtered = faqs.map(cat => ({
-    ...cat,
-    items: cat.items.filter(
-      item =>
-        !search ||
-        item.q.toLowerCase().includes(search.toLowerCase()) ||
-        item.a.toLowerCase().includes(search.toLowerCase()),
-    ),
-  })).filter(cat => cat.items.length > 0);
+  const toggle = (key) => setOpenFaq((prev) => (prev === key ? null : key));
+  const filtered = faqs
+    .map((cat) => ({
+      ...cat,
+      items: cat.items.filter(
+        (item) =>
+          !search ||
+          item.q.toLowerCase().includes(search.toLowerCase()) ||
+          item.a.toLowerCase().includes(search.toLowerCase()),
+      ),
+    }))
+    .filter((cat) => cat.items.length > 0);
 
   return (
     <section className="help-page">
@@ -58,18 +95,22 @@ export default function TraderHelp() {
           type="text"
           placeholder={t.helpSearchPh}
           value={search}
-          onChange={e => setSearch(e.target.value)}
+          onChange={(e) => setSearch(e.target.value)}
           data-tour="tr-help-search"
         />
       </div>
 
       <div className="help-quicklinks" data-tour="tr-help-quicklinks">
-        {faqs.map(cat => (
+        {faqs.map((cat) => (
           <button
             key={cat.id}
             className="help-quicklink"
             type="button"
-            onClick={() => document.getElementById(`help-cat-${cat.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            onClick={() =>
+              document
+                .getElementById(`help-cat-${cat.id}`)
+                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
           >
             <span>{cat.icon}</span>
             <span>{cat.category}</span>
@@ -82,14 +123,19 @@ export default function TraderHelp() {
           <div className="help-no-results">{t.helpNoResults(search)}</div>
         ) : (
           filtered.map((cat, ci) => (
-            <div key={cat.id} id={`help-cat-${cat.id}`} className="help-faq-category" data-tour={ci === 0 ? 'tr-help-faq-first' : undefined}>
+            <div
+              key={cat.id}
+              id={`help-cat-${cat.id}`}
+              className="help-faq-category"
+              data-tour={ci === 0 ? 'tr-help-faq-first' : undefined}
+            >
               <div className="help-faq-cat-header">
                 <span>{cat.icon}</span>
                 <h2>{cat.category}</h2>
               </div>
               <div className="help-faq-list">
                 {cat.items.map((item, i) => {
-                  const key  = `${cat.id}-${i}`;
+                  const key = `${cat.id}-${i}`;
                   const open = openFaq === key;
                   return (
                     <div key={key} className={`help-faq-item${open ? ' open' : ''}`}>
@@ -111,7 +157,7 @@ export default function TraderHelp() {
         <h2>{t.helpContactTitle}</h2>
         <p className="help-contact-sub">{t.helpContactSub}</p>
         <div className="help-contact-grid">
-          {channels.map(ch => (
+          {channels.map((ch) => (
             <div key={ch.label} className="help-contact-card">
               <span className="help-contact-icon">{ch.icon}</span>
               <div>
@@ -127,12 +173,20 @@ export default function TraderHelp() {
       <div className="help-sysinfo">
         <h3>{t.helpSysInfoTitle}</h3>
         <div className="help-sysinfo-grid">
-          <div><span>{t.helpSysInfoPlatform}</span><strong>SmartAgri Web v1.0</strong></div>
-          <div><span>{t.helpSysInfoWeather}</span><strong>Open-Meteo (open-meteo.com)</strong></div>
-          <div><span>{t.helpSysInfoML}</span><strong>FastAPI + Scikit-learn</strong></div>
+          <div>
+            <span>{t.helpSysInfoPlatform}</span>
+            <strong>SmartAgri Web v1.0</strong>
+          </div>
+          <div>
+            <span>{t.helpSysInfoWeather}</span>
+            <strong>Open-Meteo (open-meteo.com)</strong>
+          </div>
+          <div>
+            <span>{t.helpSysInfoML}</span>
+            <strong>FastAPI + Scikit-learn</strong>
+          </div>
         </div>
       </div>
-
     </section>
   );
 }

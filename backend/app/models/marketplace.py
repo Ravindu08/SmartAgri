@@ -3,7 +3,8 @@ from enum import Enum
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Float, Integer, String, Text
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -157,11 +158,13 @@ class MarketplaceOrder(Base):
 
     # Phone numbers are only shared once the seller has confirmed the order —
     # a Pending/Rejected/Cancelled request shouldn't leak either side's contact info.
-    _PHONE_VISIBLE_STATUSES = frozenset({
-        MarketplaceOrderStatus.CONFIRMED,
-        MarketplaceOrderStatus.DELIVERED,
-        MarketplaceOrderStatus.COMPLETED,
-    })
+    _PHONE_VISIBLE_STATUSES = frozenset(
+        {
+            MarketplaceOrderStatus.CONFIRMED,
+            MarketplaceOrderStatus.DELIVERED,
+            MarketplaceOrderStatus.COMPLETED,
+        }
+    )
 
     @property
     def buyer_phone(self) -> Optional[str]:
@@ -185,6 +188,7 @@ class MarketplaceNegotiationMessage(Base):
     counter_offer_price stay as the *current* offer snapshot (used by
     update_order_status when confirming), but every message that was ever
     sent is preserved here instead of being overwritten."""
+
     __tablename__ = "marketplace_negotiation_messages"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

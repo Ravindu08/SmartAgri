@@ -1,7 +1,7 @@
 """In-memory caches for predictions and weather."""
+
 import hashlib
 import json
-
 
 # ── Prediction cache ──────────────────────────────────────────────────────────
 _prediction_cache: dict = {}
@@ -25,4 +25,4 @@ def _set_cached(key: str, value):
 # Raw Open-Meteo responses, keyed by the request URLs. Weather does not change
 # minute to minute, and without this every page view made two upstream calls.
 WEATHER_CACHE_SECONDS = 600
-_weather_cache: dict = {}   # (forecast_url, archive_url) -> (fetched_at, forecast_raw, archive_raw)
+_weather_cache: dict = {}  # (forecast_url, archive_url) -> (fetched_at, forecast_raw, archive_raw)

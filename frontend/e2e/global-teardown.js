@@ -15,10 +15,13 @@ export default async function globalTeardown() {
   for (const key of ['owner', 'trader', 'dual', 'spare', 'flagged', 'imported']) {
     const account = run[key];
     if (!account) continue;
-    const { status } = await api('DELETE', `/api/admin/users/${account.id}`, { token: run.admin.access_token });
+    const { status } = await api('DELETE', `/api/admin/users/${account.id}`, {
+      token: run.admin.access_token,
+    });
     if (status !== 204 && status !== 404) problems.push(`${account.email}: ${status}`);
   }
   rmSync(RUN_FILE);
-  if (problems.length) throw new Error(`Could not delete every e2e account: ${problems.join(', ')}`);
+  if (problems.length)
+    throw new Error(`Could not delete every e2e account: ${problems.join(', ')}`);
   console.log(`deleted the accounts of run ${run.runId}`);
 }

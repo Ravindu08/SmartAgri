@@ -13,14 +13,16 @@ import json
 import os
 import sys
 import time
-import anthropic
 from pathlib import Path
+
+import anthropic
 
 GUIDANCE_PATH = Path(__file__).parent / "models/crop_guidance.json"
 MODEL = "claude-haiku-4-5-20251001"
 
 
 # ── Extract all translatable text fields from one crop ─────────────────────
+
 
 def extract_texts(crop_data: dict) -> dict:
     texts = {}
@@ -32,70 +34,80 @@ def extract_texts(crop_data: dict) -> dict:
     for stage in crop_data.get("stages", []):
         s = {"description": stage.get("description", ""), "activities": []}
         for act in stage.get("activities", []):
-            s["activities"].append({
-                "title":       act.get("title", ""),
-                "description": act.get("description", ""),
-                "why":         act.get("why", ""),
-            })
+            s["activities"].append(
+                {
+                    "title": act.get("title", ""),
+                    "description": act.get("description", ""),
+                    "why": act.get("why", ""),
+                }
+            )
         texts["stages"].append(s)
 
     texts["fertilization"] = []
     for fert in crop_data.get("fertilization", []):
         f = {"why": fert.get("why", ""), "applications": []}
         for app in fert.get("applications", []):
-            f["applications"].append({
-                "material": app.get("material", ""),
-                "rate":     app.get("rate", ""),
-                "method":   app.get("method", ""),
-            })
+            f["applications"].append(
+                {
+                    "material": app.get("material", ""),
+                    "rate": app.get("rate", ""),
+                    "method": app.get("method", ""),
+                }
+            )
         texts["fertilization"].append(f)
 
     irr = crop_data.get("irrigation", {})
     texts["irrigation"] = {
-        "frequency":           irr.get("frequency", ""),
-        "method":              irr.get("method", ""),
-        "water_stress_signs":  irr.get("water_stress_signs", []),
+        "frequency": irr.get("frequency", ""),
+        "method": irr.get("method", ""),
+        "water_stress_signs": irr.get("water_stress_signs", []),
         "over_watering_signs": irr.get("over_watering_signs", []),
-        "notes":               irr.get("notes", ""),
+        "notes": irr.get("notes", ""),
         "critical_stages_text": " · ".join(irr.get("critical_stages", [])),
     }
 
     texts["diseases"] = []
     for d in crop_data.get("diseases", []):
-        texts["diseases"].append({
-            "name":                 d.get("name", ""),
-            "cause":                d.get("cause", ""),
-            "symptoms":             d.get("symptoms", ""),
-            "favorable_conditions": d.get("favorable_conditions", ""),
-            "prevention":           d.get("prevention", ""),
-            "treatment":            d.get("treatment", ""),
-        })
+        texts["diseases"].append(
+            {
+                "name": d.get("name", ""),
+                "cause": d.get("cause", ""),
+                "symptoms": d.get("symptoms", ""),
+                "favorable_conditions": d.get("favorable_conditions", ""),
+                "prevention": d.get("prevention", ""),
+                "treatment": d.get("treatment", ""),
+            }
+        )
 
     texts["pests"] = []
     for p in crop_data.get("pests", []):
-        texts["pests"].append({
-            "name":           p.get("name", ""),
-            "damage":         p.get("damage", ""),
-            "identification": p.get("identification", ""),
-            "prevention":     p.get("prevention", ""),
-            "treatment":      p.get("treatment", ""),
-        })
+        texts["pests"].append(
+            {
+                "name": p.get("name", ""),
+                "damage": p.get("damage", ""),
+                "identification": p.get("identification", ""),
+                "prevention": p.get("prevention", ""),
+                "treatment": p.get("treatment", ""),
+            }
+        )
 
     texts["risks"] = []
     for r in crop_data.get("risks", []):
-        texts["risks"].append({
-            "name":       r.get("name", ""),
-            "description":r.get("description", ""),
-            "signs":      r.get("signs", ""),
-            "mitigation": r.get("mitigation", ""),
-        })
+        texts["risks"].append(
+            {
+                "name": r.get("name", ""),
+                "description": r.get("description", ""),
+                "signs": r.get("signs", ""),
+                "mitigation": r.get("mitigation", ""),
+            }
+        )
 
     h = crop_data.get("harvest", {})
     texts["harvest"] = {
-        "method":       h.get("method", ""),
-        "frequency":    h.get("frequency", ""),
+        "method": h.get("method", ""),
+        "frequency": h.get("frequency", ""),
         "post_harvest": h.get("post_harvest", ""),
-        "indicators":   h.get("indicators", []),
+        "indicators": h.get("indicators", []),
     }
 
     return texts
@@ -103,9 +115,11 @@ def extract_texts(crop_data: dict) -> dict:
 
 # ── Merge translated texts back into crop data ──────────────────────────────
 
+
 def _set(obj: dict, key: str, val, suffix: str):
     if val:
         obj[f"{key}_{suffix}"] = val
+
 
 def merge_translations(crop_data: dict, si: dict, ta: dict) -> dict:
     for lang, t in (("si", si), ("ta", ta)):
@@ -136,7 +150,14 @@ def merge_translations(crop_data: dict, si: dict, ta: dict) -> dict:
 
         for i, d in enumerate(crop_data.get("diseases", [])):
             td = t.get("diseases", [])[i] if i < len(t.get("diseases", [])) else {}
-            for f in ("name", "cause", "symptoms", "favorable_conditions", "prevention", "treatment"):
+            for f in (
+                "name",
+                "cause",
+                "symptoms",
+                "favorable_conditions",
+                "prevention",
+                "treatment",
+            ):
                 _set(d, f, td.get(f), lang)
 
         for i, p in enumerate(crop_data.get("pests", [])):
@@ -159,6 +180,7 @@ def merge_translations(crop_data: dict, si: dict, ta: dict) -> dict:
 
 
 # ── Call Claude API to translate one crop ───────────────────────────────────
+
 
 def translate_crop(client: anthropic.Anthropic, crop_name: str, crop_data: dict):
     texts = extract_texts(crop_data)
@@ -200,6 +222,7 @@ Input:
 
 # ── Main ────────────────────────────────────────────────────────────────────
 
+
 def main():
     api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
     if not api_key:
@@ -223,10 +246,10 @@ def main():
     for i, crop_name in enumerate(crops):
         # Skip crops already translated
         if data[crop_name].get("overview_si"):
-            print(f"[{i+1}/{len(crops)}] {crop_name} — already translated, skipping.")
+            print(f"[{i + 1}/{len(crops)}] {crop_name} — already translated, skipping.")
             continue
 
-        print(f"[{i+1}/{len(crops)}] {crop_name}...", end=" ", flush=True)
+        print(f"[{i + 1}/{len(crops)}] {crop_name}...", end=" ", flush=True)
         try:
             si_texts, ta_texts = translate_crop(client, crop_name, data[crop_name])
             data[crop_name] = merge_translations(data[crop_name], si_texts, ta_texts)
@@ -241,7 +264,7 @@ def main():
         with open(GUIDANCE_PATH, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-        time.sleep(0.5)   # small delay to stay within rate limits
+        time.sleep(0.5)  # small delay to stay within rate limits
 
     print("\n--- Done ---")
     if failed:

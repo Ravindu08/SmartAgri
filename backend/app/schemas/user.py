@@ -1,7 +1,6 @@
+import re
 from datetime import datetime
 from typing import Optional
-
-import re
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -47,5 +46,3 @@ class UserUpdate(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str
     new_password: str = Field(min_length=8, max_length=255)
-
-

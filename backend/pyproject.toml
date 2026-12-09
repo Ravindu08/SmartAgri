@@ -31,10 +31,33 @@ dependencies = [
 # Tests and training only; the Docker image leaves these out.
 [dependency-groups]
 dev = [
+    "import-linter==2.17",
     "pandas==3.0.2",
+    "pre-commit==4.7.0",
     "pytest==9.0.3",
     "pytest-cov==7.1.0",
+    "ruff==0.17.6",
 ]
 
 [tool.uv]
 package = false
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+# E501 is left to the formatter; B008 is how FastAPI declares Depends().
+select = ["E4", "E7", "E9", "F", "I", "B"]
+ignore = ["B008"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "ml_service"]
+# The alembic/ folder holds our migrations; the "alembic" import is the library.
+known-third-party = ["alembic"]
+
+# These set up the environment or the import path before importing the app.
+[tool.ruff.lint.per-file-ignores]
+"app/main.py" = ["E402"]
+"ml_service/cultivation/routes.py" = ["E402"]
+"tests/conftest.py" = ["E402"]

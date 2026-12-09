@@ -6,6 +6,7 @@ Run with: pytest backend/tests/test_ml_endpoints.py -v
 crop_guidance.json is committed to git, so these run in CI even though the
 754 MB model file is not. Open-Meteo is mocked, so no network access is needed.
 """
+
 from datetime import date, timedelta
 
 import httpx
@@ -38,6 +39,7 @@ def _fixed_today(monkeypatch, y, m, d):
         @classmethod
         def today(cls):
             return cls(y, m, d)
+
     monkeypatch.setattr(weather_season, "_date", _FixedDate)
 
 
@@ -64,9 +66,15 @@ def test_guidance_unknown_crop_404():
 
 # ── Cultivation tracker ───────────────────────────────────────────────────────
 def _start(planting_date="2026-06-01"):
-    return client.post("/cultivation", json={
-        "user_id": USER, "crop": CROP, "planting_date": planting_date, "district": "Kandy",
-    })
+    return client.post(
+        "/cultivation",
+        json={
+            "user_id": USER,
+            "crop": CROP,
+            "planting_date": planting_date,
+            "district": "Kandy",
+        },
+    )
 
 
 def test_cultivation_start_generates_tasks(memory_store):
@@ -104,7 +112,9 @@ def test_localize_task_leaves_unknown_text_english():
 
 
 def test_cultivation_unknown_crop_404(memory_store):
-    r = client.post("/cultivation", json={"user_id": USER, "crop": "NotACrop", "planting_date": "2026-06-01"})
+    r = client.post(
+        "/cultivation", json={"user_id": USER, "crop": "NotACrop", "planting_date": "2026-06-01"}
+    )
     assert r.status_code == 404
 
 
@@ -145,18 +155,31 @@ def test_cultivation_abandon(memory_store):
 
 # ── Weather ───────────────────────────────────────────────────────────────────
 FORECAST = {
-    "current": {"temperature_2m": 30.0, "relative_humidity_2m": 85, "wind_speed_10m": 12,
-                "precipitation": 0.0, "weather_code": 2},
+    "current": {
+        "temperature_2m": 30.0,
+        "relative_humidity_2m": 85,
+        "wind_speed_10m": 12,
+        "precipitation": 0.0,
+        "weather_code": 2,
+    },
     "daily": {
         "time": ["2026-09-17", "2026-09-18"],
-        "temperature_2m_max": [32, 31], "temperature_2m_min": [24, 23],
-        "precipitation_sum": [2.0, 12.0], "precipitation_probability_max": [20, 80],
-        "weather_code": [2, 63], "wind_speed_10m_max": [15, 18], "relative_humidity_2m_max": [85, 90],
+        "temperature_2m_max": [32, 31],
+        "temperature_2m_min": [24, 23],
+        "precipitation_sum": [2.0, 12.0],
+        "precipitation_probability_max": [20, 80],
+        "weather_code": [2, 63],
+        "wind_speed_10m_max": [15, 18],
+        "relative_humidity_2m_max": [85, 90],
     },
 }
-ARCHIVE = {"daily": {"precipitation_sum": [10.0, None, 5.5],
-                     "temperature_2m_mean": [27.0, 28.0, 29.0],
-                     "relative_humidity_2m_mean": [80.0, 82.0, 84.0]}}
+ARCHIVE = {
+    "daily": {
+        "precipitation_sum": [10.0, None, 5.5],
+        "temperature_2m_mean": [27.0, 28.0, 29.0],
+        "relative_humidity_2m_mean": [80.0, 82.0, 84.0],
+    }
+}
 
 
 @pytest.fixture(autouse=True)
@@ -169,13 +192,16 @@ def test_weather_invalid_district_400():
 
 
 def test_weather_invalid_season_400():
-    assert client.get("/weather", params={"district": "Kandy", "season": "Winter"}).status_code == 400
+    assert (
+        client.get("/weather", params={"district": "Kandy", "season": "Winter"}).status_code == 400
+    )
 
 
 def test_weather_parses_open_meteo(monkeypatch):
     async def fake_get(self, url, *args, **kwargs):
         body = ARCHIVE if "archive-api" in url else FORECAST
         return httpx.Response(200, json=body, request=httpx.Request("GET", url))
+
     monkeypatch.setattr(httpx.AsyncClient, "get", fake_get)
 
     r = client.get("/weather", params={"district": "Kandy", "season": "Yala"})
@@ -184,12 +210,12 @@ def test_weather_parses_open_meteo(monkeypatch):
     assert d["current"]["temperature"] == 30.0
     assert len(d["forecast"]) == 2
     assert d["season_name"] == "Yala"
-    assert d["season_actual_mm"] == 15.5          # None values skipped
+    assert d["season_actual_mm"] == 15.5  # None values skipped
     assert d["season_avg_temp"] == 28.0
     assert d["seasonal_rainfall"]["Yala"] == 700  # Kandy lookup table
     titles = [a["title"] for a in d["advice"]]
     assert _ADVICE_TEXT["avoid_chem_rain"]["en"]["title"] in titles  # 12 mm tomorrow
-    assert _ADVICE_TEXT["disease_risk"]["en"]["title"] in titles     # humidity 85%
+    assert _ADVICE_TEXT["disease_risk"]["en"]["title"] in titles  # humidity 85%
 
 
 def test_weather_second_request_is_served_from_cache(monkeypatch):
@@ -199,6 +225,7 @@ def test_weather_second_request_is_served_from_cache(monkeypatch):
         calls.append(url)
         body = ARCHIVE if "archive-api" in url else FORECAST
         return httpx.Response(200, json=body, request=httpx.Request("GET", url))
+
     monkeypatch.setattr(httpx.AsyncClient, "get", fake_get)
 
     first = client.get("/weather", params={"district": "Kandy", "season": "Yala"})
@@ -215,31 +242,43 @@ def test_weather_second_request_is_served_from_cache(monkeypatch):
 def test_weather_upstream_error_502(monkeypatch):
     async def fake_get(self, url, *args, **kwargs):
         return httpx.Response(500, text="down", request=httpx.Request("GET", url))
+
     monkeypatch.setattr(httpx.AsyncClient, "get", fake_get)
     assert client.get("/weather", params={"district": "Kandy"}).status_code == 502
 
 
 # ── Rule-based helpers ────────────────────────────────────────────────────────
 def _advice_keys(**kw):
-    args = dict(temp=25, humidity=60, wind_kph=10, rain_today_mm=5, rain_tomorrow_mm=0,
-                weather_code=2, precip_prob_tomorrow=0, rain_today_total=10)
+    args = dict(
+        temp=25,
+        humidity=60,
+        wind_kph=10,
+        rain_today_mm=5,
+        rain_tomorrow_mm=0,
+        weather_code=2,
+        precip_prob_tomorrow=0,
+        rain_today_total=10,
+    )
     args.update(kw)
     titles = {a["title"] for a in _agricultural_advice(**args)}
     return {k for k, v in _ADVICE_TEXT.items() if v["en"]["title"] in titles}
 
 
-@pytest.mark.parametrize("kw, expected", [
-    ({"rain_tomorrow_mm": 5},        "avoid_chem_rain"),
-    ({"rain_today_total": 61},       "fert_wet"),
-    ({"rain_today_total": 30},       "fert_good"),
-    ({"rain_today_total": 4},        "fert_dry"),
-    ({"humidity": 81},               "disease_risk"),
-    ({"temp": 36},                   "increase_irr"),
-    ({"temp": 14},                   "cold_stress"),
-    ({"wind_kph": 31},               "avoid_spray"),
-    ({"weather_code": 95},           "thunderstorm"),
-    ({},                             "normal"),
-])
+@pytest.mark.parametrize(
+    "kw, expected",
+    [
+        ({"rain_tomorrow_mm": 5}, "avoid_chem_rain"),
+        ({"rain_today_total": 61}, "fert_wet"),
+        ({"rain_today_total": 30}, "fert_good"),
+        ({"rain_today_total": 4}, "fert_dry"),
+        ({"humidity": 81}, "disease_risk"),
+        ({"temp": 36}, "increase_irr"),
+        ({"temp": 14}, "cold_stress"),
+        ({"wind_kph": 31}, "avoid_spray"),
+        ({"weather_code": 95}, "thunderstorm"),
+        ({}, "normal"),
+    ],
+)
 def test_agricultural_advice_thresholds(kw, expected):
     assert expected in _advice_keys(**kw)
 

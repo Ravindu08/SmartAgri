@@ -1,9 +1,10 @@
 """Crop guidance text and its Sinhala and Tamil forms."""
-from typing import Optional
+
 import json
 import logging
-from ml_service.config import MODELS_DIR
+from typing import Optional
 
+from ml_service.config import MODELS_DIR
 
 logger = logging.getLogger("smartagri")
 
@@ -47,7 +48,7 @@ _guidance_text_index = _build_guidance_text_index(crop_guidance_db, {})
 
 # Labels for the task titles _gen_cultivation_tasks composes itself.
 _TASK_TITLE_LABELS = {
-    "fertilize":  {"si": "පොහොර යොදන්න", "ta": "உரமிடுங்கள்"},
+    "fertilize": {"si": "පොහොර යොදන්න", "ta": "உரமிடுங்கள்"},
     "irrigation": {"si": "ජලසම්පාදන පරීක්ෂාව", "ta": "நீர்ப்பாசனச் சோதனை"},
     "Fertilization": {"si": "පොහොර යෙදීම", "ta": "உரமிடல்"},
 }
@@ -57,16 +58,17 @@ _IRRIG_TITLE_PREFIX = "Irrigation check — "
 
 def _localize_task(task: dict) -> dict:
     """Add title/description/why/stage_name `_si` and `_ta` fields to a task dict (in place)."""
+
     def tr(text: str, lang: str) -> Optional[str]:
         return (_guidance_text_index.get(text) or {}).get(lang) or None
 
     title = task.get("title") or ""
     for lang in ("si", "ta"):
         if title.startswith(_FERT_TITLE_PREFIX):
-            part = title[len(_FERT_TITLE_PREFIX):]
+            part = title[len(_FERT_TITLE_PREFIX) :]
             loc_title = f"{_TASK_TITLE_LABELS['fertilize'][lang]}: {tr(part, lang) or part}"
         elif title.startswith(_IRRIG_TITLE_PREFIX):
-            part = title[len(_IRRIG_TITLE_PREFIX):]
+            part = title[len(_IRRIG_TITLE_PREFIX) :]
             loc_title = f"{_TASK_TITLE_LABELS['irrigation'][lang]} — {tr(part, lang) or part}"
         else:
             loc_title = tr(title, lang)
@@ -81,5 +83,6 @@ def _localize_task(task: dict) -> dict:
             if loc:
                 task[f"{key}_{lang}"] = loc
     return task
+
 
 # Pre-compute feature sets for O(1) column lookup during inference

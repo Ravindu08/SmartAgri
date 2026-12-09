@@ -1,9 +1,11 @@
 """POST /predict/full."""
-from fastapi import APIRouter
-from fastapi import HTTPException
+
 import logging
+
 import numpy as np
-from ml_service.schemas import CropPrediction, FullModeRequest, PredictionResponse, SuccessResponse
+from fastapi import APIRouter, HTTPException
+
+from ml_service.cache import _cache_key, _get_cached, _set_cached
 from ml_service.predict.features import (
     _apply_temperature,
     _build_full_input,
@@ -11,7 +13,6 @@ from ml_service.predict.features import (
     _get_calendar,
     _get_crop_info,
 )
-from ml_service.cache import _cache_key, _get_cached, _set_cached
 from ml_service.predict.model import (
     _cal_T,
     _xai_rf_model,
@@ -26,7 +27,7 @@ from ml_service.predict.xai import (
     generate_xai_summary,
     get_feature_contributions,
 )
-
+from ml_service.schemas import CropPrediction, FullModeRequest, PredictionResponse, SuccessResponse
 
 logger = logging.getLogger("smartagri")
 
@@ -50,9 +51,9 @@ async def predict_full(request: FullModeRequest):
 
         input_arr = _build_full_input(data, full_model_info["feature_columns"])
 
-        proba_raw      = full_model.predict_proba(input_arr)[0]
-        proba          = _apply_temperature(proba_raw, _cal_T)
-        pred_idx       = int(np.argmax(proba))
+        proba_raw = full_model.predict_proba(input_arr)[0]
+        proba = _apply_temperature(proba_raw, _cal_T)
+        pred_idx = int(np.argmax(proba))
         predicted_crop = full_label_enc.inverse_transform([pred_idx])[0]
         top3_crops, top3_conf = _build_top3(proba, full_label_enc)
         low_conf = bool(float(top3_conf[0]) < 0.60)
@@ -60,11 +61,14 @@ async def predict_full(request: FullModeRequest):
         ci = crop_info_db.get(predicted_crop)
 
         raw_contribs = get_feature_contributions(
-            _xai_rf_model, input_arr, pred_idx,
-            full_model_info["feature_columns"], top_n=6,
+            _xai_rf_model,
+            input_arr,
+            pred_idx,
+            full_model_info["feature_columns"],
+            top_n=6,
         )
-        xai_features  = build_xai_features(raw_contribs, data, ci)
-        xai_summary   = generate_xai_summary(xai_features, predicted_crop, data)
+        xai_features = build_xai_features(raw_contribs, data, ci)
+        xai_summary = generate_xai_summary(xai_features, predicted_crop, data)
         warnings_list = check_warnings(data)
 
         top3_out = [
@@ -78,22 +82,27 @@ async def predict_full(request: FullModeRequest):
             f"{data['Humidity']}% humidity · {data['Irrigation']} · {data['Season']}",
         ]
 
-        result = SuccessResponse(success=True, data=PredictionResponse(
-            mode="full",
-            recommended_crop=predicted_crop,
-            confidence=float(top3_conf[0]),
-            low_confidence=low_conf,
-            top_3=top3_out,
-            explanations=expl,
-            xai_features=xai_features,
-            xai_is_global=False,
-            xai_summary=xai_summary,
-            warnings=warnings_list,
-            planting_calendar=_get_calendar(data["Season"], predicted_crop),
-            crop_info=_get_crop_info(predicted_crop),
-        ))
+        result = SuccessResponse(
+            success=True,
+            data=PredictionResponse(
+                mode="full",
+                recommended_crop=predicted_crop,
+                confidence=float(top3_conf[0]),
+                low_confidence=low_conf,
+                top_3=top3_out,
+                explanations=expl,
+                xai_features=xai_features,
+                xai_is_global=False,
+                xai_summary=xai_summary,
+                warnings=warnings_list,
+                planting_calendar=_get_calendar(data["Season"], predicted_crop),
+                crop_info=_get_crop_info(predicted_crop),
+            ),
+        )
         _set_cached(cache_key, result)
-        logger.info("full result | crop=%s conf=%.2f low=%s", predicted_crop, float(top3_conf[0]), low_conf)
+        logger.info(
+            "full result | crop=%s conf=%.2f low=%s", predicted_crop, float(top3_conf[0]), low_conf
+        )
         return result
 
     except HTTPException:

@@ -14,7 +14,9 @@ let _refreshPromise = null;
 
 function _refreshOnce() {
   if (!_refreshPromise) {
-    _refreshPromise = _doRefresh().finally(() => { _refreshPromise = null; });
+    _refreshPromise = _doRefresh().finally(() => {
+      _refreshPromise = null;
+    });
   }
   return _refreshPromise;
 }
@@ -44,14 +46,19 @@ export function errorMessage(detail, fallback = 'Request failed') {
   if (!detail) return fallback;
   if (typeof detail === 'string') return detail;
   if (Array.isArray(detail)) {
-    const parts = detail.map((item) => {
-      if (typeof item === 'string') return item;
-      const field = Array.isArray(item?.loc)
-        ? item.loc.filter((p) => !['body', 'query', 'path'].includes(p)).join('.').replace(/_/g, ' ')
-        : '';
-      const msg = String(item?.msg ?? '').replace(/^Value error, /, '');
-      return field ? `${field}: ${msg}` : msg;
-    }).filter(Boolean);
+    const parts = detail
+      .map((item) => {
+        if (typeof item === 'string') return item;
+        const field = Array.isArray(item?.loc)
+          ? item.loc
+              .filter((p) => !['body', 'query', 'path'].includes(p))
+              .join('.')
+              .replace(/_/g, ' ')
+          : '';
+        const msg = String(item?.msg ?? '').replace(/^Value error, /, '');
+        return field ? `${field}: ${msg}` : msg;
+      })
+      .filter(Boolean);
     return parts.length ? parts.join('; ') : fallback;
   }
   return JSON.stringify(detail);
@@ -157,18 +164,28 @@ export function isDualRole() {
   return getUserRoles().length > 1;
 }
 
-export const CHANGE_PASSWORD_PATH = '/change-password';  // allow-secret
+export const CHANGE_PASSWORD_PATH = '/change-password'; // allow-secret
 
 // The pages an account that must change its password may still open: the
 // change itself, help, contact, and the signed-out account pages.
-const OPEN_PATHS = [CHANGE_PASSWORD_PATH, '/help', '/contact', '/login', '/register',
-  '/verify-code', '/forgot-password', '/reset-password'];
+const OPEN_PATHS = [
+  CHANGE_PASSWORD_PATH,
+  '/help',
+  '/contact',
+  '/login',
+  '/register',
+  '/verify-code',
+  '/forgot-password',
+  '/reset-password',
+];
 
 // True when this page has to send the signed-in person to the password change.
 export function mustChangeFrom(pathname) {
   const { token, user } = getAuthSession();
-  return Boolean(token && user?.must_change_password)
-    && !OPEN_PATHS.includes(pathname.replace(/\/+$/, '').toLowerCase());
+  return (
+    Boolean(token && user?.must_change_password) &&
+    !OPEN_PATHS.includes(pathname.replace(/\/+$/, '').toLowerCase())
+  );
 }
 
 export function registerUser(payload) {
@@ -180,7 +197,9 @@ export function loginUser(payload) {
 }
 
 export function resendVerificationEmail(email) {
-  return request(`/auth/resend-verification?email=${encodeURIComponent(email)}`, { method: 'POST' });
+  return request(`/auth/resend-verification?email=${encodeURIComponent(email)}`, {
+    method: 'POST',
+  });
 }
 
 export function verifyEmail(email, code) {
@@ -195,7 +214,10 @@ export function forgotPassword(email) {
 }
 
 export function resetPassword(token, new_password) {
-  return request('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, new_password }) });
+  return request('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, new_password }),
+  });
 }
 
 export function updateUserProfile(payload) {
@@ -240,12 +262,13 @@ export function markAllNotificationsRead() {
 
 // ── Admin exports ─────────────────────────────────────────────────────────────
 export async function downloadAdminCSV(type) {
-  const download = () => fetch(`${API_BASE_URL}/api/admin/export/${type}.csv`, {
-    headers: { Authorization: `Bearer ${getAuthSession().token}` },
-  });
+  const download = () =>
+    fetch(`${API_BASE_URL}/api/admin/export/${type}.csv`, {
+      headers: { Authorization: `Bearer ${getAuthSession().token}` },
+    });
   let response = await download();
   // An export is often the first click after the page has sat open for a while.
-  if (response.status === 401 && await _refreshOnce()) response = await download();
+  if (response.status === 401 && (await _refreshOnce())) response = await download();
   if (!response.ok) throw new Error('Export failed');
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);

@@ -2,9 +2,30 @@
 import { formatDayMonth } from './formatDate';
 
 const TEXT = {
-  en: { now: 'Just now', s: n => `${n}s ago`, m: n => `${n}m ago`, h: n => `${n}h ago`, d: n => `${n}d ago`, w: n => `${n}w ago` },
-  si: { now: 'දැන්', s: n => `තත්පර ${n}කට පෙර`, m: n => `මිනිත්තු ${n}කට පෙර`, h: n => `පැය ${n}කට පෙර`, d: n => `දින ${n}කට පෙර`, w: n => `සති ${n}කට පෙර` },
-  ta: { now: 'இப்போது', s: n => `${n} வினாடி முன்`, m: n => `${n} நிமிடம் முன்`, h: n => `${n} மணி முன்`, d: n => `${n} நாள் முன்`, w: n => `${n} வாரம் முன்` },
+  en: {
+    now: 'Just now',
+    s: (n) => `${n}s ago`,
+    m: (n) => `${n}m ago`,
+    h: (n) => `${n}h ago`,
+    d: (n) => `${n}d ago`,
+    w: (n) => `${n}w ago`,
+  },
+  si: {
+    now: 'දැන්',
+    s: (n) => `තත්පර ${n}කට පෙර`,
+    m: (n) => `මිනිත්තු ${n}කට පෙර`,
+    h: (n) => `පැය ${n}කට පෙර`,
+    d: (n) => `දින ${n}කට පෙර`,
+    w: (n) => `සති ${n}කට පෙර`,
+  },
+  ta: {
+    now: 'இப்போது',
+    s: (n) => `${n} வினாடி முன்`,
+    m: (n) => `${n} நிமிடம் முன்`,
+    h: (n) => `${n} மணி முன்`,
+    d: (n) => `${n} நாள் முன்`,
+    w: (n) => `${n} வாரம் முன்`,
+  },
 };
 
 // <html lang> always carries the language in use (see AppContext).

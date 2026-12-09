@@ -31,9 +31,15 @@ export function DashHero({ name, lang = 'en', tagline, children, tone = 'green' 
       <span className="dash-hero__blob dash-hero__blob--a" aria-hidden="true" />
       <span className="dash-hero__blob dash-hero__blob--b" aria-hidden="true" />
       <div className="dash-hero__text">
-        <p className="dash-hero__date"><span aria-hidden="true">{DAY_ICON[part]}</span> {date}</p>
+        <p className="dash-hero__date">
+          <span aria-hidden="true">{DAY_ICON[part]}</span> {date}
+        </p>
         <h1 className="dash-hero__title">
-          {greeting}{name ? `, ${name}` : ''} <span className="dash-hero__wave" aria-hidden="true">👋</span>
+          {greeting}
+          {name ? `, ${name}` : ''}{' '}
+          <span className="dash-hero__wave" aria-hidden="true">
+            👋
+          </span>
         </h1>
         {tagline && <p className="dash-hero__tagline">{tagline}</p>}
       </div>
@@ -57,22 +63,49 @@ export function ProgressRing({ pct = 0, label, sub, size = 108, stroke = 10 }) {
   const c = 2 * Math.PI * r;
   return (
     <div className="dash-ring">
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`${label || ''} ${safe}%`}>
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        role="img"
+        aria-label={`${label || ''} ${safe}%`}
+      >
         <defs>
           <linearGradient id="dash-ring-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#FBC02D" />
             <stop offset="100%" stopColor="#86efac" />
           </linearGradient>
         </defs>
-        <circle className="dash-ring__track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} fill="none" />
+        <circle
+          className="dash-ring__track"
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          strokeWidth={stroke}
+          fill="none"
+        />
         <circle
           className="dash-ring__arc"
-          cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} fill="none"
-          stroke="url(#dash-ring-grad)" strokeLinecap="round"
-          strokeDasharray={c} strokeDashoffset={c - (c * drawn) / 100}
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          strokeWidth={stroke}
+          fill="none"
+          stroke="url(#dash-ring-grad)"
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={c - (c * drawn) / 100}
           transform={`rotate(-90 ${size / 2} ${size / 2})`}
         />
-        <text className="dash-ring__num" x="50%" y="50%" dominantBaseline="central" textAnchor="middle">{shown}%</text>
+        <text
+          className="dash-ring__num"
+          x="50%"
+          y="50%"
+          dominantBaseline="central"
+          textAnchor="middle"
+        >
+          {shown}%
+        </text>
       </svg>
       {(label || sub) && (
         <div className="dash-ring__caption">
@@ -94,15 +127,21 @@ export function PipelineBar({ title, segments, emptyLabel }) {
         <p className="dash-panel__empty">{emptyLabel}</p>
       ) : (
         <>
-          <div className="dash-pipe" role="img" aria-label={segments.map(s => `${s.label} ${s.value}`).join(', ')}>
-            {segments.filter(s => s.value > 0).map((s, i) => (
-              <span
-                key={s.label}
-                className="dash-pipe__seg"
-                style={{ flexGrow: s.value, '--tone': s.color, '--i': i }}
-                title={`${s.label}: ${s.value}`}
-              />
-            ))}
+          <div
+            className="dash-pipe"
+            role="img"
+            aria-label={segments.map((s) => `${s.label} ${s.value}`).join(', ')}
+          >
+            {segments
+              .filter((s) => s.value > 0)
+              .map((s, i) => (
+                <span
+                  key={s.label}
+                  className="dash-pipe__seg"
+                  style={{ flexGrow: s.value, '--tone': s.color, '--i': i }}
+                  title={`${s.label}: ${s.value}`}
+                />
+              ))}
           </div>
           <ul className="dash-legend">
             {segments.map((s, i) => (
@@ -124,8 +163,12 @@ function BarRow({ icon, label, value, max, color, index }) {
   const width = max > 0 ? Math.max(4, ((value || 0) / max) * 100) : 0;
   return (
     <li className="dash-bars__row" style={{ '--tone': color, '--i': index }}>
-      <span className="dash-bars__label"><span aria-hidden="true">{icon}</span> {label}</span>
-      <span className="dash-bars__track"><span className="dash-bars__fill" style={{ width: `${width}%` }} /></span>
+      <span className="dash-bars__label">
+        <span aria-hidden="true">{icon}</span> {label}
+      </span>
+      <span className="dash-bars__track">
+        <span className="dash-bars__fill" style={{ width: `${width}%` }} />
+      </span>
       <strong className="dash-bars__val">{shown}</strong>
     </li>
   );
@@ -133,12 +176,14 @@ function BarRow({ icon, label, value, max, color, index }) {
 
 /** Ranked horizontal bars, each scaled against the largest value. */
 export function BarList({ title, rows }) {
-  const max = Math.max(1, ...rows.map(r => r.value || 0));
+  const max = Math.max(1, ...rows.map((r) => r.value || 0));
   return (
     <section className="dash-panel">
       {title && <h2 className="dash-panel__title">{title}</h2>}
       <ul className="dash-bars">
-        {rows.map((r, i) => <BarRow key={r.label} {...r} max={max} index={i} />)}
+        {rows.map((r, i) => (
+          <BarRow key={r.label} {...r} max={max} index={i} />
+        ))}
       </ul>
     </section>
   );

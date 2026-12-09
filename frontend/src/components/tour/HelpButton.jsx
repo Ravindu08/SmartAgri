@@ -11,9 +11,21 @@ export default function HelpButton({ label, ariaLabel, onClick, to }) {
     </>
   );
   // In a landmark, so screen readers can reach it with the other page regions.
-  if (to) return <nav aria-label={label}><Link className="tour-help-btn" to={to} aria-label={label}>{content}</Link></nav>;
+  if (to)
+    return (
+      <nav aria-label={label}>
+        <Link className="tour-help-btn" to={to} aria-label={label}>
+          {content}
+        </Link>
+      </nav>
+    );
   return (
-    <button type="button" className="tour-help-btn" aria-label={ariaLabel ? `${label}: ${ariaLabel}` : label} onClick={onClick}>
+    <button
+      type="button"
+      className="tour-help-btn"
+      aria-label={ariaLabel ? `${label}: ${ariaLabel}` : label}
+      onClick={onClick}
+    >
       {content}
     </button>
   );

@@ -3,7 +3,9 @@
 import { test, expect } from '@playwright/test';
 import { openAs, readRun, settle } from '../helpers.js';
 
-test('guest: language switch keeps the theme and typed filters, then signs in', async ({ browser }) => {
+test('guest: language switch keeps the theme and typed filters, then signs in', async ({
+  browser,
+}) => {
   const run = readRun();
   const { context, page, errors } = await openAs(browser);
 

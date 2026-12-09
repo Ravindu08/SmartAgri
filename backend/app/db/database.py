@@ -1,10 +1,9 @@
-from pathlib import Path
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env", override=True)
@@ -29,8 +28,7 @@ engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 # Say which database this process uses (never the password), so nobody writes
 # to the wrong one: .env overrides the shell, which has caught us out before.
 print(
-    f"SmartAgri database: {engine.url.host or '-'}:{engine.url.port or '-'}"
-    f"/{engine.url.database}",
+    f"SmartAgri database: {engine.url.host or '-'}:{engine.url.port or '-'}/{engine.url.database}",
     flush=True,
 )
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

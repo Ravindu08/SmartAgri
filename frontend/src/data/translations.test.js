@@ -10,9 +10,9 @@ const SRC = fileURLToPath(new URL('..', import.meta.url));
 
 const sources = readdirSync(SRC, { recursive: true })
   .map(String)
-  .filter(f => /\.jsx?$/.test(f) && !/\.test\./.test(f));
+  .filter((f) => /\.jsx?$/.test(f) && !/\.test\./.test(f));
 
-const keyOf = p => p.key?.name ?? p.key?.value;
+const keyOf = (p) => p.key?.name ?? p.key?.value;
 
 function keys(node, prefix = '', out = []) {
   if (node.type === 'ObjectExpression') {
@@ -26,7 +26,9 @@ function keys(node, prefix = '', out = []) {
 function blocks(node, found) {
   if (!node || typeof node !== 'object') return found;
   if (node.type === 'ObjectExpression') {
-    const props = Object.fromEntries(node.properties.filter(p => p.value).map(p => [keyOf(p), p.value]));
+    const props = Object.fromEntries(
+      node.properties.filter((p) => p.value).map((p) => [keyOf(p), p.value]),
+    );
     if (props.en && (props.si || props.ta)) found.push({ node, props });
   }
   for (const child of Object.values(node)) {
@@ -35,7 +37,7 @@ function blocks(node, found) {
   return found;
 }
 
-const all = sources.flatMap(file => {
+const all = sources.flatMap((file) => {
   const code = readFileSync(join(SRC, file), 'utf8');
   return blocks(parseAst(code, { lang: 'jsx' }), []).map(({ node, props }) => ({
     where: `${relative('.', file)}:${code.slice(0, node.start).split('\n').length}`,
@@ -54,9 +56,12 @@ describe('translations', () => {
       if (props.en.type !== 'ObjectExpression') continue;
       const english = keys(props.en);
       for (const lang of ['si', 'ta']) {
-        if (!props[lang]) { problems.push(`${where}: no ${lang}`); continue; }
+        if (!props[lang]) {
+          problems.push(`${where}: no ${lang}`);
+          continue;
+        }
         const other = new Set(keys(props[lang]));
-        const missing = english.filter(k => !other.has(k));
+        const missing = english.filter((k) => !other.has(k));
         if (missing.length) problems.push(`${where}: ${lang} lacks ${missing.join(' ')}`);
       }
     }

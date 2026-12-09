@@ -11,32 +11,34 @@ Run as 'uvicorn ml_service.app:app' from the backend/ folder, never as 'uvicorn 
 from ml_service/: that would take the name of the backend's own app package.
 This file only builds the app; the work is in predict/, guidance/, cultivation/ and weather/.
 """
-from fastapi import FastAPI
-from fastapi import Request
+
+import math
+import os
+
+from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-import math
-import os
 
 from ml_service import config  # noqa: F401  loads .env before anything else
+
+# isort: split
 from ml_service.auth import current_user_id  # noqa: F401  tests override it
-from ml_service.predict.routes import router as predict_router
-from ml_service.guidance.routes import router as guidance_router
+from ml_service.cache import _prediction_cache
 from ml_service.cultivation.routes import router as cultivation_router
-from ml_service.weather.routes import router as weather_router
+from ml_service.guidance.routes import router as guidance_router
 from ml_service.predict.constants import (
+    _BOUNDS_SRC,
     NUMERIC_RANGES,
     VALID_AGRO_ZONES,
     VALID_IRRIGATION,
     VALID_SEASONS,
     VALID_SOIL_TYPES,
-    _BOUNDS_SRC,
 )
 from ml_service.predict.model import _cal_T, crop_info_db, full_model, full_model_info
-from ml_service.cache import _prediction_cache
-
+from ml_service.predict.routes import router as predict_router
+from ml_service.weather.routes import router as weather_router
 
 app = FastAPI(
     title="SMARTAGRI ML Service",
@@ -48,7 +50,7 @@ _cors_origins = os.getenv(
     "SMARTAGRI_CORS_ORIGINS",
     "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:3000,"
     "http://localhost:4173,http://127.0.0.1:4173,http://127.0.0.1:5173,"
-    "http://127.0.0.1:5174,http://127.0.0.1:5175"
+    "http://127.0.0.1:5174,http://127.0.0.1:5175",
 ).split(",")
 
 app.add_middleware(
@@ -87,6 +89,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         content={"detail": jsonable_encoder(_json_safe(exc.errors()))},
     )
 
+
 for _router in (predict_router, guidance_router, cultivation_router, weather_router):
     app.include_router(_router)
 
@@ -95,21 +98,27 @@ for _router in (predict_router, guidance_router, cultivation_router, weather_rou
 @app.get("/health")
 async def health():
     return {
-        "status":  "ok",
+        "status": "ok",
         "version": "5.3.0",
         "full_model": {
-            "loaded":          full_model is not None,
-            "accuracy":        full_model_info.get("accuracy")   if full_model_info else None,
-            "type":            full_model_info.get("model_type") if full_model_info else None,
-            "calibration_T":   _cal_T,
-            "bounds_src":      _BOUNDS_SRC,
+            "loaded": full_model is not None,
+            "accuracy": full_model_info.get("accuracy") if full_model_info else None,
+            "type": full_model_info.get("model_type") if full_model_info else None,
+            "calibration_T": _cal_T,
+            "bounds_src": _BOUNDS_SRC,
         },
         "crop_info_crops": len(crop_info_db),
-        "cache_entries":   len(_prediction_cache),
+        "cache_entries": len(_prediction_cache),
         "features": [
-            "xai_per_prediction", "xai_direction", "xai_multilingual",
-            "warnings_percentile", "training_range_bounds", "crop_specific_calendar",
-            "caching", "logging", "temperature_scaling",
+            "xai_per_prediction",
+            "xai_direction",
+            "xai_multilingual",
+            "warnings_percentile",
+            "training_range_bounds",
+            "crop_specific_calendar",
+            "caching",
+            "logging",
+            "temperature_scaling",
         ],
     }
 
@@ -117,25 +126,50 @@ async def health():
 @app.get("/meta")
 async def meta():
     return {
-        "soil_types":  sorted(VALID_SOIL_TYPES),
-        "agro_zones":  sorted(VALID_AGRO_ZONES),
+        "soil_types": sorted(VALID_SOIL_TYPES),
+        "agro_zones": sorted(VALID_AGRO_ZONES),
         "irrigations": sorted(VALID_IRRIGATION),
-        "seasons":     sorted(VALID_SEASONS),
-        "crops":       sorted(set(full_model_info["class_labels"]) if full_model_info else crop_info_db.keys()),
+        "seasons": sorted(VALID_SEASONS),
+        "crops": sorted(
+            set(full_model_info["class_labels"]) if full_model_info else crop_info_db.keys()
+        ),
         "districts": [
-            "Ampara", "Anuradhapura", "Badulla", "Batticaloa", "Colombo", "Galle",
-            "Gampaha", "Hambantota", "Jaffna", "Kalutara", "Kandy", "Kegalle",
-            "Kilinochchi", "Kurunegala", "Mannar", "Matale", "Matara", "Monaragala",
-            "Mullaitivu", "Nuwara Eliya", "Polonnaruwa", "Puttalam", "Ratnapura",
-            "Trincomalee", "Vavuniya",
+            "Ampara",
+            "Anuradhapura",
+            "Badulla",
+            "Batticaloa",
+            "Colombo",
+            "Galle",
+            "Gampaha",
+            "Hambantota",
+            "Jaffna",
+            "Kalutara",
+            "Kandy",
+            "Kegalle",
+            "Kilinochchi",
+            "Kurunegala",
+            "Mannar",
+            "Matale",
+            "Matara",
+            "Monaragala",
+            "Mullaitivu",
+            "Nuwara Eliya",
+            "Polonnaruwa",
+            "Puttalam",
+            "Ratnapura",
+            "Trincomalee",
+            "Vavuniya",
         ],
         # Served straight from the constant the validator uses, so a range can
         # never be tightened server-side while the form still accepts the old one.
         "numeric_ranges": {
             f: {
-                "min": s["min"], "max": s["max"],
-                "warn_min": s.get("warn_min"), "warn_max": s.get("warn_max"),
-                "unit": s["unit"], "step": s["step"],
+                "min": s["min"],
+                "max": s["max"],
+                "warn_min": s.get("warn_min"),
+                "warn_max": s.get("warn_max"),
+                "unit": s["unit"],
+                "step": s["step"],
             }
             for f, s in NUMERIC_RANGES.items()
         },
@@ -144,4 +178,5 @@ async def meta():
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(app, host="0.0.0.0", port=8000, reload=False)

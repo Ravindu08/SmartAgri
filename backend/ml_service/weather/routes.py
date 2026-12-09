@@ -1,18 +1,19 @@
 """GET /weather."""
-from datetime import date as _date
-from datetime import timedelta as _timedelta
-from fastapi import APIRouter
-from fastapi import HTTPException
-from typing import Optional
+
 import asyncio
-import httpx
 import logging
 import time as _time
-from ml_service.weather.data import DISTRICT_COORDS, DISTRICT_SEASON_RAINFALL, _wmo_label
+from datetime import date as _date
+from datetime import timedelta as _timedelta
+from typing import Optional
+
+import httpx
+from fastapi import APIRouter, HTTPException
+
 from ml_service.cache import WEATHER_CACHE_SECONDS, _weather_cache
 from ml_service.weather.advice import _agricultural_advice
+from ml_service.weather.data import DISTRICT_COORDS, DISTRICT_SEASON_RAINFALL, _wmo_label
 from ml_service.weather.season import _season_date_range
-
 
 logger = logging.getLogger("smartagri")
 
@@ -22,7 +23,9 @@ router = APIRouter()
 @router.get("/weather")
 async def get_weather(district: str, season: Optional[str] = None, lang: str = "en"):
     if district not in DISTRICT_COORDS:
-        raise HTTPException(400, f"Unknown district '{district}'. Valid districts: {sorted(DISTRICT_COORDS)}")
+        raise HTTPException(
+            400, f"Unknown district '{district}'. Valid districts: {sorted(DISTRICT_COORDS)}"
+        )
     if season is not None and season not in {"Maha", "Yala", "Year-round"}:
         raise HTTPException(400, f"Invalid season '{season}'. Must be Maha, Yala, or Year-round.")
 
@@ -55,7 +58,9 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
         if cached and _time.monotonic() - cached[0] < WEATHER_CACHE_SECONDS:
             _, forecast_raw, archive_raw = cached
         else:
-            async with httpx.AsyncClient(timeout=25.0, headers={"User-Agent": "SmartAgri/1.0"}) as client:
+            async with httpx.AsyncClient(
+                timeout=25.0, headers={"User-Agent": "SmartAgri/1.0"}
+            ) as client:
                 forecast_resp, archive_resp = await asyncio.gather(
                     client.get(forecast_url),
                     client.get(archive_url),
@@ -63,7 +68,7 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
             forecast_resp.raise_for_status()
             archive_resp.raise_for_status()
             forecast_raw = forecast_resp.json()
-            archive_raw  = archive_resp.json()
+            archive_raw = archive_resp.json()
             _weather_cache[cache_key] = (_time.monotonic(), forecast_raw, archive_raw)
     except httpx.HTTPStatusError as e:
         logger.error("Open-Meteo HTTP error: %s", e.response.text)
@@ -73,48 +78,50 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
         raise HTTPException(503, f"Could not reach weather service: {type(e).__name__}: {e}")
 
     # ── Parse current conditions ──────────────────────────────────────────────
-    cur       = forecast_raw.get("current", {})
-    temp      = float(cur.get("temperature_2m", 0))
-    humidity  = float(cur.get("relative_humidity_2m", 0))
-    wind_kph  = float(cur.get("wind_speed_10m", 0))
-    rain_now  = float(cur.get("precipitation", 0))
-    wcode     = int(cur.get("weather_code", 0))
+    cur = forecast_raw.get("current", {})
+    temp = float(cur.get("temperature_2m", 0))
+    humidity = float(cur.get("relative_humidity_2m", 0))
+    wind_kph = float(cur.get("wind_speed_10m", 0))
+    rain_now = float(cur.get("precipitation", 0))
+    wcode = int(cur.get("weather_code", 0))
     cond_label, cond_icon = _wmo_label(wcode, lang)
 
     # ── Parse 7-day forecast ──────────────────────────────────────────────────
-    daily     = forecast_raw.get("daily", {})
-    dates     = daily.get("time", [])
-    rain_tomorrow      = 0.0
+    daily = forecast_raw.get("daily", {})
+    dates = daily.get("time", [])
+    rain_tomorrow = 0.0
     precip_prob_tomorrow = 0.0
     if len(dates) > 1:
-        rain_tomorrow        = float((daily.get("precipitation_sum") or [0, 0])[1] or 0)
+        rain_tomorrow = float((daily.get("precipitation_sum") or [0, 0])[1] or 0)
         precip_prob_tomorrow = float((daily.get("precipitation_probability_max") or [0, 0])[1] or 0)
 
     forecast = []
     for i, d in enumerate(dates[:7]):
         dc = int((daily.get("weather_code") or [])[i] or 0)
         dl, di = _wmo_label(dc, lang)
-        forecast.append({
-            "date":        d,
-            "max_temp":    float((daily.get("temperature_2m_max")              or [])[i] or temp),
-            "min_temp":    float((daily.get("temperature_2m_min")              or [])[i] or temp),
-            "rain_mm":     round(float((daily.get("precipitation_sum")         or [])[i] or 0), 1),
-            "precip_prob": float((daily.get("precipitation_probability_max")   or [])[i] or 0),
-            "humidity":    float((daily.get("relative_humidity_2m_max")        or [])[i] or humidity),
-            "wind_kph":    float((daily.get("wind_speed_10m_max")              or [])[i] or wind_kph),
-            "condition":   dl,
-            "icon":        di,
-        })
+        forecast.append(
+            {
+                "date": d,
+                "max_temp": float((daily.get("temperature_2m_max") or [])[i] or temp),
+                "min_temp": float((daily.get("temperature_2m_min") or [])[i] or temp),
+                "rain_mm": round(float((daily.get("precipitation_sum") or [])[i] or 0), 1),
+                "precip_prob": float((daily.get("precipitation_probability_max") or [])[i] or 0),
+                "humidity": float((daily.get("relative_humidity_2m_max") or [])[i] or humidity),
+                "wind_kph": float((daily.get("wind_speed_10m_max") or [])[i] or wind_kph),
+                "condition": dl,
+                "icon": di,
+            }
+        )
 
     # ── Actual season-to-date stats from archive ─────────────────────────────
-    arch_daily   = archive_raw.get("daily", {})
-    precip_list  = arch_daily.get("precipitation_sum") or []
+    arch_daily = archive_raw.get("daily", {})
+    precip_list = arch_daily.get("precipitation_sum") or []
     season_actual_mm = round(sum(v for v in precip_list if v is not None), 1)
 
     temp_list = [v for v in (arch_daily.get("temperature_2m_mean") or []) if v is not None]
-    hum_list  = [v for v in (arch_daily.get("relative_humidity_2m_mean") or []) if v is not None]
-    season_avg_temp     = round(sum(temp_list) / len(temp_list), 1) if temp_list else None
-    season_avg_humidity = round(sum(hum_list)  / len(hum_list),  1) if hum_list  else None
+    hum_list = [v for v in (arch_daily.get("relative_humidity_2m_mean") or []) if v is not None]
+    season_avg_temp = round(sum(temp_list) / len(temp_list), 1) if temp_list else None
+    season_avg_humidity = round(sum(hum_list) / len(hum_list), 1) if hum_list else None
 
     # Seasonal lookup (climatological expected totals — fallback / reference)
     seasonal_lookup = DISTRICT_SEASON_RAINFALL.get(district, {})
@@ -126,33 +133,42 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
     season_expected_mm = seasonal_lookup.get(season_name)
 
     rain_today_total = float((daily.get("precipitation_sum") or [0])[0] or 0)
-    advice = _agricultural_advice(temp, humidity, wind_kph, rain_now, rain_tomorrow,
-                                   wcode, precip_prob_tomorrow, rain_today_total, lang)
+    advice = _agricultural_advice(
+        temp,
+        humidity,
+        wind_kph,
+        rain_now,
+        rain_tomorrow,
+        wcode,
+        precip_prob_tomorrow,
+        rain_today_total,
+        lang,
+    )
 
     return {
-        "district":   district,
-        "latitude":   lat,
-        "longitude":  lon,
+        "district": district,
+        "latitude": lat,
+        "longitude": lon,
         "current": {
-            "temperature":    temp,
-            "humidity":       humidity,
-            "wind_kph":       wind_kph,
-            "rainfall_mm":    rain_now,
-            "condition":      cond_label,
+            "temperature": temp,
+            "humidity": humidity,
+            "wind_kph": wind_kph,
+            "rainfall_mm": rain_now,
+            "condition": cond_label,
             "condition_icon": cond_icon,
-            "weather_code":   wcode,
+            "weather_code": wcode,
         },
-        "forecast":   forecast,
-        "advice":     advice,
+        "forecast": forecast,
+        "advice": advice,
         # Actual season-to-date stats from Open-Meteo archive
-        "season_name":         season_name,
-        "season_start":        hist_start,
-        "season_actual_mm":    season_actual_mm,
-        "season_in_progress":  season_in_progress,
-        "season_expected_mm":  season_expected_mm,
-        "season_avg_temp":     season_avg_temp,
+        "season_name": season_name,
+        "season_start": hist_start,
+        "season_actual_mm": season_actual_mm,
+        "season_in_progress": season_in_progress,
+        "season_expected_mm": season_expected_mm,
+        "season_avg_temp": season_avg_temp,
         "season_avg_humidity": season_avg_humidity,
         # Climatological seasonal averages per season (lookup table fallback)
-        "seasonal_rainfall":   seasonal_lookup,
-        "source":              "Open-Meteo (open-meteo.com)",
+        "seasonal_rainfall": seasonal_lookup,
+        "source": "Open-Meteo (open-meteo.com)",
     }

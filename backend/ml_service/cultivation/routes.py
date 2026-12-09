@@ -1,16 +1,16 @@
 """The cultivation tracker. PostgreSQL, or memory when it is unavailable."""
-from datetime import date as _date
-from fastapi import APIRouter
-from fastapi import Depends
-from fastapi import HTTPException
-from typing import Dict
+
 import logging
 import uuid as _uuid
-from ml_service.schemas import StartCultivationRequest, TaskStatusUpdate
+from datetime import date as _date
+from typing import Dict
+
+from fastapi import APIRouter, Depends, HTTPException
+
+from ml_service.auth import _require_owner, current_user_id
 from ml_service.cultivation.tasks import _gen_cultivation_tasks
 from ml_service.guidance.data import _localize_task, crop_guidance_db
-from ml_service.auth import _require_owner, current_user_id
-
+from ml_service.schemas import StartCultivationRequest, TaskStatusUpdate
 
 logger = logging.getLogger("smartagri")
 
@@ -18,49 +18,56 @@ router = APIRouter()
 
 # ── Database (shared PostgreSQL at :5432) ─────────────────────────────────────
 try:
+    from sqlalchemy import select as _select
+    from sqlalchemy.orm import Session as _OrmSession
+
     from app.db.database import SessionLocal as _SessionLocal
     from app.models.cultivation import CultivationSession as _CultivationSession
     from app.models.cultivation import CultivationTask as _CultivationTask
-    from sqlalchemy.orm import Session as _OrmSession
-    from sqlalchemy import select as _select
+
     _DB_AVAILABLE = True
     logger.info("[OK] Cultivation DB (PostgreSQL) connected")
 except Exception as _db_err:
     _DB_AVAILABLE = False
-    logger.warning("[WARN] Cultivation DB unavailable: %s — sessions will be in-memory only", _db_err)
+    logger.warning(
+        "[WARN] Cultivation DB unavailable: %s — sessions will be in-memory only", _db_err
+    )
 
-from app.utils.image_storage import ImageTooLargeError, InvalidImageError, store_image as _store_task_photo
+from app.utils.image_storage import ImageTooLargeError, InvalidImageError
+from app.utils.image_storage import store_image as _store_task_photo
 
 _cultivations_fallback: Dict[str, Dict] = {}
 
 
 def _session_to_dict(session: "_CultivationSession") -> dict:
     tasks_dict = {}
-    for task in (session.tasks or []):
-        tasks_dict[task.id] = _localize_task({
-            "id":             task.id,
-            "type":           task.type,
-            "title":          task.title,
-            "description":    task.description or "",
-            "why":            task.why or "",
-            "day":            task.day,
-            "scheduled_date": task.scheduled_date,
-            "stage_id":       task.stage_id,
-            "stage_name":     task.stage_name,
-            "status":         task.status,
-            "photo":          task.photo,
-        })
+    for task in session.tasks or []:
+        tasks_dict[task.id] = _localize_task(
+            {
+                "id": task.id,
+                "type": task.type,
+                "title": task.title,
+                "description": task.description or "",
+                "why": task.why or "",
+                "day": task.day,
+                "scheduled_date": task.scheduled_date,
+                "stage_id": task.stage_id,
+                "stage_name": task.stage_name,
+                "status": task.status,
+                "photo": task.photo,
+            }
+        )
     return {
-        "id":            str(session.id),
-        "user_id":       session.user_id,
-        "crop":          session.crop,
-        "crop_id":       str(session.crop_id) if session.crop_id else None,
-        "farm_id":       str(session.farm_id) if session.farm_id else None,
+        "id": str(session.id),
+        "user_id": session.user_id,
+        "crop": session.crop,
+        "crop_id": str(session.crop_id) if session.crop_id else None,
+        "farm_id": str(session.farm_id) if session.farm_id else None,
         "planting_date": session.planting_date,
-        "district":      session.district,
-        "created_at":    session.created_at.date().isoformat() if session.created_at else None,
-        "status":        session.status,
-        "tasks":         tasks_dict,
+        "district": session.district,
+        "created_at": session.created_at.date().isoformat() if session.created_at else None,
+        "status": session.status,
+        "tasks": tasks_dict,
     }
 
 
@@ -79,15 +86,18 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
     if not task_list:
         raise HTTPException(500, f"No cultivation activities defined for crop: {req.crop}")
 
-    logger.info("cultivation started | user=%s crop=%s tasks=%d", req.user_id[:8], req.crop, len(task_list))
+    logger.info(
+        "cultivation started | user=%s crop=%s tasks=%d", req.user_id[:8], req.crop, len(task_list)
+    )
 
     if _DB_AVAILABLE:
         try:
             import uuid as _u
+
             db: "_OrmSession" = _SessionLocal()
             try:
-                crop_uuid  = _u.UUID(req.crop_id)  if req.crop_id  else None
-                farm_uuid  = _u.UUID(req.farm_id)  if req.farm_id  else None
+                crop_uuid = _u.UUID(req.crop_id) if req.crop_id else None
+                farm_uuid = _u.UUID(req.farm_id) if req.farm_id else None
                 session_obj = _CultivationSession(
                     user_id=req.user_id,
                     crop=req.crop,
@@ -100,19 +110,21 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
                 db.add(session_obj)
                 db.flush()
                 for t in task_list:
-                    db.add(_CultivationTask(
-                        id=f"{session_obj.id}-{t['id']}",
-                        session_id=session_obj.id,
-                        type=t["type"],
-                        title=t["title"],
-                        description=t.get("description", ""),
-                        why=t.get("why", ""),
-                        day=t["day"],
-                        scheduled_date=t["scheduled_date"],
-                        stage_id=t["stage_id"],
-                        stage_name=t["stage_name"],
-                        status=t["status"],
-                    ))
+                    db.add(
+                        _CultivationTask(
+                            id=f"{session_obj.id}-{t['id']}",
+                            session_id=session_obj.id,
+                            type=t["type"],
+                            title=t["title"],
+                            description=t.get("description", ""),
+                            why=t.get("why", ""),
+                            day=t["day"],
+                            scheduled_date=t["scheduled_date"],
+                            stage_id=t["stage_id"],
+                            stage_name=t["stage_name"],
+                            status=t["status"],
+                        )
+                    )
                 db.commit()
                 db.refresh(session_obj)
                 return _session_to_dict(session_obj)
@@ -124,16 +136,19 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
     # ── fallback: in-memory ───────────────────────────────────────────────────
     session_id = str(_uuid.uuid4())
     session = {
-        "id":            session_id,
-        "user_id":       req.user_id,
-        "crop":          req.crop,
-        "crop_id":       req.crop_id,
-        "farm_id":       req.farm_id,
+        "id": session_id,
+        "user_id": req.user_id,
+        "crop": req.crop,
+        "crop_id": req.crop_id,
+        "farm_id": req.farm_id,
         "planting_date": req.planting_date,
-        "district":      req.district,
-        "created_at":    _date.today().isoformat(),
-        "status":        "active",
-        "tasks":         {f"{session_id}-{t['id']}": _localize_task({**t, "id": f"{session_id}-{t['id']}"}) for t in task_list},
+        "district": req.district,
+        "created_at": _date.today().isoformat(),
+        "status": "active",
+        "tasks": {
+            f"{session_id}-{t['id']}": _localize_task({**t, "id": f"{session_id}-{t['id']}"})
+            for t in task_list
+        },
     }
     _cultivations_fallback.setdefault(req.user_id, {})[session_id] = session
     return session
@@ -146,11 +161,16 @@ def list_cultivations(user_id: str, uid: str = Depends(current_user_id)):
         try:
             db: "_OrmSession" = _SessionLocal()
             try:
-                rows = db.execute(
-                    _select(_CultivationSession)
-                    .where(_CultivationSession.user_id == user_id)
-                    .order_by(_CultivationSession.created_at.desc())
-                ).unique().scalars().all()
+                rows = (
+                    db.execute(
+                        _select(_CultivationSession)
+                        .where(_CultivationSession.user_id == user_id)
+                        .order_by(_CultivationSession.created_at.desc())
+                    )
+                    .unique()
+                    .scalars()
+                    .all()
+                )
                 return {"sessions": [_session_to_dict(r) for r in rows]}
             finally:
                 db.close()
@@ -180,8 +200,13 @@ def _derive_session_status(current: str, task_statuses) -> str:
 
 
 @router.put("/cultivation/{user_id}/{session_id}/task/{task_id}")
-def update_cultivation_task(user_id: str, session_id: str, task_id: str, body: TaskStatusUpdate,
-                            uid: str = Depends(current_user_id)):
+def update_cultivation_task(
+    user_id: str,
+    session_id: str,
+    task_id: str,
+    body: TaskStatusUpdate,
+    uid: str = Depends(current_user_id),
+):
     _require_owner(user_id, uid)
     if body.status not in ("done", "skipped", "pending", "overdue"):
         raise HTTPException(400, "status must be: done | skipped | pending | overdue")
@@ -191,16 +216,21 @@ def update_cultivation_task(user_id: str, session_id: str, task_id: str, body: T
             db: "_OrmSession" = _SessionLocal()
             try:
                 import uuid as _u
+
                 try:
                     s_uuid = _u.UUID(session_id)
                 except ValueError:
                     raise HTTPException(404, "Session not found")
-                session_obj = db.execute(
-                    _select(_CultivationSession).where(
-                        _CultivationSession.id == s_uuid,
-                        _CultivationSession.user_id == user_id,
+                session_obj = (
+                    db.execute(
+                        _select(_CultivationSession).where(
+                            _CultivationSession.id == s_uuid,
+                            _CultivationSession.user_id == user_id,
+                        )
                     )
-                ).unique().scalar_one_or_none()
+                    .unique()
+                    .scalar_one_or_none()
+                )
                 if session_obj is None:
                     raise HTTPException(404, "Session not found")
                 task_obj = db.execute(
@@ -221,20 +251,22 @@ def update_cultivation_task(user_id: str, session_id: str, task_id: str, body: T
                     (t.status for t in session_obj.tasks or []),
                 )
                 db.commit()
-                return _localize_task({
-                    "session_status": session_obj.status,
-                    "id":             task_obj.id,
-                    "type":           task_obj.type,
-                    "title":          task_obj.title,
-                    "description":    task_obj.description or "",
-                    "why":            task_obj.why or "",
-                    "day":            task_obj.day,
-                    "scheduled_date": task_obj.scheduled_date,
-                    "stage_id":       task_obj.stage_id,
-                    "stage_name":     task_obj.stage_name,
-                    "status":         task_obj.status,
-                    "photo":          task_obj.photo,
-                })
+                return _localize_task(
+                    {
+                        "session_status": session_obj.status,
+                        "id": task_obj.id,
+                        "type": task_obj.type,
+                        "title": task_obj.title,
+                        "description": task_obj.description or "",
+                        "why": task_obj.why or "",
+                        "day": task_obj.day,
+                        "scheduled_date": task_obj.scheduled_date,
+                        "stage_id": task_obj.stage_id,
+                        "stage_name": task_obj.stage_name,
+                        "status": task_obj.status,
+                        "photo": task_obj.photo,
+                    }
+                )
             finally:
                 db.close()
         except HTTPException:
@@ -276,16 +308,21 @@ def abandon_cultivation(user_id: str, session_id: str, uid: str = Depends(curren
             db: "_OrmSession" = _SessionLocal()
             try:
                 import uuid as _u
+
                 try:
                     s_uuid = _u.UUID(session_id)
                 except ValueError:
                     raise HTTPException(404, "Session not found")
-                session_obj = db.execute(
-                    _select(_CultivationSession).where(
-                        _CultivationSession.id == s_uuid,
-                        _CultivationSession.user_id == user_id,
+                session_obj = (
+                    db.execute(
+                        _select(_CultivationSession).where(
+                            _CultivationSession.id == s_uuid,
+                            _CultivationSession.user_id == user_id,
+                        )
                     )
-                ).unique().scalar_one_or_none()
+                    .unique()
+                    .scalar_one_or_none()
+                )
                 if session_obj is None:
                     raise HTTPException(404, "Session not found")
                 session_obj.status = "abandoned"

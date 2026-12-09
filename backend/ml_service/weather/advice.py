@@ -1,8 +1,8 @@
 """Farming advice from the current weather."""
-from typing import Dict
-from typing import List
-from ml_service.weather.data import _THUNDERSTORM_CODES
 
+from typing import Dict, List
+
+from ml_service.weather.data import _THUNDERSTORM_CODES
 
 _ADVICE_TEXT = {
     "avoid_chem_rain": {
@@ -162,104 +162,142 @@ _ADVICE_TEXT = {
 }
 
 
-def _agricultural_advice(temp: float, humidity: float, wind_kph: float,
-                          rain_today_mm: float, rain_tomorrow_mm: float,
-                          weather_code: int,
-                          precip_prob_tomorrow: float = 0.0,
-                          rain_today_total: float = 0.0,
-                          lang: str = "en") -> List[Dict[str, str]]:
+def _agricultural_advice(
+    temp: float,
+    humidity: float,
+    wind_kph: float,
+    rain_today_mm: float,
+    rain_tomorrow_mm: float,
+    weather_code: int,
+    precip_prob_tomorrow: float = 0.0,
+    rain_today_total: float = 0.0,
+    lang: str = "en",
+) -> List[Dict[str, str]]:
     L = lang if lang in ("si", "ta") else "en"
     advice = []
 
     # Chemical spraying: rain >= 5 mm tomorrow will wash off pesticides/herbicides
     if rain_tomorrow_mm >= 5:
         d = _ADVICE_TEXT["avoid_chem_rain"][L]
-        advice.append({
-            "type": "warning", "icon": "🚫",
-            "title": d["title"],
-            "detail": d["detail"].format(rain=f"{rain_tomorrow_mm:.0f}"),
-        })
+        advice.append(
+            {
+                "type": "warning",
+                "icon": "🚫",
+                "title": d["title"],
+                "detail": d["detail"].format(rain=f"{rain_tomorrow_mm:.0f}"),
+            }
+        )
 
     # Fertilizing: soil moisture based on today's total + tomorrow's forecast
     # < 30 mm → dry (poor absorption), 30–60 mm → ideal, > 60 mm → runoff risk
     soil_mm = max(rain_today_total, rain_tomorrow_mm)
     if soil_mm > 60:
         d = _ADVICE_TEXT["fert_wet"][L]
-        advice.append({
-            "type": "warning", "icon": "🌊",
-            "title": d["title"],
-            "detail": d["detail"].format(rain=f"{soil_mm:.0f}"),
-        })
+        advice.append(
+            {
+                "type": "warning",
+                "icon": "🌊",
+                "title": d["title"],
+                "detail": d["detail"].format(rain=f"{soil_mm:.0f}"),
+            }
+        )
     elif soil_mm >= 30:
         d = _ADVICE_TEXT["fert_good"][L]
-        advice.append({
-            "type": "action", "icon": "🌿",
-            "title": d["title"],
-            "detail": d["detail"].format(rain=f"{soil_mm:.0f}"),
-        })
+        advice.append(
+            {
+                "type": "action",
+                "icon": "🌿",
+                "title": d["title"],
+                "detail": d["detail"].format(rain=f"{soil_mm:.0f}"),
+            }
+        )
     elif soil_mm < 5:
         # Only flag explicitly when it's very dry (< 5 mm), to avoid noise on typical days
         d = _ADVICE_TEXT["fert_dry"][L]
-        advice.append({
-            "type": "info", "icon": "🏜️",
-            "title": d["title"],
-            "detail": d["detail"].format(rain=f"{soil_mm:.0f}"),
-        })
+        advice.append(
+            {
+                "type": "info",
+                "icon": "🏜️",
+                "title": d["title"],
+                "detail": d["detail"].format(rain=f"{soil_mm:.0f}"),
+            }
+        )
 
     if humidity > 80:
         d = _ADVICE_TEXT["disease_risk"][L]
-        advice.append({
-            "type": "risk", "icon": "🦠",
-            "title": d["title"],
-            "detail": d["detail"].format(hum=f"{humidity:.0f}"),
-        })
+        advice.append(
+            {
+                "type": "risk",
+                "icon": "🦠",
+                "title": d["title"],
+                "detail": d["detail"].format(hum=f"{humidity:.0f}"),
+            }
+        )
 
     if temp > 35:
         d = _ADVICE_TEXT["increase_irr"][L]
-        advice.append({
-            "type": "action", "icon": "💧",
-            "title": d["title"],
-            "detail": d["detail"].format(temp=f"{temp:.1f}"),
-        })
+        advice.append(
+            {
+                "type": "action",
+                "icon": "💧",
+                "title": d["title"],
+                "detail": d["detail"].format(temp=f"{temp:.1f}"),
+            }
+        )
 
     if temp < 15:
         d = _ADVICE_TEXT["cold_stress"][L]
-        advice.append({
-            "type": "risk", "icon": "🥶",
-            "title": d["title"],
-            "detail": d["detail"].format(temp=f"{temp:.1f}"),
-        })
+        advice.append(
+            {
+                "type": "risk",
+                "icon": "🥶",
+                "title": d["title"],
+                "detail": d["detail"].format(temp=f"{temp:.1f}"),
+            }
+        )
 
     if wind_kph > 30:
         d = _ADVICE_TEXT["avoid_spray"][L]
-        advice.append({
-            "type": "warning", "icon": "💨",
-            "title": d["title"],
-            "detail": d["detail"].format(wind=f"{wind_kph:.0f}"),
-        })
+        advice.append(
+            {
+                "type": "warning",
+                "icon": "💨",
+                "title": d["title"],
+                "detail": d["detail"].format(wind=f"{wind_kph:.0f}"),
+            }
+        )
 
     if weather_code in _THUNDERSTORM_CODES:
         d = _ADVICE_TEXT["thunderstorm"][L]
-        advice.append({
-            "type": "danger", "icon": "⛈️",
-            "title": d["title"],
-            "detail": d["detail"],
-        })
+        advice.append(
+            {
+                "type": "danger",
+                "icon": "⛈️",
+                "title": d["title"],
+                "detail": d["detail"],
+            }
+        )
 
     if rain_today_mm < 1 and humidity < 50 and temp > 28:
         d = _ADVICE_TEXT["good_conditions"][L]
-        advice.append({
-            "type": "action", "icon": "☀️",
-            "title": d["title"],
-            "detail": d["detail"],
-        })
+        advice.append(
+            {
+                "type": "action",
+                "icon": "☀️",
+                "title": d["title"],
+                "detail": d["detail"],
+            }
+        )
 
     if not advice:
         d = _ADVICE_TEXT["normal"][L]
-        advice.append({
-            "type": "info", "icon": "✅",
-            "title": d["title"],
-            "detail": d["detail"],
-        })
+        advice.append(
+            {
+                "type": "info",
+                "icon": "✅",
+                "title": d["title"],
+                "detail": d["detail"],
+            }
+        )
 
     return advice

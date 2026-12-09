@@ -1,9 +1,10 @@
 """Environment, logging and paths. Imported first by ml_service.app."""
-from dotenv import load_dotenv
-from pathlib import Path
+
 import logging
 import ssl
+from pathlib import Path
 
+from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).parent.parent / ".env")
 

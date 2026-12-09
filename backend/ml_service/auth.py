@@ -1,7 +1,8 @@
 """Who is calling."""
+
+from fastapi import Depends, HTTPException
+
 from app.core.deps import get_current_user as _get_current_user
-from fastapi import Depends
-from fastapi import HTTPException
 
 
 def current_user_id(user=Depends(_get_current_user)) -> str:

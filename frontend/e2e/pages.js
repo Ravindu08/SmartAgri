@@ -53,4 +53,4 @@ export const PAGES = [
   { path: '/admin/harvest-forecast', as: 'admin' },
 ];
 
-export const pageKey = p => `${p.as} ${p.path}`;
+export const pageKey = (p) => `${p.as} ${p.path}`;

@@ -19,7 +19,8 @@ const REVEAL_SELECTOR = [
 
 // Never animate these: overlays manage their own entrance, and hiding
 // something inside them would leave a dialog with invisible content.
-const SKIP_INSIDE = '[role="dialog"], .modal-panel, [class*="dropdown"], [class*="popover"], [class*="tour"], [class*="toast"], [class*="profile-panel"], [class*="notif"], header, nav, aside, footer';
+const SKIP_INSIDE =
+  '[role="dialog"], .modal-panel, [class*="dropdown"], [class*="popover"], [class*="tour"], [class*="toast"], [class*="profile-panel"], [class*="notif"], header, nav, aside, footer';
 
 const CASCADE_WINDOW_MS = 1400; // how long after a route change in-view blocks still cascade in
 const STAGGER_MS = 55;
@@ -29,7 +30,11 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 
 function finish(el) {
   el.setAttribute('data-fx', 'in');
-  const done = () => { el.removeAttribute('data-fx'); el.style.removeProperty('--fx-delay'); el.dataset.fxDone = '1'; };
+  const done = () => {
+    el.removeAttribute('data-fx');
+    el.style.removeProperty('--fx-delay');
+    el.dataset.fxDone = '1';
+  };
   // transitionend can be missed (tab hidden, element removed) — the timer is the guarantee.
   setTimeout(done, 1100);
 }
@@ -55,15 +60,21 @@ export default function MotionLayer() {
     const routeStart = performance.now();
     let inViewIndex = 0;
 
-    const io = new IntersectionObserver((entries) => {
-      let i = 0;
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        io.unobserve(entry.target);
-        entry.target.style.setProperty('--fx-delay', `${Math.min(i++ * STAGGER_MS, MAX_STAGGER_MS)}ms`);
-        finish(entry.target);
-      });
-    }, { rootMargin: '0px 0px -6% 0px' });
+    const io = new IntersectionObserver(
+      (entries) => {
+        let i = 0;
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          io.unobserve(entry.target);
+          entry.target.style.setProperty(
+            '--fx-delay',
+            `${Math.min(i++ * STAGGER_MS, MAX_STAGGER_MS)}ms`,
+          );
+          finish(entry.target);
+        });
+      },
+      { rootMargin: '0px 0px -6% 0px' },
+    );
 
     function scan() {
       const root = document.querySelector('main') || document.body;
@@ -72,9 +83,15 @@ export default function MotionLayer() {
 
       root.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
         if (el.dataset.fxDone || el.hasAttribute('data-fx')) return;
-        if (el.closest(SKIP_INSIDE)) { el.dataset.fxDone = '1'; return; }
+        if (el.closest(SKIP_INSIDE)) {
+          el.dataset.fxDone = '1';
+          return;
+        }
         // One animation per visual block: don't also animate what's nested in a block that is still hidden.
-        if (el.parentElement?.closest('[data-fx="hide"]')) { el.dataset.fxDone = '1'; return; }
+        if (el.parentElement?.closest('[data-fx="hide"]')) {
+          el.dataset.fxDone = '1';
+          return;
+        }
 
         const rect = el.getBoundingClientRect();
         if (rect.width === 0 && rect.height === 0) return; // not laid out yet — try again on the next scan
@@ -84,7 +101,10 @@ export default function MotionLayer() {
           io.observe(el);
         } else if (cascading && rect.bottom > 0) {
           el.setAttribute('data-fx', 'hide');
-          el.style.setProperty('--fx-delay', `${Math.min(inViewIndex++ * STAGGER_MS, MAX_STAGGER_MS)}ms`);
+          el.style.setProperty(
+            '--fx-delay',
+            `${Math.min(inViewIndex++ * STAGGER_MS, MAX_STAGGER_MS)}ms`,
+          );
           // Two frames so the hidden state is painted before the transition starts.
           requestAnimationFrame(() => requestAnimationFrame(() => finish(el)));
         } else {
@@ -96,7 +116,10 @@ export default function MotionLayer() {
     let queued = 0;
     const queueScan = () => {
       if (queued) return;
-      queued = requestAnimationFrame(() => { queued = 0; scan(); });
+      queued = requestAnimationFrame(() => {
+        queued = 0;
+        scan();
+      });
     };
 
     queueScan();

@@ -24,8 +24,10 @@ export function readCsv(text) {
     if (c === '\n') line++;
     if (quoted) {
       if (c !== '"') cell += c;
-      else if (src[i + 1] === '"') { cell += '"'; i++; }
-      else quoted = false;
+      else if (src[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else quoted = false;
     } else if (c === '"' && !cell.trim()) {
       quoted = true;
       cell = '';

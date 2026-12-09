@@ -18,7 +18,15 @@ class ContactMessage(BaseModel):
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)
 @limiter.limit("5/minute")
-def submit_contact_message(request: Request, payload: ContactMessage, background_tasks: BackgroundTasks):
-    background_tasks.add_task(send_quietly, send_contact_message_email,
-                              payload.name, payload.email, payload.subject, payload.message)
+def submit_contact_message(
+    request: Request, payload: ContactMessage, background_tasks: BackgroundTasks
+):
+    background_tasks.add_task(
+        send_quietly,
+        send_contact_message_email,
+        payload.name,
+        payload.email,
+        payload.subject,
+        payload.message,
+    )
     return {"status": "sent"}

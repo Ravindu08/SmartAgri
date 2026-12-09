@@ -24,7 +24,9 @@ from app.schemas.marketplace import (
 from app.utils.image_storage import store_image as _store_image
 
 
-def create_listing(db: Session, listing_in: MarketplaceListingCreate, owner_id: int) -> MarketplaceListing:
+def create_listing(
+    db: Session, listing_in: MarketplaceListingCreate, owner_id: int
+) -> MarketplaceListing:
     listing = MarketplaceListing(
         owner_id=owner_id,
         crop_name=listing_in.crop_name,
@@ -45,12 +47,18 @@ def create_listing(db: Session, listing_in: MarketplaceListingCreate, owner_id: 
 
 
 def get_listing(db: Session, listing_id: UUID) -> MarketplaceListing | None:
-    return db.execute(select(MarketplaceListing).where(MarketplaceListing.id == listing_id)).scalar_one_or_none()
-
-
-def get_listing_for_owner(db: Session, listing_id: UUID, owner_id: int) -> MarketplaceListing | None:
     return db.execute(
-        select(MarketplaceListing).where(MarketplaceListing.id == listing_id, MarketplaceListing.owner_id == owner_id)
+        select(MarketplaceListing).where(MarketplaceListing.id == listing_id)
+    ).scalar_one_or_none()
+
+
+def get_listing_for_owner(
+    db: Session, listing_id: UUID, owner_id: int
+) -> MarketplaceListing | None:
+    return db.execute(
+        select(MarketplaceListing).where(
+            MarketplaceListing.id == listing_id, MarketplaceListing.owner_id == owner_id
+        )
     ).scalar_one_or_none()
 
 
@@ -67,7 +75,10 @@ def list_active_listings(
     q = (
         select(MarketplaceListing)
         .join(User, User.id == MarketplaceListing.owner_id)
-        .where(MarketplaceListing.status == MarketplaceListingStatus.ACTIVE, User.is_suspended.is_(False))
+        .where(
+            MarketplaceListing.status == MarketplaceListingStatus.ACTIVE,
+            User.is_suspended.is_(False),
+        )
     )
     if search:
         q = q.where(MarketplaceListing.crop_name.ilike(f"%{search}%"))
@@ -83,11 +94,15 @@ def list_active_listings(
 
 
 def list_owner_listings(db: Session, owner_id: int) -> list[MarketplaceListing]:
-    return db.execute(
-        select(MarketplaceListing)
-        .where(MarketplaceListing.owner_id == owner_id)
-        .order_by(MarketplaceListing.created_at.desc())
-    ).scalars().all()
+    return (
+        db.execute(
+            select(MarketplaceListing)
+            .where(MarketplaceListing.owner_id == owner_id)
+            .order_by(MarketplaceListing.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
 
 
 # The only listing columns that may be cleared; an explicit null for any other
@@ -95,7 +110,9 @@ def list_owner_listings(db: Session, owner_id: int) -> list[MarketplaceListing]:
 _NULLABLE_LISTING_FIELDS = {"description", "location", "image"}
 
 
-def update_listing(db: Session, listing: MarketplaceListing, listing_in: MarketplaceListingUpdate) -> MarketplaceListing:
+def update_listing(
+    db: Session, listing: MarketplaceListing, listing_in: MarketplaceListingUpdate
+) -> MarketplaceListing:
     for field in listing_in.model_fields_set:
         value = getattr(listing_in, field)
         if value is None and field not in _NULLABLE_LISTING_FIELDS:
@@ -110,9 +127,11 @@ def update_listing(db: Session, listing: MarketplaceListing, listing_in: Marketp
 
 
 def listing_has_orders(db: Session, listing_id: UUID) -> bool:
-    return bool(db.execute(
-        select(func.count(MarketplaceOrder.id)).where(MarketplaceOrder.listing_id == listing_id)
-    ).scalar())
+    return bool(
+        db.execute(
+            select(func.count(MarketplaceOrder.id)).where(MarketplaceOrder.listing_id == listing_id)
+        ).scalar()
+    )
 
 
 def delete_listing(db: Session, listing: MarketplaceListing) -> None:
@@ -130,10 +149,14 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
     ).scalar_one_or_none()
     if listing is None:
         raise ValueError("Listing not found")
-    if listing.status != MarketplaceListingStatus.ACTIVE or (listing.owner is not None and listing.owner.is_suspended):
+    if listing.status != MarketplaceListingStatus.ACTIVE or (
+        listing.owner is not None and listing.owner.is_suspended
+    ):
         raise ValueError("Listing is not available")
     if order_in.requested_quantity > listing.quantity:
-        raise ValueError(f"Requested quantity exceeds available stock ({listing.quantity} {listing.unit} left)")
+        raise ValueError(
+            f"Requested quantity exceeds available stock ({listing.quantity} {listing.unit} left)"
+        )
 
     # Deduct quantity immediately so concurrent orders cannot over-commit stock
     listing.quantity -= order_in.requested_quantity
@@ -155,12 +178,14 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         # The note written with the request opens the negotiation thread;
         # otherwise the seller would never see it.
         db.flush()
-        db.add(MarketplaceNegotiationMessage(
-            order_id=order.id,
-            sender_id=buyer_id,
-            message=order_in.buyer_note,
-            proposed_price=order_in.proposed_price,
-        ))
+        db.add(
+            MarketplaceNegotiationMessage(
+                order_id=order.id,
+                sender_id=buyer_id,
+                message=order_in.buyer_note,
+                proposed_price=order_in.proposed_price,
+            )
+        )
     db.commit()
     db.refresh(order)
     return order
@@ -200,18 +225,23 @@ def expire_stale_pending_orders(db: Session) -> None:
     scheduler, lazily auto-cancel stale ones (restoring stock) whenever
     orders are listed - cheap and self-healing since it runs on every read."""
     cutoff = datetime.now(timezone.utc) - timedelta(days=PENDING_ORDER_MAX_AGE_DAYS)
-    stale = db.execute(
-        select(MarketplaceOrder).where(
-            MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
-            MarketplaceOrder.created_at < cutoff,
+    stale = (
+        db.execute(
+            select(MarketplaceOrder).where(
+                MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
+                MarketplaceOrder.created_at < cutoff,
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     if not stale:
         return
     for order in stale:
         order.status = MarketplaceOrderStatus.CANCELLED
-        order.seller_note = ((order.seller_note + " ") if order.seller_note else "") + \
-            f"[Auto-cancelled: no response within {PENDING_ORDER_MAX_AGE_DAYS} days]"
+        order.seller_note = (
+            (order.seller_note + " ") if order.seller_note else ""
+        ) + f"[Auto-cancelled: no response within {PENDING_ORDER_MAX_AGE_DAYS} days]"
         restore_order_stock(db, order)
         db.add(order)
     db.commit()
@@ -219,11 +249,15 @@ def expire_stale_pending_orders(db: Session) -> None:
 
 def list_orders_for_user(db: Session, user_id: int) -> list[MarketplaceOrder]:
     expire_stale_pending_orders(db)
-    return db.execute(
-        select(MarketplaceOrder)
-        .where((MarketplaceOrder.buyer_id == user_id) | (MarketplaceOrder.seller_id == user_id))
-        .order_by(MarketplaceOrder.created_at.desc())
-    ).scalars().all()
+    return (
+        db.execute(
+            select(MarketplaceOrder)
+            .where((MarketplaceOrder.buyer_id == user_id) | (MarketplaceOrder.seller_id == user_id))
+            .order_by(MarketplaceOrder.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
 
 
 def update_order_status(
@@ -235,8 +269,15 @@ def update_order_status(
     new_status = payload.status
 
     allowed_transitions = {
-        MarketplaceOrderStatus.PENDING: {MarketplaceOrderStatus.CONFIRMED, MarketplaceOrderStatus.REJECTED, MarketplaceOrderStatus.CANCELLED},
-        MarketplaceOrderStatus.CONFIRMED: {MarketplaceOrderStatus.DELIVERED, MarketplaceOrderStatus.CANCELLED},
+        MarketplaceOrderStatus.PENDING: {
+            MarketplaceOrderStatus.CONFIRMED,
+            MarketplaceOrderStatus.REJECTED,
+            MarketplaceOrderStatus.CANCELLED,
+        },
+        MarketplaceOrderStatus.CONFIRMED: {
+            MarketplaceOrderStatus.DELIVERED,
+            MarketplaceOrderStatus.CANCELLED,
+        },
         MarketplaceOrderStatus.DELIVERED: {MarketplaceOrderStatus.COMPLETED},
     }
 
@@ -247,10 +288,16 @@ def update_order_status(
     if new_status not in allowed_transitions.get(current_status, set()):
         raise ValueError("Invalid status transition")
 
-    if new_status == MarketplaceOrderStatus.CANCELLED and order.payment_status == OrderPaymentStatus.PAID:
+    if (
+        new_status == MarketplaceOrderStatus.CANCELLED
+        and order.payment_status == OrderPaymentStatus.PAID
+    ):
         raise ValueError("A paid order cannot be cancelled")
 
-    if new_status == MarketplaceOrderStatus.DELIVERED and order.payment_status != OrderPaymentStatus.PAID:
+    if (
+        new_status == MarketplaceOrderStatus.DELIVERED
+        and order.payment_status != OrderPaymentStatus.PAID
+    ):
         raise ValueError("Payment required before order can be marked as delivered")
 
     # A price given with a status change would skip the buyer's agreement.
@@ -266,9 +313,7 @@ def update_order_status(
         # A counter-offer reaches this point only when the buyer accepted it
         # (checked in the router). Otherwise: buyer's price, then listing price.
         order.agreed_price = (
-            order.counter_offer_price
-            or order.proposed_price
-            or order.listing.price_per_unit
+            order.counter_offer_price or order.proposed_price or order.listing.price_per_unit
         )
         # Quantity was already deducted at order-placement; no listing status change needed
     elif new_status == MarketplaceOrderStatus.REJECTED:
@@ -319,20 +364,26 @@ def add_negotiation(
     db.add(order)
 
     # Immutable thread entry — never overwritten, so history survives.
-    db.add(MarketplaceNegotiationMessage(
-        order_id=order.id,
-        sender_id=sender_id,
-        message=message.message,
-        proposed_price=message.proposed_price,
-    ))
+    db.add(
+        MarketplaceNegotiationMessage(
+            order_id=order.id,
+            sender_id=sender_id,
+            message=message.message,
+            proposed_price=message.proposed_price,
+        )
+    )
     db.commit()
     db.refresh(order)
     return order
 
 
 def list_negotiation_messages(db: Session, order_id: UUID) -> list[MarketplaceNegotiationMessage]:
-    return db.execute(
-        select(MarketplaceNegotiationMessage)
-        .where(MarketplaceNegotiationMessage.order_id == order_id)
-        .order_by(MarketplaceNegotiationMessage.created_at.asc())
-    ).scalars().all()
+    return (
+        db.execute(
+            select(MarketplaceNegotiationMessage)
+            .where(MarketplaceNegotiationMessage.order_id == order_id)
+            .order_by(MarketplaceNegotiationMessage.created_at.asc())
+        )
+        .scalars()
+        .all()
+    )

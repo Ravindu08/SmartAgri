@@ -22,22 +22,24 @@ function applies(k, key) {
 }
 
 function matches(k, f) {
-  return k.kind === f.kind
-    && (!k.themes || k.themes.includes(f.theme))
-    && (!k.widths || k.widths.includes(f.width))
-    && (!k.match || k.match.test(f.detail))
-    && (!k.rule || k.rule === f.rule);
+  return (
+    k.kind === f.kind &&
+    (!k.themes || k.themes.includes(f.theme)) &&
+    (!k.widths || k.widths.includes(f.width)) &&
+    (!k.match || k.match.test(f.detail)) &&
+    (!k.rule || k.rule === f.rule)
+  );
 }
 
 export function matchKnown(known, key, findings) {
-  const here = known.filter(k => applies(k, key));
+  const here = known.filter((k) => applies(k, key));
   const used = new Set();
   const unexpected = [];
   for (const f of findings) {
-    const k = here.find(entry => matches(entry, f));
+    const k = here.find((entry) => matches(entry, f));
     if (k) used.add(k);
     else unexpected.push(`${f.kind} ${f.theme} ${f.width || ''} ${f.detail}`.replace(/\s+/g, ' '));
   }
-  const stale = here.filter(k => !k.optional && !used.has(k)).map(k => `${k.id} (${k.kind})`);
+  const stale = here.filter((k) => !k.optional && !used.has(k)).map((k) => `${k.id} (${k.kind})`);
   return { unexpected, stale };
 }

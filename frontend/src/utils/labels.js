@@ -24,32 +24,65 @@ const FEEDBACK_STATUS = {
 export const feedbackStatusLabel = (status, lang) => pick(FEEDBACK_STATUS, lang)[status] || status;
 
 /** "packs" → "pack", for prices ("Rs. 900/pack"). */
-export const singularUnit = unit => String(unit || 'unit').replace(/(box)es$/i, '$1').replace(/^([a-z]{3,})s$/i, '$1');
+export const singularUnit = (unit) =>
+  String(unit || 'unit')
+    .replace(/(box)es$/i, '$1')
+    .replace(/^([a-z]{3,})s$/i, '$1');
 
 // ── Notifications ────────────────────────────────────────────────────────────
 // Each rule matches the English title the backend saves (routers/marketplace,
 // payments, ratings, admin). The captured part is the user's own text.
 const NOTIFICATION_RULES = [
-  [/^New purchase request — (.*)$/s, { si: x => `නව මිලදී ගැනීමේ ඉල්ලීමක් — ${x}`, ta: x => `புதிய கொள்முதல் கோரிக்கை — ${x}` }],
-  [/^Counter-Offer — (.*)$/s, { si: x => `ප්‍රති-දීමනාවක් — ${x}`, ta: x => `எதிர் விலை — ${x}` }],
-  [/^Order Confirmed — (.*)$/s, { si: x => `ඇණවුම තහවුරු කළා — ${x}`, ta: x => `ஆர்டர் உறுதிப்படுத்தப்பட்டது — ${x}` }],
-  [/^Order Rejected — (.*)$/s, { si: x => `ඇණවුම ප්‍රතික්ෂේප කළා — ${x}`, ta: x => `ஆர்டர் நிராகரிக்கப்பட்டது — ${x}` }],
-  [/^Order Delivered — (.*)$/s, { si: x => `ඇණවුම භාර දුන්නා — ${x}`, ta: x => `ஆர்டர் வழங்கப்பட்டது — ${x}` }],
-  [/^Order Completed — (.*)$/s, { si: x => `ඇණවුම සම්පූර්ණයි — ${x}`, ta: x => `ஆர்டர் முடிந்தது — ${x}` }],
-  [/^Payment received — (.*)$/s, { si: x => `ගෙවීම ලැබුණා — ${x}`, ta: x => `கட்டணம் பெறப்பட்டது — ${x}` }],
-  [/^You received a (\d)★ rating$/, { si: x => `ඔබට ${x}★ ඇගයීමක් ලැබුණා`, ta: x => `உங்களுக்கு ${x}★ மதிப்பீடு கிடைத்தது` }],
-  [/^Reply to your feedback — (.*)$/s, { si: x => `ඔබේ ප්‍රතිචාරයට පිළිතුරක් — ${x}`, ta: x => `உங்கள் கருத்துக்கு பதில் — ${x}` }],
+  [
+    /^New purchase request — (.*)$/s,
+    { si: (x) => `නව මිලදී ගැනීමේ ඉල්ලීමක් — ${x}`, ta: (x) => `புதிய கொள்முதல் கோரிக்கை — ${x}` },
+  ],
+  [/^Counter-Offer — (.*)$/s, { si: (x) => `ප්‍රති-දීමනාවක් — ${x}`, ta: (x) => `எதிர் விலை — ${x}` }],
+  [
+    /^Order Confirmed — (.*)$/s,
+    { si: (x) => `ඇණවුම තහවුරු කළා — ${x}`, ta: (x) => `ஆர்டர் உறுதிப்படுத்தப்பட்டது — ${x}` },
+  ],
+  [
+    /^Order Rejected — (.*)$/s,
+    { si: (x) => `ඇණවුම ප්‍රතික්ෂේප කළා — ${x}`, ta: (x) => `ஆர்டர் நிராகரிக்கப்பட்டது — ${x}` },
+  ],
+  [
+    /^Order Delivered — (.*)$/s,
+    { si: (x) => `ඇණවුම භාර දුන්නා — ${x}`, ta: (x) => `ஆர்டர் வழங்கப்பட்டது — ${x}` },
+  ],
+  [
+    /^Order Completed — (.*)$/s,
+    { si: (x) => `ඇණවුම සම්පූර්ණයි — ${x}`, ta: (x) => `ஆர்டர் முடிந்தது — ${x}` },
+  ],
+  [
+    /^Payment received — (.*)$/s,
+    { si: (x) => `ගෙවීම ලැබුණා — ${x}`, ta: (x) => `கட்டணம் பெறப்பட்டது — ${x}` },
+  ],
+  [
+    /^You received a (\d)★ rating$/,
+    { si: (x) => `ඔබට ${x}★ ඇගයීමක් ලැබුණා`, ta: (x) => `உங்களுக்கு ${x}★ மதிப்பீடு கிடைத்தது` },
+  ],
+  [
+    /^Reply to your feedback — (.*)$/s,
+    { si: (x) => `ඔබේ ප්‍රතිචාරයට පිළිතුරක් — ${x}`, ta: (x) => `உங்கள் கருத்துக்கு பதில் — ${x}` },
+  ],
 ];
 
 const BODY_RULES = [
-  [/^(.*) wants to buy ([\d.]+) (\S+)\.$/s, {
-    si: (who, qty, unit) => `${who} ${unit} ${qty}ක් මිලදී ගැනීමට කැමතියි.`,
-    ta: (who, qty, unit) => `${who} ${qty} ${unit} வாங்க விரும்புகிறார்.`,
-  }],
-  [/^(.*) has paid for this order\. You can now mark it as delivered\.$/s, {
-    si: who => `${who} මෙම ඇණවුමට ගෙවා ඇත. දැන් එය භාර දුන් ලෙස සලකුණු කළ හැක.`,
-    ta: who => `${who} இந்த ஆர்டருக்குப் பணம் செலுத்தியுள்ளார். இப்போது வழங்கப்பட்டது எனக் குறிக்கலாம்.`,
-  }],
+  [
+    /^(.*) wants to buy ([\d.]+) (\S+)\.$/s,
+    {
+      si: (who, qty, unit) => `${who} ${unit} ${qty}ක් මිලදී ගැනීමට කැමතියි.`,
+      ta: (who, qty, unit) => `${who} ${qty} ${unit} வாங்க விரும்புகிறார்.`,
+    },
+  ],
+  [
+    /^(.*) has paid for this order\. You can now mark it as delivered\.$/s,
+    {
+      si: (who) => `${who} මෙම ඇණවුමට ගෙවා ඇත. දැන් එය භාර දුන් ලෙස සලකුණු කළ හැක.`,
+      ta: (who) => `${who} இந்த ஆர்டருக்குப் பணம் செலுத்தியுள்ளார். இப்போது வழங்கப்பட்டது எனக் குறிக்கலாம்.`,
+    },
+  ],
 ];
 
 function translate(text, rules, lang) {
@@ -65,33 +98,89 @@ export const notificationBody = (body, lang) => translate(body, BODY_RULES, lang
 // ── Admin activity log ───────────────────────────────────────────────────────
 // [action]: pattern for the saved details, then a sentence in each language.
 const ACTIVITY = {
-  admin_create_user: [/^Created (.*)$/, {
-    en: x => `Created the account ${x}`, si: x => `${x} ගිණුම සෑදුවා`, ta: x => `${x} கணக்கு உருவாக்கப்பட்டது` }],
-  admin_edit_user: [/^(.*?): (.*)$/, {
-    en: (x, c) => `Changed the account ${x} (${c})`, si: (x, c) => `${x} ගිණුම වෙනස් කළා (${c})`, ta: (x, c) => `${x} கணக்கு மாற்றப்பட்டது (${c})` }],
-  admin_delete_user: [/^Deleted (.*)$/, {
-    en: x => `Deleted the account ${x}`, si: x => `${x} ගිණුම මැකුවා`, ta: x => `${x} கணக்கு நீக்கப்பட்டது` }],
-  admin_archive_listing: [/^(\d+)$/, {
-    en: x => `Archived listing number ${x}`, si: x => `අංක ${x} ලැයිස්තුව සංරක්ෂණය කළා`, ta: x => `பட்டியல் எண் ${x} காப்பகப்படுத்தப்பட்டது` }],
-  admin_resend_verification: [/^(.*)$/, {
-    en: x => `Sent the verification email again to ${x}`, si: x => `සත්‍යාපන විද්‍යුත් තැපෑල ${x} වෙත නැවත යැව්වා`, ta: x => `${x} என்ற முகவரிக்கு சரிபார்ப்பு மின்னஞ்சல் மீண்டும் அனுப்பப்பட்டது` }],
-  admin_bulk_import_users: [/^created=(\d+) skipped=(\d+)$/, {
-    en: (a, s) => `Imported users: ${a} added, ${s} skipped`,
-    si: (a, s) => `පරිශීලකයින් ආයාත කළා: එකතු කළ ${a}, මඟ හැරිය ${s}`,
-    ta: (a, s) => `பயனர்கள் இறக்குமதி: ${a} சேர்க்கப்பட்டது, ${s} தவிர்க்கப்பட்டது` }],
-  admin_bulk_import_farms: [/^users=(\d+) farms=(\d+) skipped=(\d+)$/, {
-    en: (u, f, s) => `Imported farms: ${f} farms and ${u} users added, ${s} skipped`,
-    si: (u, f, s) => `ගොවිපළ ආයාත කළා: ගොවිපළ ${f}ක් සහ පරිශීලකයින් ${u}ක් එකතු කළා, මඟ හැරිය ${s}`,
-    ta: (u, f, s) => `பண்ணைகள் இறக்குமதி: ${f} பண்ணைகள், ${u} பயனர்கள் சேர்க்கப்பட்டனர், ${s} தவிர்க்கப்பட்டது` }],
+  admin_create_user: [
+    /^Created (.*)$/,
+    {
+      en: (x) => `Created the account ${x}`,
+      si: (x) => `${x} ගිණුම සෑදුවා`,
+      ta: (x) => `${x} கணக்கு உருவாக்கப்பட்டது`,
+    },
+  ],
+  admin_edit_user: [
+    /^(.*?): (.*)$/,
+    {
+      en: (x, c) => `Changed the account ${x} (${c})`,
+      si: (x, c) => `${x} ගිණුම වෙනස් කළා (${c})`,
+      ta: (x, c) => `${x} கணக்கு மாற்றப்பட்டது (${c})`,
+    },
+  ],
+  admin_delete_user: [
+    /^Deleted (.*)$/,
+    {
+      en: (x) => `Deleted the account ${x}`,
+      si: (x) => `${x} ගිණුම මැකුවා`,
+      ta: (x) => `${x} கணக்கு நீக்கப்பட்டது`,
+    },
+  ],
+  admin_archive_listing: [
+    /^(\d+)$/,
+    {
+      en: (x) => `Archived listing number ${x}`,
+      si: (x) => `අංක ${x} ලැයිස්තුව සංරක්ෂණය කළා`,
+      ta: (x) => `பட்டியல் எண் ${x} காப்பகப்படுத்தப்பட்டது`,
+    },
+  ],
+  admin_resend_verification: [
+    /^(.*)$/,
+    {
+      en: (x) => `Sent the verification email again to ${x}`,
+      si: (x) => `සත්‍යාපන විද්‍යුත් තැපෑල ${x} වෙත නැවත යැව්වා`,
+      ta: (x) => `${x} என்ற முகவரிக்கு சரிபார்ப்பு மின்னஞ்சல் மீண்டும் அனுப்பப்பட்டது`,
+    },
+  ],
+  admin_bulk_import_users: [
+    /^created=(\d+) skipped=(\d+)$/,
+    {
+      en: (a, s) => `Imported users: ${a} added, ${s} skipped`,
+      si: (a, s) => `පරිශීලකයින් ආයාත කළා: එකතු කළ ${a}, මඟ හැරිය ${s}`,
+      ta: (a, s) => `பயனர்கள் இறக்குமதி: ${a} சேர்க்கப்பட்டது, ${s} தவிர்க்கப்பட்டது`,
+    },
+  ],
+  admin_bulk_import_farms: [
+    /^users=(\d+) farms=(\d+) skipped=(\d+)$/,
+    {
+      en: (u, f, s) => `Imported farms: ${f} farms and ${u} users added, ${s} skipped`,
+      si: (u, f, s) => `ගොවිපළ ආයාත කළා: ගොවිපළ ${f}ක් සහ පරිශීලකයින් ${u}ක් එකතු කළා, මඟ හැරිය ${s}`,
+      ta: (u, f, s) => `பண்ணைகள் இறக்குமதி: ${f} பண்ணைகள், ${u} பயனர்கள் சேர்க்கப்பட்டனர், ${s} தவிர்க்கப்பட்டது`,
+    },
+  ],
 };
 
 // The words routers/admin.py lists after an edited account.
 const CHANGES = {
   en: {},
-  si: { name: 'නම', email: 'විද්‍යුත් තැපෑල', roles: 'භූමිකා', suspended: 'අත්හිටුවා ඇත', unsuspended: 'නැවත සක්‍රිය කළා', 'no changes': 'වෙනසක් නැත' },
-  ta: { name: 'பெயர்', email: 'மின்னஞ்சல்', roles: 'பாத்திரங்கள்', suspended: 'இடைநிறுத்தப்பட்டது', unsuspended: 'மீண்டும் செயல்படுத்தப்பட்டது', 'no changes': 'மாற்றம் இல்லை' },
+  si: {
+    name: 'නම',
+    email: 'විද්‍යුත් තැපෑල',
+    roles: 'භූමිකා',
+    suspended: 'අත්හිටුවා ඇත',
+    unsuspended: 'නැවත සක්‍රිය කළා',
+    'no changes': 'වෙනසක් නැත',
+  },
+  ta: {
+    name: 'பெயர்',
+    email: 'மின்னஞ்சல்',
+    roles: 'பாத்திரங்கள்',
+    suspended: 'இடைநிறுத்தப்பட்டது',
+    unsuspended: 'மீண்டும் செயல்படுத்தப்பட்டது',
+    'no changes': 'மாற்றம் இல்லை',
+  },
 };
-const changeList = (text, lang) => text.split(', ').map(word => CHANGES[lang]?.[word] || word).join(', ');
+const changeList = (text, lang) =>
+  text
+    .split(', ')
+    .map((word) => CHANGES[lang]?.[word] || word)
+    .join(', ');
 
 export function activityText({ action, details }, lang) {
   const [pattern, words] = ACTIVITY[action] || [];
@@ -105,8 +194,18 @@ export function activityText({ action, details }, lang) {
 }
 
 const TEAM_ROLES = {
-  si: { 'Lead Developer': 'ප්‍රධාන සංවර්ධක', 'Land Owner Module': 'ඉඩම් හිමිකරු කොටස', 'Trader Module': 'වෙළෙන්දා කොටස', Marketplace: 'වෙළඳසැල' },
-  ta: { 'Lead Developer': 'முதன்மை உருவாக்குநர்', 'Land Owner Module': 'நில உரிமையாளர் பகுதி', 'Trader Module': 'வணிகர் பகுதி', Marketplace: 'சந்தை' },
+  si: {
+    'Lead Developer': 'ප්‍රධාන සංවර්ධක',
+    'Land Owner Module': 'ඉඩම් හිමිකරු කොටස',
+    'Trader Module': 'වෙළෙන්දා කොටස',
+    Marketplace: 'වෙළඳසැල',
+  },
+  ta: {
+    'Lead Developer': 'முதன்மை உருவாக்குநர்',
+    'Land Owner Module': 'நில உரிமையாளர் பகுதி',
+    'Trader Module': 'வணிகர் பகுதி',
+    Marketplace: 'சந்தை',
+  },
 };
 export const teamRoleLabel = (role, lang) => TEAM_ROLES[lang]?.[role] || role;
 
@@ -117,8 +216,12 @@ const PASSWORD_TOGGLE = {
 };
 export const passwordToggleLabel = (shown, lang) => pick(PASSWORD_TOGGLE, lang)[shown ? 1 : 0];
 
-const DOWNLOAD_FAILED = { en: 'The download failed.', si: 'බාගැනීම අසාර්ථක විය.', ta: 'பதிவிறக்கம் தோல்வியடைந்தது.' };
-export const downloadFailedText = lang => pick(DOWNLOAD_FAILED, lang);
+const DOWNLOAD_FAILED = {
+  en: 'The download failed.',
+  si: 'බාගැනීම අසාර්ථක විය.',
+  ta: 'பதிவிறக்கம் தோல்வியடைந்தது.',
+};
+export const downloadFailedText = (lang) => pick(DOWNLOAD_FAILED, lang);
 
 const UI_WORDS = {
   en: { profile: 'Profile', dismiss: 'Dismiss' },
@@ -128,15 +231,64 @@ const UI_WORDS = {
 export const uiWord = (key, lang) => pick(UI_WORDS, lang)[key];
 
 const LISTING_STATUS = {
-  si: { Active: 'සක්‍රිය', Reserved: 'වෙන් කර ඇත', Sold: 'විකිණී ඇත', Archived: 'සංරක්ෂිත', Pending: 'පොරොත්තුවෙන්', Confirmed: 'තහවුරු කළ', Rejected: 'ප්‍රතික්ෂේපිත', Delivered: 'භාර දුන්', Completed: 'සම්පූර්ණයි', Cancelled: 'අවලංගු කළ' },
-  ta: { Active: 'செயலில்', Reserved: 'ஒதுக்கப்பட்டது', Sold: 'விற்கப்பட்டது', Archived: 'காப்பகம்', Pending: 'நிலுவையில்', Confirmed: 'உறுதியானது', Rejected: 'நிராகரிக்கப்பட்டது', Delivered: 'வழங்கப்பட்டது', Completed: 'முடிந்தது', Cancelled: 'ரத்து' },
+  si: {
+    Active: 'සක්‍රිය',
+    Reserved: 'වෙන් කර ඇත',
+    Sold: 'විකිණී ඇත',
+    Archived: 'සංරක්ෂිත',
+    Pending: 'පොරොත්තුවෙන්',
+    Confirmed: 'තහවුරු කළ',
+    Rejected: 'ප්‍රතික්ෂේපිත',
+    Delivered: 'භාර දුන්',
+    Completed: 'සම්පූර්ණයි',
+    Cancelled: 'අවලංගු කළ',
+  },
+  ta: {
+    Active: 'செயலில்',
+    Reserved: 'ஒதுக்கப்பட்டது',
+    Sold: 'விற்கப்பட்டது',
+    Archived: 'காப்பகம்',
+    Pending: 'நிலுவையில்',
+    Confirmed: 'உறுதியானது',
+    Rejected: 'நிராகரிக்கப்பட்டது',
+    Delivered: 'வழங்கப்பட்டது',
+    Completed: 'முடிந்தது',
+    Cancelled: 'ரத்து',
+  },
 };
-const capital = s => String(s || '').replace(/^\w/, c => c.toUpperCase());
-export const listingStatusLabel = (status, lang) => LISTING_STATUS[lang]?.[capital(status)] || status;
+const capital = (s) => String(s || '').replace(/^\w/, (c) => c.toUpperCase());
+export const listingStatusLabel = (status, lang) =>
+  LISTING_STATUS[lang]?.[capital(status)] || status;
 
 const CATEGORIES = {
-  si: { Vegetable: 'එළවළු', Grain: 'ධාන්‍ය', Fruit: 'පලතුරු', Spice: 'කුළුබඩු', Herb: 'ඖෂධ පැළ', Legume: 'රනිල', Fertilizer: 'පොහොර', Pesticide: 'පළිබෝධනාශක', Seed: 'බීජ', Seeds: 'බීජ', Equipment: 'උපකරණ', Other: 'වෙනත්' },
-  ta: { Vegetable: 'காய்கறி', Grain: 'தானியம்', Fruit: 'பழம்', Spice: 'மசாலா', Herb: 'மூலிகை', Legume: 'பருப்பு வகை', Fertilizer: 'உரம்', Pesticide: 'பூச்சிக்கொல்லி', Seed: 'விதை', Seeds: 'விதைகள்', Equipment: 'உபகரணம்', Other: 'மற்றவை' },
+  si: {
+    Vegetable: 'එළවළු',
+    Grain: 'ධාන්‍ය',
+    Fruit: 'පලතුරු',
+    Spice: 'කුළුබඩු',
+    Herb: 'ඖෂධ පැළ',
+    Legume: 'රනිල',
+    Fertilizer: 'පොහොර',
+    Pesticide: 'පළිබෝධනාශක',
+    Seed: 'බීජ',
+    Seeds: 'බීජ',
+    Equipment: 'උපකරණ',
+    Other: 'වෙනත්',
+  },
+  ta: {
+    Vegetable: 'காய்கறி',
+    Grain: 'தானியம்',
+    Fruit: 'பழம்',
+    Spice: 'மசாலா',
+    Herb: 'மூலிகை',
+    Legume: 'பருப்பு வகை',
+    Fertilizer: 'உரம்',
+    Pesticide: 'பூச்சிக்கொல்லி',
+    Seed: 'விதை',
+    Seeds: 'விதைகள்',
+    Equipment: 'உபகரணம்',
+    Other: 'மற்றவை',
+  },
 };
 export const categoryLabel = (category, lang) => CATEGORIES[lang]?.[category] || category;
 

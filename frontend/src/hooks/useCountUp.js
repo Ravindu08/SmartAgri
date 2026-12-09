@@ -13,7 +13,11 @@ export function useCountUp(target, duration = 700) {
     const from = firstRun.current ? 0 : prevTarget.current;
     firstRun.current = false;
 
-    if (from === to) { setValue(to); prevTarget.current = to; return; }
+    if (from === to) {
+      setValue(to);
+      prevTarget.current = to;
+      return;
+    }
 
     const start = performance.now();
     let raf;

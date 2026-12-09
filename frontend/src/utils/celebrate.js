@@ -53,8 +53,8 @@ export function celebrate() {
     }
     ctx.globalAlpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
     particles.forEach((p) => {
-      p.vy += 0.32;          // gravity
-      p.vx *= 0.985;         // air drag
+      p.vy += 0.32; // gravity
+      p.vx *= 0.985; // air drag
       p.vy *= 0.985;
       p.x += p.vx;
       p.y += p.vy;

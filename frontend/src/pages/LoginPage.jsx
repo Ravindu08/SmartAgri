@@ -152,20 +152,100 @@ export default function LoginPage() {
             <span>🌿</span> <strong>Smart</strong>Agri
           </Link>
           <div className="auth-split__illustration">
-            <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" style={{width:'140px',height:'140px'}}>
-              <circle cx="80" cy="80" r="72" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5"/>
-              <circle cx="110" cy="38" r="14" fill="#FBC02D" opacity="0.9"/>
-              <ellipse cx="80" cy="130" rx="54" ry="10" fill="rgba(255,255,255,0.12)"/>
-              <line x1="80" y1="128" x2="80" y2="60" stroke="#86efac" strokeWidth="3" strokeLinecap="round"/>
-              <ellipse cx="80" cy="52" rx="6" ry="12" fill="#FBC02D" opacity="0.95"/>
-              <ellipse cx="73" cy="58" rx="5" ry="10" fill="#FBC02D" opacity="0.85" transform="rotate(-20 73 58)"/>
-              <ellipse cx="87" cy="58" rx="5" ry="10" fill="#FBC02D" opacity="0.85" transform="rotate(20 87 58)"/>
-              <ellipse cx="68" cy="67" rx="4" ry="8" fill="#FBC02D" opacity="0.7" transform="rotate(-30 68 67)"/>
-              <ellipse cx="92" cy="67" rx="4" ry="8" fill="#FBC02D" opacity="0.7" transform="rotate(30 92 67)"/>
-              <path d="M80 100 Q60 88 55 72" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-              <path d="M80 90 Q100 78 105 62" stroke="#86efac" strokeWidth="2.5" strokeLinecap="round" fill="none"/>
-              <line x1="52" y1="128" x2="108" y2="128" stroke="rgba(255,255,255,0.25)" strokeWidth="2" strokeLinecap="round"/>
-              <line x1="60" y1="133" x2="100" y2="133" stroke="rgba(255,255,255,0.15)" strokeWidth="1.5" strokeLinecap="round"/>
+            <svg
+              viewBox="0 0 160 160"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              style={{ width: '140px', height: '140px' }}
+            >
+              <circle
+                cx="80"
+                cy="80"
+                r="72"
+                fill="rgba(255,255,255,0.08)"
+                stroke="rgba(255,255,255,0.15)"
+                strokeWidth="1.5"
+              />
+              <circle cx="110" cy="38" r="14" fill="#FBC02D" opacity="0.9" />
+              <ellipse cx="80" cy="130" rx="54" ry="10" fill="rgba(255,255,255,0.12)" />
+              <line
+                x1="80"
+                y1="128"
+                x2="80"
+                y2="60"
+                stroke="#86efac"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <ellipse cx="80" cy="52" rx="6" ry="12" fill="#FBC02D" opacity="0.95" />
+              <ellipse
+                cx="73"
+                cy="58"
+                rx="5"
+                ry="10"
+                fill="#FBC02D"
+                opacity="0.85"
+                transform="rotate(-20 73 58)"
+              />
+              <ellipse
+                cx="87"
+                cy="58"
+                rx="5"
+                ry="10"
+                fill="#FBC02D"
+                opacity="0.85"
+                transform="rotate(20 87 58)"
+              />
+              <ellipse
+                cx="68"
+                cy="67"
+                rx="4"
+                ry="8"
+                fill="#FBC02D"
+                opacity="0.7"
+                transform="rotate(-30 68 67)"
+              />
+              <ellipse
+                cx="92"
+                cy="67"
+                rx="4"
+                ry="8"
+                fill="#FBC02D"
+                opacity="0.7"
+                transform="rotate(30 92 67)"
+              />
+              <path
+                d="M80 100 Q60 88 55 72"
+                stroke="#86efac"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M80 90 Q100 78 105 62"
+                stroke="#86efac"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <line
+                x1="52"
+                y1="128"
+                x2="108"
+                y2="128"
+                stroke="rgba(255,255,255,0.25)"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+              <line
+                x1="60"
+                y1="133"
+                x2="100"
+                y2="133"
+                stroke="rgba(255,255,255,0.15)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </svg>
           </div>
           <h1 className="auth-split__title">{t.panelTitle}</h1>
@@ -187,30 +267,101 @@ export default function LoginPage() {
               <span>{t.emailLabel}</span>
               <div className="auth-field__input-wrap">
                 <span className="auth-field__icon">📧</span>
-                <input type="email" name="email" value={formData.email} onChange={handleChange} placeholder={t.emailPlaceholder} required />
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  placeholder={t.emailPlaceholder}
+                  required
+                />
               </div>
             </label>
             <label className="auth-field">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div
+                style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+              >
                 <span>{t.passLabel}</span>
-                <Link to="/forgot-password" style={{ fontSize: '14px', color: 'var(--green-primary)', fontWeight: 500 }}>
+                <Link
+                  to="/forgot-password"
+                  style={{ fontSize: '14px', color: 'var(--green-primary)', fontWeight: 500 }}
+                >
                   {t.forgotPassword}
                 </Link>
               </div>
               <div className="auth-field__input-wrap">
                 <span className="auth-field__icon">🔒</span>
-                <input type={showPw ? 'text' : 'password'} name="password" value={formData.password} onChange={handleChange} placeholder={t.passPlaceholder} required style={{ paddingRight: '42px' }} />
-                <button type="button" onClick={() => setShowPw(p => !p)} tabIndex={-1} aria-label={passwordToggleLabel(showPw, lang)} style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', padding: '4px', color: 'var(--muted)', display: 'flex', alignItems: 'center' }}>
-                  {showPw
-                    ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                    : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                  }
+                <input
+                  type={showPw ? 'text' : 'password'}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder={t.passPlaceholder}
+                  required
+                  style={{ paddingRight: '42px' }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((p) => !p)}
+                  tabIndex={-1}
+                  aria-label={passwordToggleLabel(showPw, lang)}
+                  style={{
+                    position: 'absolute',
+                    right: '12px',
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    padding: '4px',
+                    color: 'var(--muted)',
+                    display: 'flex',
+                    alignItems: 'center',
+                  }}
+                >
+                  {showPw ? (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                      <line x1="1" y1="1" x2="23" y2="23" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
                 </button>
               </div>
             </label>
 
             {justRegistered && !error && !isNotVerified && (
-              <div className="auth-error" role="status" style={{ background: 'rgba(34,197,94,0.12)', borderColor: 'rgba(34,197,94,0.45)', color: 'var(--green-primary)' }}>
+              <div
+                className="auth-error"
+                role="status"
+                style={{
+                  background: 'rgba(34,197,94,0.12)',
+                  borderColor: 'rgba(34,197,94,0.45)',
+                  color: 'var(--green-primary)',
+                }}
+              >
                 ✓ {t.registeredOk}
               </div>
             )}
@@ -218,14 +369,35 @@ export default function LoginPage() {
             {error && <div className="auth-error">⚠️ {error}</div>}
 
             {isNotVerified && (
-              <div className="auth-error" style={{ background: 'rgba(234,179,8,0.12)', borderColor: '#ca8a04', color: '#92400e' }}>
+              <div
+                className="auth-error"
+                style={{
+                  background: 'rgba(234,179,8,0.12)',
+                  borderColor: '#ca8a04',
+                  color: '#92400e',
+                }}
+              >
                 <p style={{ margin: '0 0 8px' }}>⚠️ {t.errNotVerified}</p>
                 {resendStatus === 'ok' ? (
-                  <p style={{ margin: 0, fontSize: '15px', color: 'var(--green-primary)' }}>✓ {t.resendOk}</p>
+                  <p style={{ margin: 0, fontSize: '15px', color: 'var(--green-primary)' }}>
+                    ✓ {t.resendOk}
+                  </p>
                 ) : (
-                  <button type="button" onClick={handleResend} disabled={resendStatus === 'sending'}
-                    style={{ background: 'none', border: 'none', color: '#92400e', cursor: 'pointer',
-                      fontSize: '15px', fontWeight: 600, textDecoration: 'underline', padding: 0 }}>
+                  <button
+                    type="button"
+                    onClick={handleResend}
+                    disabled={resendStatus === 'sending'}
+                    style={{
+                      background: 'none',
+                      border: 'none',
+                      color: '#92400e',
+                      cursor: 'pointer',
+                      fontSize: '15px',
+                      fontWeight: 600,
+                      textDecoration: 'underline',
+                      padding: 0,
+                    }}
+                  >
                     {resendStatus === 'sending' ? '...' : t.resendVerification}
                   </button>
                 )}
@@ -236,7 +408,9 @@ export default function LoginPage() {
               {isSubmitting ? t.btnLoading : t.btnLogin}
             </button>
             <div className="auth-links-row">
-              <span>{t.noAccount} <Link to="/register">{t.register}</Link></span>
+              <span>
+                {t.noAccount} <Link to="/register">{t.register}</Link>
+              </span>
               <span>|</span>
               <Link to="/">{t.backHome}</Link>
             </div>

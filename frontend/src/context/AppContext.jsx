@@ -24,9 +24,9 @@ function getInitialLang() {
 }
 
 export function AppProvider({ children }) {
-  const [lang,    setLang]    = useState(getInitialLang);
+  const [lang, setLang] = useState(getInitialLang);
   const [weather, setWeather] = useState(null);
-  const [theme,   setTheme]   = useState(getInitialTheme);
+  const [theme, setTheme] = useState(getInitialTheme);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -49,7 +49,9 @@ export function AppProvider({ children }) {
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
-    try { localStorage.setItem('sa-theme', next); } catch (_) {}
+    try {
+      localStorage.setItem('sa-theme', next);
+    } catch (_) {}
     const apply = () => {
       setTheme(next);
       // Set here as well as in the effect so the attribute is already in place
@@ -77,11 +79,15 @@ export function AppProvider({ children }) {
   const changeLang = (code) => {
     document.documentElement.lang = code;
     setLang(code);
-    try { localStorage.setItem('smartagri_lang', code); } catch (_) {}
+    try {
+      localStorage.setItem('smartagri_lang', code);
+    } catch (_) {}
   };
 
   return (
-    <AppContext.Provider value={{ lang, setLang: changeLang, weather, setWeather, theme, toggleTheme }}>
+    <AppContext.Provider
+      value={{ lang, setLang: changeLang, weather, setWeather, theme, toggleTheme }}
+    >
       {children}
     </AppContext.Provider>
   );

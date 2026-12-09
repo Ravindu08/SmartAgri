@@ -11,7 +11,7 @@ Writes: merged_all_crops_clean.csv (standardized dataset)
 import csv
 from collections import Counter, defaultdict
 
-INPUT  = "merged_all_crops_raw.csv"
+INPUT = "merged_all_crops_raw.csv"
 OUTPUT = "merged_all_crops_clean.csv"
 REPORT = "standardization_report.txt"
 
@@ -21,54 +21,54 @@ REPORT = "standardization_report.txt"
 # Apply clean display names where needed.
 # ─────────────────────────────────────────────
 CROP_NAMES = {
-    "Beetroot_500_rows_dataset":                    "Beetroot",
-    "Big_onion_500":                                "Big Onion",
-    "Bitter_gourd_500_rows_dataset":                "Bitter Gourd",
-    "Brinjal_eggplant_500_dataset":                 "Brinjal (Eggplant)",
-    "Cabbage_500_rows_dataset":                     "Cabbage",
-    "Capsicum_500_rows_dataset":                    "Capsicum",
-    "Carrot_500_rows_dataset":                      "Carrot",
-    "Cassava_500_rows_dataset":                     "Cassava",
-    "Chilli_500":                                   "Chilli",
-    "Cowpea_500":                                   "Cowpea",
-    "Elabatu_thai_eggplant_500_rows_dataset":       "Elabatu (Thai Eggplant)",
-    "Gowa_cauliflower_500_rows_dataset":            "Cauliflower (Gowa)",
-    "Innala_500_rows_dataset":                      "Innala",
-    "Kiri_ala_500_rows_dataset":                    "Kiri Ala",
-    "Kurakkan_500":                                 "Kurakkan",
-    "Leeks_500_rows_dataset":                       "Leeks",
-    "Luffa_500_rows_dataset":                       "Luffa",
-    "Maize_500":                                    "Maize",
-    "Mungbean_500_rows_dataset":                    "Mung Bean",
-    "Nokol_kohlrabi_500_rows_dataset":              "Kohlrabi (Nokol)",
-    "Okra_500_dataset":                             "Okra",
-    "Pathola_500_rows_dataset":                     "Pathola (Snake Gourd)",
-    "Pigeon_pea_500_rows_dataset":                  "Pigeon Pea",
-    "Potato_500_rows_dataset":                      "Potato",
-    "Pumpkin_500_rows_dataset":                     "Pumpkin",
-    "Radish_500_rows_dataset":                      "Radish",
-    "Red_onion_500":                                "Red Onion",
-    "Sorghum_500_dataset":                          "Sorghum",
-    "Soybean_500_rows_sri_lanka":                   "Soybean",
-    "Sunflower_500_rows_dataset":                   "Sunflower",
-    "Sweet Corn":                                   "Sweet Corn",
-    "Tibbatu_solarium_torvum_500_rows_dataset":     "Tibbatu (Turkey Berry)",
-    "Tomato_500_rows_dataset":                      "Tomato",
-    "Winged_bean_dambala_500_dataset":              "Winged Bean (Dambala)",
-    "Beans":                                        "Beans",
-    "Beans_500_rows_dataset":                       "Beans",
-    "Black_gram_500":                               "Black Gram",
-    "Black_gram_500_rows_dataset":                  "Black Gram",
-    "Cucumber_500_rows_dataset":                    "Cucumber",
-    "Cucumber_500":                                 "Cucumber",
-    "Kohila_500_rows_dataset":                      "Kohila",
-    "Kohila_500":                                   "Kohila",
-    "Menari_proso_millet_500_rows_dataset":         "Menari (Proso Millet)",
-    "Menari_500":                                   "Menari (Proso Millet)",
-    "Mustard_500_rows_dataset":                     "Mustard",
-    "Mustard_500":                                  "Mustard",
-    "Sweet_potato_bathala_500_rows_dataset":        "Sweet Potato (Bathala)",
-    "Sweet_potato_500":                             "Sweet Potato (Bathala)",
+    "Beetroot_500_rows_dataset": "Beetroot",
+    "Big_onion_500": "Big Onion",
+    "Bitter_gourd_500_rows_dataset": "Bitter Gourd",
+    "Brinjal_eggplant_500_dataset": "Brinjal (Eggplant)",
+    "Cabbage_500_rows_dataset": "Cabbage",
+    "Capsicum_500_rows_dataset": "Capsicum",
+    "Carrot_500_rows_dataset": "Carrot",
+    "Cassava_500_rows_dataset": "Cassava",
+    "Chilli_500": "Chilli",
+    "Cowpea_500": "Cowpea",
+    "Elabatu_thai_eggplant_500_rows_dataset": "Elabatu (Thai Eggplant)",
+    "Gowa_cauliflower_500_rows_dataset": "Cauliflower (Gowa)",
+    "Innala_500_rows_dataset": "Innala",
+    "Kiri_ala_500_rows_dataset": "Kiri Ala",
+    "Kurakkan_500": "Kurakkan",
+    "Leeks_500_rows_dataset": "Leeks",
+    "Luffa_500_rows_dataset": "Luffa",
+    "Maize_500": "Maize",
+    "Mungbean_500_rows_dataset": "Mung Bean",
+    "Nokol_kohlrabi_500_rows_dataset": "Kohlrabi (Nokol)",
+    "Okra_500_dataset": "Okra",
+    "Pathola_500_rows_dataset": "Pathola (Snake Gourd)",
+    "Pigeon_pea_500_rows_dataset": "Pigeon Pea",
+    "Potato_500_rows_dataset": "Potato",
+    "Pumpkin_500_rows_dataset": "Pumpkin",
+    "Radish_500_rows_dataset": "Radish",
+    "Red_onion_500": "Red Onion",
+    "Sorghum_500_dataset": "Sorghum",
+    "Soybean_500_rows_sri_lanka": "Soybean",
+    "Sunflower_500_rows_dataset": "Sunflower",
+    "Sweet Corn": "Sweet Corn",
+    "Tibbatu_solarium_torvum_500_rows_dataset": "Tibbatu (Turkey Berry)",
+    "Tomato_500_rows_dataset": "Tomato",
+    "Winged_bean_dambala_500_dataset": "Winged Bean (Dambala)",
+    "Beans": "Beans",
+    "Beans_500_rows_dataset": "Beans",
+    "Black_gram_500": "Black Gram",
+    "Black_gram_500_rows_dataset": "Black Gram",
+    "Cucumber_500_rows_dataset": "Cucumber",
+    "Cucumber_500": "Cucumber",
+    "Kohila_500_rows_dataset": "Kohila",
+    "Kohila_500": "Kohila",
+    "Menari_proso_millet_500_rows_dataset": "Menari (Proso Millet)",
+    "Menari_500": "Menari (Proso Millet)",
+    "Mustard_500_rows_dataset": "Mustard",
+    "Mustard_500": "Mustard",
+    "Sweet_potato_bathala_500_rows_dataset": "Sweet Potato (Bathala)",
+    "Sweet_potato_500": "Sweet Potato (Bathala)",
 }
 
 # ─────────────────────────────────────────────
@@ -77,21 +77,21 @@ CROP_NAMES = {
 # ─────────────────────────────────────────────
 IRRIGATION_MAP = {
     # Rainfed
-    "Rainfed":                  "Rainfed",
+    "Rainfed": "Rainfed",
     # Supplemental (mixed rainfed + irrigation)
-    "Supplemental Irrigation":  "Supplemental",
-    "Rainfed + Supplemental":   "Supplemental",
-    "Residual Moisture":        "Supplemental",
+    "Supplemental Irrigation": "Supplemental",
+    "Rainfed + Supplemental": "Supplemental",
+    "Residual Moisture": "Supplemental",
     # Irrigated (fully managed water supply)
-    "Irrigated":                "Irrigated",
-    "Drip Irrigation":          "Irrigated",
-    "Furrow Irrigation":        "Irrigated",
-    "Sprinkler Irrigation":     "Irrigated",
-    "Surface Irrigation":       "Irrigated",
-    "Tank Irrigation":          "Irrigated",
-    "Basin Irrigation":         "Irrigated",
-    "Micro Jet":                "Irrigated",
-    "Manual Irrigation":        "Irrigated",
+    "Irrigated": "Irrigated",
+    "Drip Irrigation": "Irrigated",
+    "Furrow Irrigation": "Irrigated",
+    "Sprinkler Irrigation": "Irrigated",
+    "Surface Irrigation": "Irrigated",
+    "Tank Irrigation": "Irrigated",
+    "Basin Irrigation": "Irrigated",
+    "Micro Jet": "Irrigated",
+    "Manual Irrigation": "Irrigated",
 }
 
 # ─────────────────────────────────────────────
@@ -101,14 +101,14 @@ IRRIGATION_MAP = {
 # align to the main Maha/Yala calendar.
 # ─────────────────────────────────────────────
 SEASON_MAP = {
-    "Maha":         "Maha",
-    "Yala":         "Yala",
-    "Year-round":   "Year-round",
+    "Maha": "Maha",
+    "Yala": "Yala",
+    "Year-round": "Year-round",
     # Minor seasons mapped to nearest main season
-    "Off-season":   "Yala",          # off-season follows Yala harvest
-    "Mid Season":   "Maha",          # mid-season crops within Maha window
-    "Third Season": "Year-round",    # Innala grown year-round in up-country
-    "Inter-season": "Year-round",    # short cycle between Maha and Yala
+    "Off-season": "Yala",  # off-season follows Yala harvest
+    "Mid Season": "Maha",  # mid-season crops within Maha window
+    "Third Season": "Year-round",  # Innala grown year-round in up-country
+    "Inter-season": "Year-round",  # short cycle between Maha and Yala
 }
 
 # ─────────────────────────────────────────────
@@ -118,16 +118,17 @@ SEASON_MAP = {
 # ─────────────────────────────────────────────
 SOIL_NORMALIZE = {
     # Fix inconsistent casing/spacing only
-    "Red Brown Earth":          "Red-Brown Earth",
-    "Reddish Brown Earth":      "Reddish-Brown Earth",
-    "Reddish Brown Latosol":    "Reddish-Brown Latosol",
-    "Red Yellow Latosol":       "Red-Yellow Latosol",
-    "Red Yellow Podzolic":      "Red-Yellow Podzolic",
-    "Low Humic Gley":           "Low-Humic Gley",
-    "Bog and Half-bog Soil":    "Bog and Half-Bog Soil",
-    "Non-Calcic Brown":         "Non-Calcic Brown Earth",
+    "Red Brown Earth": "Red-Brown Earth",
+    "Reddish Brown Earth": "Reddish-Brown Earth",
+    "Reddish Brown Latosol": "Reddish-Brown Latosol",
+    "Red Yellow Latosol": "Red-Yellow Latosol",
+    "Red Yellow Podzolic": "Red-Yellow Podzolic",
+    "Low Humic Gley": "Low-Humic Gley",
+    "Bog and Half-bog Soil": "Bog and Half-Bog Soil",
+    "Non-Calcic Brown": "Non-Calcic Brown Earth",
     # Everything else passes through unchanged
 }
+
 
 # ─────────────────────────────────────────────
 # MAIN PROCESSING
@@ -136,9 +137,10 @@ def standardize():
     changes = defaultdict(Counter)
     unknown = defaultdict(set)
 
-    with open(INPUT, "r", newline="", encoding="utf-8-sig") as f_in, \
-         open(OUTPUT, "w", newline="", encoding="utf-8") as f_out:
-
+    with (
+        open(INPUT, "r", newline="", encoding="utf-8-sig") as f_in,
+        open(OUTPUT, "w", newline="", encoding="utf-8") as f_out,
+    ):
         reader = csv.DictReader(f_in)
         fieldnames = reader.fieldnames
         writer = csv.DictWriter(f_out, fieldnames=fieldnames)
@@ -213,6 +215,7 @@ def standardize():
         print("\n⚠ Unmapped values:")
         for field, vals in unknown.items():
             print(f"  {field}: {sorted(vals)}")
+
 
 if __name__ == "__main__":
     standardize()

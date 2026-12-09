@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_authenticated_user, get_current_user, get_db
+from app.core.limiter import limiter
 from app.core.security import (
     decode_token,
     hash_password,
@@ -28,7 +29,6 @@ from app.services.auth import (
     normalize_email,
 )
 from app.services.email import send_password_reset_email, send_quietly, send_verification_email
-from app.core.limiter import limiter
 from app.utils.image_storage import ImageTooLargeError, InvalidImageError, store_image
 
 router = APIRouter()
@@ -41,6 +41,7 @@ def _as_utc(value: datetime) -> datetime:
 
 # ── Registration ─────────────────────────────────────────────────────────────
 
+
 class RegisterResponse(BaseModel):
     message: str
     email: str
@@ -48,8 +49,12 @@ class RegisterResponse(BaseModel):
 
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/minute")
-def register_user(request: Request, payload: UserRegister, background_tasks: BackgroundTasks,
-                  db: Session = Depends(get_db)) -> RegisterResponse:
+def register_user(
+    request: Request,
+    payload: UserRegister,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> RegisterResponse:
     existing_user = get_user_by_email(db, payload.email)
     if existing_user is not None:
         # Allow adding a new role to an existing verified account
@@ -64,7 +69,11 @@ def register_user(request: Request, payload: UserRegister, background_tasks: Bac
                 detail="Email is already registered but not yet verified. Please check your inbox.",
             )
         current_roles = set(existing_user.roles or [existing_user.role.value])
-        new_roles = [r for r in payload.roles if r not in current_roles and r in {UserRole.LAND_OWNER, UserRole.TRADER}]
+        new_roles = [
+            r
+            for r in payload.roles
+            if r not in current_roles and r in {UserRole.LAND_OWNER, UserRole.TRADER}
+        ]
         if not new_roles:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -89,8 +98,13 @@ def register_user(request: Request, payload: UserRegister, background_tasks: Bac
     if user.email_verification_token:
         # Sent after the response: the account is already committed, so a slow
         # or failing SMTP server must not turn the registration into an error.
-        background_tasks.add_task(send_quietly, send_verification_email,
-                                  user.email, user.full_name, user.email_verification_token)
+        background_tasks.add_task(
+            send_quietly,
+            send_verification_email,
+            user.email,
+            user.full_name,
+            user.email_verification_token,
+        )
         return RegisterResponse(
             message="Account created. Please check your email to verify your account.",
             email=user.email,
@@ -104,15 +118,22 @@ def register_user(request: Request, payload: UserRegister, background_tasks: Bac
 
 # ── Email verification ────────────────────────────────────────────────────────
 
+
 @router.post("/resend-verification")
 @limiter.limit("5/minute")
-def resend_verification(request: Request, email: EmailStr, background_tasks: BackgroundTasks,
-                        db: Session = Depends(get_db)):
+def resend_verification(
+    request: Request,
+    email: EmailStr,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     user = get_user_by_email(db, email)
     if user is None or user.is_verified:
         return {"message": "If that email is registered and unverified, a new code has been sent."}
     code = generate_verification_token(db, user)
-    background_tasks.add_task(send_quietly, send_verification_email, user.email, user.full_name, code)
+    background_tasks.add_task(
+        send_quietly, send_verification_email, user.email, user.full_name, code
+    )
     return {"message": "If that email is registered and unverified, a new code has been sent."}
 
 
@@ -145,6 +166,7 @@ def verify_email(request: Request, payload: VerifyEmailRequest, db: Session = De
 
 
 # ── Login ─────────────────────────────────────────────────────────────────────
+
 
 @router.post("/login", response_model=AuthResponse)
 @limiter.limit("10/minute")
@@ -181,6 +203,7 @@ def login_user(request: Request, payload: UserLogin, db: Session = Depends(get_d
 
 # ── Token refresh ────────────────────────────────────────────────────────────
 
+
 class RefreshRequest(BaseModel):
     refresh_token: str
 
@@ -196,7 +219,9 @@ def refresh_token(payload: RefreshRequest, db: Session = Depends(get_db)) -> Ref
     try:
         data = decode_token(payload.refresh_token)
     except InvalidTokenError:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
+        )
 
     if data.get("type") != "refresh":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type")
@@ -206,15 +231,20 @@ def refresh_token(payload: RefreshRequest, db: Session = Depends(get_db)) -> Ref
     except (TypeError, ValueError):
         user = None
     if user is None or user.is_suspended:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or suspended")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or suspended"
+        )
     if not token_is_current(data, user):
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
+        )
 
     new_access, new_refresh = issue_token_pair(user)
     return RefreshResponse(access_token=new_access, refresh_token=new_refresh)
 
 
 # ── Forgot / reset password ───────────────────────────────────────────────────
+
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
@@ -227,12 +257,18 @@ class ResetPasswordRequest(BaseModel):
 
 @router.post("/forgot-password")
 @limiter.limit("5/minute")
-def forgot_password(request: Request, payload: ForgotPasswordRequest, background_tasks: BackgroundTasks,
-                    db: Session = Depends(get_db)):
+def forgot_password(
+    request: Request,
+    payload: ForgotPasswordRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+):
     user = get_user_by_email(db, payload.email)
     if user is not None and user.is_verified:
         token = generate_reset_token(db, user)
-        background_tasks.add_task(send_quietly, send_password_reset_email, user.email, user.full_name, token)
+        background_tasks.add_task(
+            send_quietly, send_password_reset_email, user.email, user.full_name, token
+        )
     # Always return the same message to prevent email enumeration
     return {"message": "If that email belongs to a verified account, a reset link has been sent."}
 
@@ -246,9 +282,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
             detail="Password must be at least 8 characters.",
         )
 
-    user = db.execute(
-        select(User).where(User.reset_token == payload.token)
-    ).scalar_one_or_none()
+    user = db.execute(select(User).where(User.reset_token == payload.token)).scalar_one_or_none()
 
     if user is None or user.reset_token_expires is None:
         raise HTTPException(
@@ -264,8 +298,10 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
 
     # A reset must not keep the shared password an import gave the account.
     if user.must_change_password and verify_password(payload.new_password, user.hashed_password):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="The new password must be different from the current one")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The new password must be different from the current one",
+        )
 
     user.hashed_password = hash_password(payload.new_password)
     user.must_change_password = False
@@ -277,6 +313,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
 
 
 # ── Profile ───────────────────────────────────────────────────────────────────
+
 
 @router.get("/me", response_model=UserRead)
 def read_current_user(current_user: User = Depends(get_authenticated_user)) -> UserRead:
@@ -295,13 +332,17 @@ def update_profile(
     if new_email is not None and new_email != current_user.email:
         existing = get_user_by_email(db, new_email)
         if existing is not None and existing.id != current_user.id:
-            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already in use")
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail="Email is already in use"
+            )
         current_user.email = new_email
     if "profile_image" in payload.model_fields_set:
         try:
             current_user.profile_image = store_image(payload.profile_image)
         except ImageTooLargeError as exc:
-            raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)
+            ) from exc
         except InvalidImageError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if "phone_number" in payload.model_fields_set:
@@ -324,10 +365,14 @@ def change_password(
     db: Session = Depends(get_db),
 ) -> PasswordChangeResponse:
     if not verify_password(payload.current_password, current_user.hashed_password):
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect"
+        )
     if payload.new_password == payload.current_password:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
-                            detail="The new password must be different from the current one")
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="The new password must be different from the current one",
+        )
     current_user.hashed_password = hash_password(payload.new_password)
     current_user.must_change_password = False
     # Signs out every other device. This one gets a fresh pair in the response

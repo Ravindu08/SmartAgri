@@ -1,9 +1,11 @@
 """The trained model and crop facts, loaded once at import."""
-import joblib
+
 import json
 import logging
-from ml_service.config import MODELS_DIR
 
+import joblib
+
+from ml_service.config import MODELS_DIR
 
 logger = logging.getLogger("smartagri")
 
@@ -20,9 +22,9 @@ def _load(path, label):
         return None
 
 
-full_model      = _load(MODELS_DIR / "crop_model_full.pkl",    "Full model")
-full_label_enc  = _load(MODELS_DIR / "label_encoder_full.pkl", "Full label encoder")
-full_model_info = _load(MODELS_DIR / "model_info_full.pkl",    "Full model info")
+full_model = _load(MODELS_DIR / "crop_model_full.pkl", "Full model")
+full_label_enc = _load(MODELS_DIR / "label_encoder_full.pkl", "Full label encoder")
+full_model_info = _load(MODELS_DIR / "model_info_full.pkl", "Full model info")
 
 try:
     with open(CROP_INFO_PATH) as f:

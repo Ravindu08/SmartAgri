@@ -3,6 +3,7 @@ import math
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 logger = logging.getLogger(__name__)
@@ -10,34 +11,34 @@ logger = logging.getLogger(__name__)
 load_dotenv(Path(__file__).resolve().parents[1] / ".env", override=True)
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
-from app.core.limiter import limiter
-
 from app.api.auth import router as auth_router
+from app.core.limiter import limiter
 from app.db.database import SessionLocal
 from app.routers.admin import router as admin_router
 from app.routers.contact import router as contact_router
 from app.routers.crop import router as crop_router
+from app.routers.farm import router as farm_router
 from app.routers.marketplace import router as marketplace_router
 from app.routers.notifications import router as notifications_router
 from app.routers.payments import router as payments_router
 from app.routers.ratings import router as ratings_router
 from app.services.auth import ensure_admin_user
-from app.routers.farm import router as farm_router
 
 
 def _run_migrations() -> None:
     try:
-        from alembic.config import Config
         from alembic import command as alembic_command
+        from alembic.config import Config
+
         ini = Path(__file__).resolve().parents[1] / "alembic.ini"
         cfg = Config(str(ini))
         cfg.set_main_option("script_location", str(Path(__file__).resolve().parents[1] / "alembic"))
@@ -105,6 +106,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=422,
         content={"detail": jsonable_encoder(_json_safe(exc.errors()))},
     )
+
 
 app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(

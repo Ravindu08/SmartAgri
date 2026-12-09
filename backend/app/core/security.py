@@ -1,14 +1,13 @@
 import base64
-from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
 import os
+from datetime import datetime, timedelta, timezone
 
 import jwt
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
 from pwdlib.hashers.argon2 import Argon2Hasher
-
 
 _SECRET_KEY = os.getenv("SECRET_KEY")
 # Every template in the repo ships a key starting with "change" (.env.example,
@@ -65,7 +64,9 @@ def hash_password(password: str) -> str:
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     payload = data.copy()
-    expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES))
+    expire = datetime.now(timezone.utc) + (
+        expires_delta or timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    )
     payload.update({"exp": expire, "type": "access"})
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 

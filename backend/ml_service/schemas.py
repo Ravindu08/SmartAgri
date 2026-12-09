@@ -1,12 +1,12 @@
 """Request and response models."""
-from datetime import date as _date
-from pydantic import BaseModel
-from pydantic import field_validator
-from typing import Dict
-from typing import List
-from typing import Optional
+
 import math
 import uuid as _uuid
+from datetime import date as _date
+from typing import Dict, List, Optional
+
+from pydantic import BaseModel, field_validator
+
 from ml_service.predict.constants import (
     FULL_NUM_FEATURES,
     NUMERIC_RANGES,
@@ -20,18 +20,18 @@ from ml_service.predict.constants import (
 
 # ── Pydantic models ───────────────────────────────────────────────────────────
 class FullModeRequest(BaseModel):
-    Soil_Type:   str
-    Agro_Zone:   str
-    Irrigation:  str
-    Season:      str
-    District:    Optional[str] = None
-    N:           float
-    P:           float
-    K:           float
+    Soil_Type: str
+    Agro_Zone: str
+    Irrigation: str
+    Season: str
+    District: Optional[str] = None
+    N: float
+    P: float
+    K: float
     Temperature: float
-    Rainfall:    float
-    pH:          float
-    Humidity:    float
+    Rainfall: float
+    pH: float
+    Humidity: float
 
     @field_validator("Soil_Type")
     @classmethod
@@ -51,7 +51,9 @@ class FullModeRequest(BaseModel):
     @classmethod
     def validate_irrigation(cls, v):
         if v not in VALID_IRRIGATION:
-            raise ValueError(f"Invalid Irrigation '{v}'. Must be: Rainfed, Irrigated, or Supplemental.")
+            raise ValueError(
+                f"Invalid Irrigation '{v}'. Must be: Rainfed, Irrigated, or Supplemental."
+            )
         return v
 
     @field_validator("Season")
@@ -81,91 +83,91 @@ class FullModeRequest(BaseModel):
 
 
 class XAIFeature(BaseModel):
-    feature:   str
-    label:     str
-    label_si:  str = ""
-    label_ta:  str = ""
-    score:     float
+    feature: str
+    label: str
+    label_si: str = ""
+    label_ta: str = ""
+    score: float
     direction: str
-    value:     Optional[float] = None
+    value: Optional[float] = None
     ideal_min: Optional[float] = None
     ideal_max: Optional[float] = None
 
 
 class Warning(BaseModel):
-    field:      str
+    field: str
     message_en: str
     message_si: str
     message_ta: str
 
 
 class PlantingCalendar(BaseModel):
-    plant_start:   int
-    plant_end:     int
+    plant_start: int
+    plant_end: int
     harvest_start: int
-    harvest_end:   int
+    harvest_end: int
 
 
 class CropInfo(BaseModel):
-    crop_duration_min:   Optional[float] = None
-    crop_duration_max:   Optional[float] = None
-    water_required_min:  Optional[float] = None
-    water_required_max:  Optional[float] = None
-    rainfall_min:        Optional[float] = None
-    rainfall_max:        Optional[float] = None
-    ph_min:              Optional[float] = None
-    ph_max:              Optional[float] = None
-    n_min:               Optional[float] = None
-    n_max:               Optional[float] = None
-    p_min:               Optional[float] = None
-    p_max:               Optional[float] = None
-    k_min:               Optional[float] = None
-    k_max:               Optional[float] = None
-    temp_min:            Optional[float] = None
-    temp_max:            Optional[float] = None
-    humidity_min:        Optional[float] = None
-    humidity_max:        Optional[float] = None
+    crop_duration_min: Optional[float] = None
+    crop_duration_max: Optional[float] = None
+    water_required_min: Optional[float] = None
+    water_required_max: Optional[float] = None
+    rainfall_min: Optional[float] = None
+    rainfall_max: Optional[float] = None
+    ph_min: Optional[float] = None
+    ph_max: Optional[float] = None
+    n_min: Optional[float] = None
+    n_max: Optional[float] = None
+    p_min: Optional[float] = None
+    p_max: Optional[float] = None
+    k_min: Optional[float] = None
+    k_max: Optional[float] = None
+    temp_min: Optional[float] = None
+    temp_max: Optional[float] = None
+    humidity_min: Optional[float] = None
+    humidity_max: Optional[float] = None
 
 
 class CropPrediction(BaseModel):
-    crop:       str
+    crop: str
     confidence: float
-    crop_info:  Optional[CropInfo] = None
+    crop_info: Optional[CropInfo] = None
 
 
 class PredictionResponse(BaseModel):
-    mode:              str
-    recommended_crop:  str
-    confidence:        float
-    low_confidence:    bool
-    top_3:             List[CropPrediction]
-    explanations:      List[str]
-    xai_features:      List[XAIFeature]
-    xai_is_global:     bool
-    xai_summary:       Dict[str, str]
-    warnings:          List[Warning]
+    mode: str
+    recommended_crop: str
+    confidence: float
+    low_confidence: bool
+    top_3: List[CropPrediction]
+    explanations: List[str]
+    xai_features: List[XAIFeature]
+    xai_is_global: bool
+    xai_summary: Dict[str, str]
+    warnings: List[Warning]
     planting_calendar: Optional[PlantingCalendar] = None
-    crop_info:         Optional[CropInfo] = None
+    crop_info: Optional[CropInfo] = None
 
 
 class SuccessResponse(BaseModel):
     success: bool
-    data:    PredictionResponse
+    data: PredictionResponse
 
 
 # How far a planting date may sit from today. Past allows back-filling an
 # already-running cultivation; future allows planning the next season.
-PLANTING_DATE_MAX_PAST_DAYS   = 365 * 5
+PLANTING_DATE_MAX_PAST_DAYS = 365 * 5
 PLANTING_DATE_MAX_FUTURE_DAYS = 365 * 2
 
 
 class StartCultivationRequest(BaseModel):
-    user_id:       str
-    crop:          str
-    planting_date: str            # ISO date YYYY-MM-DD
-    district:      Optional[str] = None
-    crop_id:       Optional[str] = None   # UUID of the crops table row
-    farm_id:       Optional[str] = None   # UUID of the farms table row
+    user_id: str
+    crop: str
+    planting_date: str  # ISO date YYYY-MM-DD
+    district: Optional[str] = None
+    crop_id: Optional[str] = None  # UUID of the crops table row
+    farm_id: Optional[str] = None  # UUID of the farms table row
 
     @field_validator("user_id", "crop")
     @classmethod

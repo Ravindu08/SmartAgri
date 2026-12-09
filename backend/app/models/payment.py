@@ -3,7 +3,8 @@ from enum import Enum
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Enum as SAEnum, ForeignKey, Numeric, String, Text
+from sqlalchemy import DateTime, ForeignKey, Numeric, String, Text
+from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -23,6 +24,7 @@ class Payment(Base):
     may retry after a failed attempt, so this is an append-style audit trail —
     the *current* settled state is denormalized onto MarketplaceOrder.payment_status
     for the state-machine gate to check cheaply."""
+
     __tablename__ = "payments"
 
     id: Mapped[UUID] = mapped_column(

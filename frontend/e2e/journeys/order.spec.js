@@ -10,7 +10,8 @@ async function tab(page, name) {
 
 // The innermost element that holds both the text and the button.
 function cardWith(page, text, button) {
-  return page.locator('div')
+  return page
+    .locator('div')
     .filter({ hasText: text })
     .filter({ has: page.getByRole('button', { name: button }) })
     .last();
@@ -28,13 +29,18 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await owner.page.getByPlaceholder('e.g. Fresh Tomatoes').fill(name);
   await owner.page.getByPlaceholder('500').fill('100');
   await owner.page.getByPlaceholder('350').fill('200');
-  await owner.page.locator('input[type="file"]').first().setInputFiles({ name: 'crop.png', mimeType: 'image/png', buffer: PNG });
+  await owner.page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: 'crop.png', mimeType: 'image/png', buffer: PNG });
   await expect(owner.page.getByAltText('preview')).toBeVisible();
   await owner.page.getByRole('button', { name: 'Publish Listing' }).click();
   await toast(owner.page, `"${name}" `);
 
-  const mine = await apiOk('GET', '/api/marketplace/listings/me', { token: run.owner.access_token });
-  const listing = mine.find(l => l.crop_name === name);
+  const mine = await apiOk('GET', '/api/marketplace/listings/me', {
+    token: run.owner.access_token,
+  });
+  const listing = mine.find((l) => l.crop_name === name);
   expect(listing, 'listing saved').toBeTruthy();
   expect(listing.image, 'photo stored as a file, not base64').toMatch(/^\/uploads\//);
 
@@ -43,7 +49,8 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await settle(trader.page);
   await trader.page.getByPlaceholder('Search by name…').first().fill(name);
   await cardWith(trader.page, name, 'Send Purchase Request')
-    .getByRole('button', { name: 'Send Purchase Request' }).click();
+    .getByRole('button', { name: 'Send Purchase Request' })
+    .click();
   const dialog = trader.page.getByRole('dialog');
   await dialog.locator('input[type="number"]').nth(0).fill('10');
   await dialog.locator('input[type="number"]').nth(1).fill('180');
@@ -52,8 +59,12 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
 
   // 3. Trader writes a note on the order.
   await tab(trader.page, 'My Orders');
-  const traderOrder = () => trader.page.locator('div').filter({ hasText: name })
-    .filter({ has: trader.page.getByRole('button', { name: /Negotiate|View notes/ }) }).last();
+  const traderOrder = () =>
+    trader.page
+      .locator('div')
+      .filter({ hasText: name })
+      .filter({ has: trader.page.getByRole('button', { name: /Negotiate|View notes/ }) })
+      .last();
   await traderOrder().getByRole('button', { name: 'Negotiate / Note' }).click();
   const notes = trader.page.getByRole('dialog');
   await notes.getByPlaceholder('Your note…').fill('Can you deliver on Friday?');
@@ -65,8 +76,12 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await owner.page.reload();
   await settle(owner.page);
   await tab(owner.page, 'Incoming Orders');
-  const ownerOrder = () => owner.page.locator('div').filter({ hasText: name })
-    .filter({ has: owner.page.getByRole('button', { name: /Negotiate|View notes/ }) }).last();
+  const ownerOrder = () =>
+    owner.page
+      .locator('div')
+      .filter({ hasText: name })
+      .filter({ has: owner.page.getByRole('button', { name: /Negotiate|View notes/ }) })
+      .last();
   await ownerOrder().getByRole('button', { name: 'Negotiate / Note' }).click();
   const reply = owner.page.getByRole('dialog');
   await reply.getByPlaceholder('Your note…').fill('Friday is fine at 190.');
@@ -89,7 +104,9 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await trader.page.reload();
   await settle(trader.page);
   await tab(trader.page, 'My Orders');
-  await traderOrder().getByRole('button', { name: /Pay Now/ }).click();
+  await traderOrder()
+    .getByRole('button', { name: /Pay Now/ })
+    .click();
   await trader.page.getByPlaceholder('Cardholder Name').fill('E2E Trader');
   await trader.page.getByPlaceholder('Card Number').fill('4242424242424242');
   await trader.page.getByPlaceholder('Expiry (MM/YY)').fill('12/30');
@@ -101,7 +118,9 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await owner.page.reload();
   await settle(owner.page);
   await tab(owner.page, 'Incoming Orders');
-  await ownerOrder().getByRole('button', { name: /Mark as/ }).click();
+  await ownerOrder()
+    .getByRole('button', { name: /Mark as/ })
+    .click();
 
   // 7. Trader confirms receipt and rates the seller.
   await trader.page.reload();
@@ -109,17 +128,22 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
   await tab(trader.page, 'My Orders');
   await traderOrder().getByRole('button', { name: 'Confirm Receipt' }).click();
   await tab(trader.page, 'History');
-  await trader.page.getByRole('button', { name: /Rate Seller/ }).first().click();
+  await trader.page
+    .getByRole('button', { name: /Rate Seller/ })
+    .first()
+    .click();
   await trader.page.getByRole('button', { name: '5 / 5' }).click();
   await trader.page.getByRole('button', { name: 'Submit Rating' }).click();
   await expect(trader.page.getByText('Rated').first()).toBeVisible();
 
   // The server agrees: one completed, paid and rated order.
   const orders = await apiOk('GET', '/api/marketplace/history', { token: run.trader.access_token });
-  const order = orders.find(o => o.listing_name === name);
+  const order = orders.find((o) => o.listing_name === name);
   expect(order?.status).toBe('Completed');
   expect(order?.agreed_price ?? order?.proposed_price).toBe(190);
-  const rating = await apiOk('GET', `/api/ratings/orders/${order.id}`, { token: run.trader.access_token });
+  const rating = await apiOk('GET', `/api/ratings/orders/${order.id}`, {
+    token: run.trader.access_token,
+  });
   expect(rating?.score).toBe(5);
 
   expect(owner.errors, 'land owner console errors').toEqual([]);

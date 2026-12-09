@@ -6,7 +6,11 @@ import { PAGES, pageKey } from './pages.js';
 import { HELP_ROUTES } from '../src/data/helpRoutes.js';
 
 const WIDTHS = [1280, 390];
-const route = p => p.path.replace('farms/edit/:farm', 'farms/edit/:id').replace(':farm', ':id').replace(':crop', ':id');
+const route = (p) =>
+  p.path
+    .replace('farms/edit/:farm', 'farms/edit/:id')
+    .replace(':farm', ':id')
+    .replace(':crop', ':id');
 
 async function open(browser, p, lang, width) {
   const run = readRun();
@@ -57,36 +61,60 @@ for (const p of PAGES) {
         // Twice: lists that load late make the page longer.
         for (let i = 0; i < 2; i++) {
           await page.waitForTimeout(500);
-          await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+          await page.evaluate(() =>
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }),
+          );
         }
         await page.waitForTimeout(300);
         const covered = await page.evaluate(() => {
           const button = document.querySelector('.tour-help-btn');
           if (!button) return [];
           const b = button.getBoundingClientRect();
-          const overlaps = r => r.width > 0 && r.right > b.left && r.left < b.right && r.bottom > b.top && r.top < b.bottom;
+          const overlaps = (r) =>
+            r.width > 0 &&
+            r.right > b.left &&
+            r.left < b.right &&
+            r.bottom > b.top &&
+            r.top < b.bottom;
           // Only the part not cut off by a scrolling box counts.
           const shown = (el, r) => {
             let { left, right, top, bottom } = r;
             for (let p = el; p && p !== document.body; p = p.parentElement) {
               if (getComputedStyle(p).overflowY === 'visible') continue;
               const c = p.getBoundingClientRect();
-              left = Math.max(left, c.left); right = Math.min(right, c.right);
-              top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom);
+              left = Math.max(left, c.left);
+              right = Math.min(right, c.right);
+              top = Math.max(top, c.top);
+              bottom = Math.min(bottom, c.bottom);
             }
-            return { left, right, top, bottom, width: Math.max(0, bottom > top ? right - left : 0) };
+            return {
+              left,
+              right,
+              top,
+              bottom,
+              width: Math.max(0, bottom > top ? right - left : 0),
+            };
           };
           const found = [];
           for (const el of document.body.querySelectorAll('*')) {
-            if (button.contains(el) || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
-            const rects = el.matches('input, select, textarea, button, a') ? [el.getBoundingClientRect()] : [];
+            if (
+              button.contains(el) ||
+              !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+            )
+              continue;
+            const rects = el.matches('input, select, textarea, button, a')
+              ? [el.getBoundingClientRect()]
+              : [];
             for (const n of el.childNodes) {
               if (n.nodeType !== 3 || !n.textContent.trim()) continue;
               const range = document.createRange();
               range.selectNodeContents(n);
               rects.push(...range.getClientRects());
             }
-            if (rects.some(r => overlaps(shown(el, r)))) found.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}"`);
+            if (rects.some((r) => overlaps(shown(el, r))))
+              found.push(
+                `${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 30)}"`,
+              );
           }
           return found;
         });
@@ -102,7 +130,9 @@ test('the header does not cover the Help page title', async ({ browser }) => {
     const { context, page } = await open(browser, { path: '/help', as: 'guest' }, 'en', width);
     const title = await page.locator('.phelp h1').boundingBox();
     const header = await page.locator('.snav').boundingBox();
-    expect(title.y, `title below the header at ${width}px`).toBeGreaterThanOrEqual(header.y + header.height);
+    expect(title.y, `title below the header at ${width}px`).toBeGreaterThanOrEqual(
+      header.y + header.height,
+    );
     await context.close();
   }
 });
@@ -112,17 +142,21 @@ for (const lang of LANGS) {
   test(`header menu stays clear of the controls [${lang}]`, async ({ browser }) => {
     test.setTimeout(180_000); // 24 page loads, more than the usual 90 s on a busy machine
     const found = [];
-    for (const as of ['guest', 'owner', 'trader', 'admin']) for (const width of [1181, 1280, 1366, 1440, 1536, 1745]) {
-      const { context, page } = await open(browser, { path: '/about', as }, lang, width);
-      const overlap = await page.evaluate(() => {
-        const rights = [...document.querySelectorAll('.snav__links .snav__link')]
-          .filter(a => a.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }))
-          .map(a => a.getBoundingClientRect().right);
-        return rights.length ? Math.max(...rights) - document.querySelector('.snav__ctl').getBoundingClientRect().left : 0;
-      });
-      if (overlap > 0) found.push(`${as} ${width}px +${Math.round(overlap)}`);
-      await context.close();
-    }
+    for (const as of ['guest', 'owner', 'trader', 'admin'])
+      for (const width of [1181, 1280, 1366, 1440, 1536, 1745]) {
+        const { context, page } = await open(browser, { path: '/about', as }, lang, width);
+        const overlap = await page.evaluate(() => {
+          const rights = [...document.querySelectorAll('.snav__links .snav__link')]
+            .filter((a) => a.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true }))
+            .map((a) => a.getBoundingClientRect().right);
+          return rights.length
+            ? Math.max(...rights) -
+                document.querySelector('.snav__ctl').getBoundingClientRect().left
+            : 0;
+        });
+        if (overlap > 0) found.push(`${as} ${width}px +${Math.round(overlap)}`);
+        await context.close();
+      }
     expect(found, 'menu under the controls').toEqual([]);
   });
 }

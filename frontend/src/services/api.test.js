@@ -12,10 +12,16 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 // inside function bodies (not at module load), so this timing is safe.
 const _store = {};
 vi.stubGlobal('localStorage', {
-  getItem:    (k) => _store[k] ?? null,
-  setItem:    (k, v) => { _store[k] = String(v); },
-  removeItem: (k) => { delete _store[k]; },
-  clear:      () => { Object.keys(_store).forEach(k => delete _store[k]); },
+  getItem: (k) => _store[k] ?? null,
+  setItem: (k, v) => {
+    _store[k] = String(v);
+  },
+  removeItem: (k) => {
+    delete _store[k];
+  },
+  clear: () => {
+    Object.keys(_store).forEach((k) => delete _store[k]);
+  },
 });
 
 import {
