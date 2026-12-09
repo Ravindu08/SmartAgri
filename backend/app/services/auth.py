@@ -1,10 +1,10 @@
 import os
 import secrets
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
-from app.core.security import hash_password, verify_password
+from app.core.security import hash_password, needs_rehash, verify_password
 from app.models.user import User, UserRole
 from app.schemas.auth import UserRegister
 
@@ -125,6 +125,15 @@ def authenticate_user(db: Session, email: str, password: str) -> User | None:
         return None
     if not verify_password(password, user.hashed_password):
         return None
+    if needs_rehash(user.hashed_password):
+        # Only if the stored hash is still the one just checked: a password
+        # change that landed in between must not be overwritten.
+        db.execute(
+            update(User)
+            .where(User.id == user.id, User.hashed_password == user.hashed_password)
+            .values(hashed_password=hash_password(password))
+        )
+        db.commit()
     return user
 
 

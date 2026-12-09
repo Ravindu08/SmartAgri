@@ -2,7 +2,7 @@ from collections.abc import Generator
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy.orm import Session
 
 from app.core.security import ALGORITHM, SECRET_KEY, token_is_current
@@ -40,7 +40,7 @@ def get_authenticated_user(
         # sub is the user id, not the e-mail: an e-mail can change (and be
         # re-registered by someone else) while a token is still valid.
         user_id = int(payload.get("sub"))
-    except (JWTError, TypeError, ValueError) as exc:
+    except (jwt.InvalidTokenError, TypeError, ValueError) as exc:
         raise credentials_exception from exc
 
     user = db.get(User, user_id)

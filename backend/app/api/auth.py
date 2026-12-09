@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
+from jwt import InvalidTokenError
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -192,10 +193,9 @@ class RefreshResponse(BaseModel):
 
 @router.post("/refresh", response_model=RefreshResponse)
 def refresh_token(payload: RefreshRequest, db: Session = Depends(get_db)) -> RefreshResponse:
-    from jose import JWTError
     try:
         data = decode_token(payload.refresh_token)
-    except JWTError:
+    except InvalidTokenError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token")
 
     if data.get("type") != "refresh":

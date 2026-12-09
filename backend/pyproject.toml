@@ -20,12 +20,12 @@ dependencies = [
     # Auth / farm / crop service (port 8000)
     "SQLAlchemy==2.0.49",
     "psycopg2-binary==2.9.12",
-    "python-jose[cryptography]==3.5.0",
-    "passlib==1.7.4",
     "alembic==1.18.4",
     "email-validator==2.3.0",
     "slowapi==0.1.10",
     "Pillow==12.2.0",
+    "pyjwt==2.15.1",
+    "pwdlib[argon2]==0.4.2",
 ]
 
 # Tests and training only; the Docker image leaves these out.

@@ -57,8 +57,8 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **SQLAlchemy** | 2.0.49 | ORM — `User`, `Farm`, `Crop`, `CultivationSession`, `CultivationTask` models |
 | **psycopg2-binary** | 2.9.12 | PostgreSQL driver |
 | **Alembic** | 1.18.4 | Database schema migrations |
-| **python-jose** | 3.5.0 | JWT creation and verification |
-| **passlib** | 1.7.4 | Password hashing (pbkdf2_sha256) |
+| **PyJWT** | 2.15.1 | JWT creation and verification |
+| **pwdlib** | 0.4.2 | Password hashing (Argon2) |
 | **pydantic-settings** | ≥2.4.0 | Settings management |
 | **email-validator** | 2.3.0 | Email field validation in Pydantic schemas |
 
@@ -538,7 +538,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 | `models/` | SQLAlchemy ORM models: User, Farm, Crop, CultivationSession, CultivationTask, MarketplaceListing, MarketplaceOrder, MarketplaceNegotiationMessage, Notification, Rating, Payment, UserActivity, Feedback |
 | `schemas/` | Pydantic request/response models |
 | `services/` | Business logic layer (auth, farm, crop, marketplace CRUD; notifications; email; simulated payment logic) |
-| `core/security.py` | JWT creation/verification, password hashing (pbkdf2_sha256) |
+| `core/security.py` | JWT creation/verification, password hashing (Argon2; older PBKDF2 hashes are upgraded at login) |
 | `core/deps.py` | FastAPI dependencies: `get_db`, `get_current_user`, `get_current_land_owner`, `get_current_trader` |
 | `core/limiter.py` | slowapi rate limiter, applied per-route via `@limiter.limit(...)` |
 | `db/database.py` | SQLAlchemy engine, `SessionLocal`, declarative `Base` |

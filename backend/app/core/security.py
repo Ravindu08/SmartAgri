@@ -1,8 +1,13 @@
+import base64
 from datetime import datetime, timedelta, timezone
+import hashlib
+import hmac
 import os
 
-from jose import jwt
-from passlib.context import CryptContext
+import jwt
+from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
+from pwdlib.hashers.argon2 import Argon2Hasher
 
 
 _SECRET_KEY = os.getenv("SECRET_KEY")
@@ -18,18 +23,44 @@ ALGORITHM = os.getenv("ALGORITHM", "HS256")  # read from .env; default HS256
 ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 
-# pbkdf2_sha256 — secure, fast, and compatible with Python 3.14+.
-# passlib[bcrypt] has a known incompatibility with Python 3.14 / bcrypt>=4.1,
-# so we use pbkdf2_sha256 which is the Django-standard PBKDF2 scheme.
-pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+# New passwords are stored with Argon2. Accounts created earlier hold a
+# PBKDF2-SHA256 hash written by passlib, which is replaced at their next login.
+_password_hash = PasswordHash((Argon2Hasher(),))  # allow-secret
+_LEGACY_PREFIX = "$pbkdf2-sha256$"
+
+
+def _ab64_decode(text: str) -> bytes:
+    """passlib's base64: "." instead of "+", and no padding."""
+    return base64.b64decode(text.replace(".", "+") + "=" * (-len(text) % 4), validate=True)
+
+
+def _verify_legacy(plain_password: str, hashed_password: str) -> bool:
+    try:
+        rounds, salt, checksum = hashed_password.removeprefix(_LEGACY_PREFIX).split("$")
+        expected = _ab64_decode(checksum)
+        actual = hashlib.pbkdf2_hmac(
+            "sha256", plain_password.encode("utf-8"), _ab64_decode(salt), int(rounds)
+        )
+    except ValueError:
+        return False
+    return hmac.compare_digest(actual, expected)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    if hashed_password.startswith(_LEGACY_PREFIX):
+        return _verify_legacy(plain_password, hashed_password)
+    try:
+        return _password_hash.verify(plain_password, hashed_password)
+    except UnknownHashError:
+        return False
+
+
+def needs_rehash(hashed_password: str) -> bool:
+    return hashed_password.startswith(_LEGACY_PREFIX)
 
 
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return _password_hash.hash(password)
 
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
