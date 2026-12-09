@@ -460,9 +460,10 @@ def test_bulk_import_keeps_going_after_a_bad_row():
 
 def test_cultivation_requires_login_and_ownership(monkeypatch):
     import ml_service.app as ml
+    from ml_service.cultivation import routes as cultivation
 
-    monkeypatch.setattr(ml, "_DB_AVAILABLE", False)
-    monkeypatch.setattr(ml, "_cultivations_fallback", {})
+    monkeypatch.setattr(cultivation, "_DB_AVAILABLE", False)
+    monkeypatch.setattr(cultivation, "_cultivations_fallback", {})
     ml_client = TestClient(ml.app)
     overrides = dict(ml.app.dependency_overrides)
     ml.app.dependency_overrides.clear()

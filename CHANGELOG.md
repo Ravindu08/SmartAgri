@@ -32,6 +32,8 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 - Passwords are stored with Argon2 (pwdlib) instead of PBKDF2 (passlib); existing passwords keep working and are
   upgraded at the next login, so older code cannot check an upgraded one. Tokens use PyJWT instead of python-jose,
   in the same format, so nobody is signed out.
+- The ML service is split from one 1,863-line file into `predict/`, `guidance/`, `cultivation/` and `weather/`
+  packages; its requests and responses are unchanged.
 
 ## [2.0.0] - 2026-12-05
 

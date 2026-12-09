@@ -131,7 +131,12 @@ SmartAgri/
 │   │   # removed 2026-07-14 — see §5a "Retired: Simplified Model" for why.
 │   │
 │   ├── ml_service/
-│   │   └── app.py                      # ML FastAPI app (port 8001)
+│   │   ├── app.py                      # ML FastAPI app (port 8001): setup, /health, /meta
+│   │   ├── schemas.py, cache.py, config.py, auth.py
+│   │   ├── predict/                    # Model loading, /predict/full, explanations
+│   │   ├── guidance/                   # Crop guidance and its translations
+│   │   ├── cultivation/                # Cultivation tracker
+│   │   └── weather/                    # Open-Meteo weather and farming advice
 │   │
 │   ├── app/                            # Main FastAPI app (port 8000)
 │   │   ├── main.py                     # App factory, CORS, lifespan, router registration
@@ -501,7 +506,7 @@ The backend is **two independent FastAPI applications**, both started from the `
 
 ### ML Service — `ml_service/app.py` (port 8001)
 
-Single-file FastAPI app. At startup it:
+One FastAPI app, split by feature into packages. At startup it:
 1. Loads 3 pickle files from `models/` (full model + label encoder + model info)
 2. Loads `crop_info.json` (ideal ranges for 34 crops) and `crop_guidance.json` (lifecycle data for 41 crops)
 3. Pre-computes `feature_columns` as a set for O(1) lookup during inference
