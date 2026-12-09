@@ -81,7 +81,7 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
     try:
         task_list = _gen_cultivation_tasks(crop_data, req.planting_date)
     except ValueError as exc:
-        raise HTTPException(400, f"Cannot build a task schedule: {exc}")
+        raise HTTPException(400, f"Cannot build a task schedule: {exc}") from exc
 
     if not task_list:
         raise HTTPException(500, f"No cultivation activities defined for crop: {req.crop}")
@@ -220,7 +220,7 @@ def update_cultivation_task(
                 try:
                     s_uuid = _u.UUID(session_id)
                 except ValueError:
-                    raise HTTPException(404, "Session not found")
+                    raise HTTPException(404, "Session not found") from None
                 session_obj = (
                     db.execute(
                         _select(_CultivationSession).where(
@@ -272,9 +272,9 @@ def update_cultivation_task(
         except HTTPException:
             raise
         except ImageTooLargeError as exc:
-            raise HTTPException(413, str(exc))
+            raise HTTPException(413, str(exc)) from exc
         except InvalidImageError as exc:
-            raise HTTPException(400, str(exc))
+            raise HTTPException(400, str(exc)) from exc
         except Exception as exc:
             logger.exception("DB task update failed: %s", exc)
 
@@ -290,9 +290,9 @@ def update_cultivation_task(
         try:
             task["photo"] = _store_task_photo(body.photo)
         except ImageTooLargeError as exc:
-            raise HTTPException(413, str(exc))
+            raise HTTPException(413, str(exc)) from exc
         except InvalidImageError as exc:
-            raise HTTPException(400, str(exc))
+            raise HTTPException(400, str(exc)) from exc
     session["status"] = _derive_session_status(
         session.get("status", "active"),
         (t.get("status") for t in session["tasks"].values()),
@@ -312,7 +312,7 @@ def abandon_cultivation(user_id: str, session_id: str, uid: str = Depends(curren
                 try:
                     s_uuid = _u.UUID(session_id)
                 except ValueError:
-                    raise HTTPException(404, "Session not found")
+                    raise HTTPException(404, "Session not found") from None
                 session_obj = (
                     db.execute(
                         _select(_CultivationSession).where(

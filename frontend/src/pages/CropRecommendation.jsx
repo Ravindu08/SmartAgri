@@ -447,7 +447,7 @@ const SOIL_MODAL_T = {
   },
 };
 
-function SoilGuideModal({ lang, t, onClose }) {
+function SoilGuideModal({ lang, onClose }) {
   useDialogDismiss(true, onClose);
   const [search, setSearch] = useState('');
   const mt = SOIL_MODAL_T[lang] || SOIL_MODAL_T.en;
@@ -737,7 +737,7 @@ function ConfidenceRing({
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function CropRecommendation({ lang, setLang, setPage, weather, setWeather }) {
+export default function CropRecommendation({ lang, weather, setWeather }) {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -1158,7 +1158,6 @@ export default function CropRecommendation({ lang, setLang, setPage, weather, se
     Boolean(soilType && irrigation && season),
     !hasFieldErrors,
   ];
-  const doneCount = stepDone.filter(Boolean).length;
   const stepBadge = (ok) => (
     <span className={`tu-tag tu-head__end ${ok ? 'tu-tone-green' : 'tu-tone-amber'}`}>
       {ok && <Check size={12} strokeWidth={3} />}

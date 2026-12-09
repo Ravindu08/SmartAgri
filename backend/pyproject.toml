@@ -61,3 +61,48 @@ known-third-party = ["alembic"]
 "app/main.py" = ["E402"]
 "ml_service/cultivation/routes.py" = ["E402"]
 "tests/conftest.py" = ["E402"]
+
+# Layer rules (uv run lint-imports): a layer may import the ones below it, never above.
+[tool.importlinter]
+root_packages = ["app", "ml_service"]
+
+[[tool.importlinter.contracts]]
+name = "Backend layers"
+type = "layers"
+layers = [
+    "app.main",
+    "app.api | app.routers",
+    "app.services",
+    "app.core",
+    "app.schemas",
+    "app.models",
+    "app.db | app.utils",
+]
+
+[[tool.importlinter.contracts]]
+name = "The backend never imports the ML service"
+type = "forbidden"
+source_modules = ["app"]
+forbidden_modules = ["ml_service"]
+
+[[tool.importlinter.contracts]]
+name = "ML helpers never import routes"
+type = "forbidden"
+source_modules = [
+    "ml_service.schemas",
+    "ml_service.cache",
+    "ml_service.predict.features",
+    "ml_service.predict.xai",
+    "ml_service.predict.model",
+    "ml_service.guidance.data",
+    "ml_service.weather.data",
+    "ml_service.weather.advice",
+    "ml_service.cultivation.tasks",
+]
+forbidden_modules = [
+    "ml_service.app",
+    "ml_service.predict.routes",
+    "ml_service.guidance.routes",
+    "ml_service.weather.routes",
+    "ml_service.cultivation.routes",
+]

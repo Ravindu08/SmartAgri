@@ -72,10 +72,10 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
             _weather_cache[cache_key] = (_time.monotonic(), forecast_raw, archive_raw)
     except httpx.HTTPStatusError as e:
         logger.error("Open-Meteo HTTP error: %s", e.response.text)
-        raise HTTPException(502, f"Weather API error: {e.response.status_code}")
+        raise HTTPException(502, f"Weather API error: {e.response.status_code}") from e
     except Exception as e:
         logger.error("Weather fetch failed: %s %r", type(e).__name__, e)
-        raise HTTPException(503, f"Could not reach weather service: {type(e).__name__}: {e}")
+        raise HTTPException(503, f"Could not reach weather service: {type(e).__name__}: {e}") from e
 
     # ── Parse current conditions ──────────────────────────────────────────────
     cur = forecast_raw.get("current", {})

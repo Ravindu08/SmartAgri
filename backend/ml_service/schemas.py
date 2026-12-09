@@ -187,7 +187,7 @@ class StartCultivationRequest(BaseModel):
         try:
             pd = _date.fromisoformat(v)
         except (ValueError, TypeError):
-            raise ValueError(f"planting_date '{v}' is not a valid ISO date (YYYY-MM-DD).")
+            raise ValueError(f"planting_date '{v}' is not a valid ISO date (YYYY-MM-DD).") from None
         delta = (pd - _date.today()).days
         if delta < -PLANTING_DATE_MAX_PAST_DAYS:
             raise ValueError(f"planting_date '{v}' is too far in the past.")
@@ -203,7 +203,7 @@ class StartCultivationRequest(BaseModel):
         try:
             _uuid.UUID(v)
         except (ValueError, AttributeError, TypeError):
-            raise ValueError(f"{info.field_name} '{v}' is not a valid UUID.")
+            raise ValueError(f"{info.field_name} '{v}' is not a valid UUID.") from None
         return v
 
 

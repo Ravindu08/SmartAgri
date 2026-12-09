@@ -179,7 +179,10 @@ def main():
     labels = le.classes_.tolist()
     feature_names = X.columns.tolist()
     X_train, X_cal, X_test, y_train, y_cal, y_test = split(X, y)
-    to_np = lambda d: d.to_numpy(dtype=np.float64)
+
+    def to_np(d):
+        return d.to_numpy(dtype=np.float64)
+
     print(f"Train {len(X_train)} | Calibration {len(X_cal)} | Test {len(X_test)}")
 
     results = {"split": {"train": len(X_train), "calibration": len(X_cal), "test": len(X_test)}}

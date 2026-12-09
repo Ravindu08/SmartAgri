@@ -5,6 +5,9 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 ## [Unreleased]
 
 ### Added
+- Lint and format checks: ruff and layer rules (import-linter) for Python, ESLint and Prettier for the frontend, run
+  before each commit (pre-commit, installed by `setup.bat`) and in CI. gitleaks and a check against the local `.env`
+  values stop secrets from being committed. The code was reformatted once (`.git-blame-ignore-revs`).
 - `docs/baseline.md`: tests, response times, database queries, Lighthouse and axe scores before the upgrade.
 - `docs/adr/`: decision records, starting with 0001 (local database in Docker).
 - `docker-compose.dev-db.yml`: optional local PostgreSQL 16 on port 5434, the server's version.

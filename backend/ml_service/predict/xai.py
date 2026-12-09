@@ -47,12 +47,12 @@ def get_feature_contributions(
             feat_idx = tree_.feature[node_id]
             if feat_idx < 0:
                 continue
-            l, r = tree_.children_left[node_id], tree_.children_right[node_id]
+            left, right = tree_.children_left[node_id], tree_.children_right[node_id]
             n = tree_.n_node_samples[node_id]
             decrease = (
                 tree_.impurity[node_id]
-                - tree_.n_node_samples[l] / n * tree_.impurity[l]
-                - tree_.n_node_samples[r] / n * tree_.impurity[r]
+                - tree_.n_node_samples[left] / n * tree_.impurity[left]
+                - tree_.n_node_samples[right] / n * tree_.impurity[right]
             )
             contribs[feat_idx] += decrease
     if votes > 0:

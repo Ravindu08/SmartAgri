@@ -221,7 +221,7 @@ def refresh_token(payload: RefreshRequest, db: Session = Depends(get_db)) -> Ref
     except InvalidTokenError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
-        )
+        ) from None
 
     if data.get("type") != "refresh":
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type")

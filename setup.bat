@@ -42,6 +42,12 @@ call npm ci
 if errorlevel 1 goto failed
 
 echo.
+echo  Installing the commit checks ...
+cd /d "%ROOT%backend"
+"%UV%" run --no-sync pre-commit install
+if errorlevel 1 echo  [!] The commit checks were not installed.
+
+echo.
 if not exist "%ROOT%backend\.env" echo  [!] backend\.env is missing. Copy backend\.env.example and fill it in.
 echo  Setup finished. Start the app with start-services.bat.
 echo.

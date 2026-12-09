@@ -103,17 +103,6 @@ const T = {
   },
 };
 
-const COLS = [
-  'farmer_name',
-  'email',
-  'district',
-  'farm_name',
-  'soil_type',
-  'size',
-  'size_unit',
-  'irrigation_type',
-];
-
 function toFarm([
   farmer_name,
   email,

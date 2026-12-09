@@ -65,7 +65,7 @@ def _attach_seller_ratings(
     db: Session, listings: list[MarketplaceListing]
 ) -> list[MarketplaceListing]:
     """Annotate each listing with the seller's average rating (one grouped query)."""
-    owner_ids = {l.owner_id for l in listings}
+    owner_ids = {item.owner_id for item in listings}
     stats: dict[int, tuple[float, int]] = {}
     if owner_ids:
         rows = db.execute(

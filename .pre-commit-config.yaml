@@ -1,0 +1,46 @@
+# Checks run before each commit. setup.bat installs them. CI runs the same tools.
+# The tools come from backend/.venv and frontend/node_modules, so their versions are
+# set once, in backend/uv.lock and frontend/package-lock.json.
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: local
+    hooks:
+      - id: local-secrets
+        name: no values from your .env files
+        entry: python scripts/check_local_secrets.py
+        language: python
+
+      - id: ruff-check
+        name: ruff lint
+        entry: python scripts/run_tool.py ruff check --fix --exit-non-zero-on-fix
+        language: python
+        files: ^backend/.*\.py$
+
+      - id: ruff-format
+        name: ruff format
+        entry: python scripts/run_tool.py ruff format
+        language: python
+        files: ^backend/.*\.py$
+
+      - id: import-layers
+        name: layer rules
+        entry: python scripts/run_tool.py lint-imports
+        language: python
+        files: ^backend/(app|ml_service)/.*\.py$|^backend/pyproject\.toml$
+        pass_filenames: false
+
+      - id: eslint
+        name: eslint
+        entry: python scripts/run_tool.py eslint --no-warn-ignored
+        language: python
+        files: ^frontend/.*\.jsx?$
+
+      - id: prettier
+        name: prettier
+        entry: python scripts/run_tool.py prettier --write --ignore-unknown
+        language: python
+        files: ^frontend/.*\.jsx?$

@@ -1895,7 +1895,7 @@ function ListingsGrid({
 }
 
 // ── My Listings grid (seller's own listings) ───────────────────────────────────
-function MyListingsGrid({ listingType, currentUserId, m }) {
+function MyListingsGrid({ listingType, m }) {
   const { data, isLoading } = useSWR('/api/marketplace/listings/me', authFetcher);
   const listings = (data || []).filter((l) => (l.listing_type || 'crop') === listingType);
 
@@ -2280,9 +2280,6 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
     }
   }
 
-  const idx = ORDER_STATUS_FLOW.indexOf(order.status);
-  const next = ORDER_STATUS_FLOW[idx + 1];
-
   const effectivePrice =
     order.agreed_price ?? order.counter_offer_price ?? order.proposed_price ?? 0;
   const totalVal = order.requested_quantity * effectivePrice;
@@ -2576,7 +2573,7 @@ export default function MarketplacePage() {
   const userRoles = getUserRoles();
   const isDual = userRoles.includes('Land Owner') && userRoles.includes('Trader');
 
-  const [roleVersion, setRoleVersion] = useState(0);
+  const [, setRoleVersion] = useState(0);
   function switchToRole(r) {
     setActiveRole(r);
     setRoleVersion((v) => v + 1);

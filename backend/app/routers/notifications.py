@@ -50,8 +50,9 @@ def unread_count(
 ):
     count = db.execute(
         select(func.count(Notification.id)).where(
-            Notification.user_id == current_user.id, Notification.is_read == False
-        )  # noqa: E712
+            Notification.user_id == current_user.id,
+            Notification.is_read == False,  # noqa: E712
+        )
     ).scalar()
     return {"count": count or 0}
 

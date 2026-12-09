@@ -189,7 +189,7 @@ def list_users(
         try:
             role_val = UserRole(role).value
         except ValueError:
-            raise HTTPException(status_code=422, detail=f"Invalid role: {role}")
+            raise HTTPException(status_code=422, detail=f"Invalid role: {role}") from None
 
     q = select(User)
     if search:
@@ -227,7 +227,7 @@ def admin_create_user(
     try:
         role_enum = UserRole(payload.role)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}")
+        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}") from None
 
     roles_list = _validated_roles(payload.roles) if payload.roles else [payload.role]
     # `role` is what the admin check reads, so it must agree with the list.
@@ -360,19 +360,19 @@ def admin_list_listings(
     )
     return [
         {
-            "id": str(l.id),
-            "crop_name": l.crop_name,
-            "crop_type": l.crop_type,
-            "quantity": l.quantity,
-            "unit": l.unit,
-            "price_per_unit": l.price_per_unit,
-            "status": l.status.value if hasattr(l.status, "value") else l.status,
-            "listing_type": l.listing_type,
-            "owner_id": l.owner_id,
-            "owner_name": l.owner_name,
-            "created_at": l.created_at.isoformat() if l.created_at else None,
+            "id": str(listing.id),
+            "crop_name": listing.crop_name,
+            "crop_type": listing.crop_type,
+            "quantity": listing.quantity,
+            "unit": listing.unit,
+            "price_per_unit": listing.price_per_unit,
+            "status": listing.status.value if hasattr(listing.status, "value") else listing.status,
+            "listing_type": listing.listing_type,
+            "owner_id": listing.owner_id,
+            "owner_name": listing.owner_name,
+            "created_at": listing.created_at.isoformat() if listing.created_at else None,
         }
-        for l in listings
+        for listing in listings
     ]
 
 
@@ -385,7 +385,7 @@ def admin_archive_listing(
     try:
         uid = UUID(listing_id)
     except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid listing ID")
+        raise HTTPException(status_code=400, detail="Invalid listing ID") from None
     listing = db.get(MarketplaceListing, uid)
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
@@ -619,7 +619,7 @@ def admin_reports(db: Session = Depends(get_db), _: User = Depends(require_admin
         if (u.roles and "Trader" in u.roles) or (not u.roles and u.role == UserRole.TRADER)
     )
     suspended = (
-        db.execute(select(func.count(User.id)).where(User.is_suspended == True)).scalar() or 0
+        db.execute(select(func.count(User.id)).where(User.is_suspended == True)).scalar() or 0  # noqa: E712
     )
     total_farms = db.execute(select(func.count(Farm.id))).scalar() or 0
     total_listings = db.execute(select(func.count(MarketplaceListing.id))).scalar() or 0
@@ -666,7 +666,7 @@ def admin_resend_verification(
         raise HTTPException(
             status_code=502,
             detail="The verification e-mail could not be sent. Check the mail settings.",
-        )
+        ) from None
     log_activity(
         db,
         user_id=user.id,
@@ -786,7 +786,7 @@ def admin_bulk_create_users(
     try:
         role_enum = UserRole(payload.role)
     except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}")
+        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}") from None
 
     created, skipped, errors = 0, 0, []
     for row in payload.users:

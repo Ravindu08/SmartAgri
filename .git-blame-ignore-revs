@@ -1,0 +1,2 @@
+# Mechanical reformat (ruff, import order, Prettier). Use: git config blame.ignoreRevsFile .git-blame-ignore-revs
+0dfd354a5cfa8d1c06e0fb811c5071292050709c

@@ -4,7 +4,7 @@
 // Returns [{ line, cells }], where `line` is the row's line number in the file.
 // Blank lines are left out.
 export function readCsv(text) {
-  const src = String(text).replace(/^﻿/, '');
+  const src = String(text).replace(/^\uFEFF/, '');
   const rows = [];
   let cells = [];
   let cell = '';

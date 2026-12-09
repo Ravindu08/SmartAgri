@@ -35,34 +35,6 @@ const ACT_META = {
 const DAY_NAMES_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const DAY_KEYS = ['dayMon', 'dayTue', 'dayWed', 'dayThu', 'dayFri', 'daySat', 'daySun'];
 
-const DISTRICTS = [
-  'Ampara',
-  'Anuradhapura',
-  'Badulla',
-  'Batticaloa',
-  'Colombo',
-  'Galle',
-  'Gampaha',
-  'Hambantota',
-  'Jaffna',
-  'Kalutara',
-  'Kandy',
-  'Kegalle',
-  'Kilinochchi',
-  'Kurunegala',
-  'Mannar',
-  'Matale',
-  'Matara',
-  'Monaragala',
-  'Mullaitivu',
-  'Nuwara Eliya',
-  'Polonnaruwa',
-  'Puttalam',
-  'Ratnapura',
-  'Trincomalee',
-  'Vavuniya',
-];
-
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function toDateStr(d) {
   // Use local date parts — toISOString() shifts to UTC and gives wrong date in non-UTC zones
@@ -769,8 +741,6 @@ function StartCultivationForm({
       setSaving(false);
     }
   }
-
-  const farmSelectRequired = !existingCropData;
 
   // When crop is already known (launched from a crop card), show simplified date-only form
   if (existingCropData) {

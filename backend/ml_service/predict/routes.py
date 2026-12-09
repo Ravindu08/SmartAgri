@@ -73,7 +73,7 @@ async def predict_full(request: FullModeRequest):
 
         top3_out = [
             CropPrediction(crop=c, confidence=float(v), crop_info=_get_crop_info(c))
-            for c, v in zip(top3_crops, top3_conf)
+            for c, v in zip(top3_crops, top3_conf, strict=False)
         ]
         expl = [
             f"Rainfall {data['Rainfall']} mm · {data['Temperature']}°C",
@@ -109,4 +109,4 @@ async def predict_full(request: FullModeRequest):
         raise
     except Exception as e:
         logger.exception("predict_full error")
-        raise HTTPException(500, f"Prediction error: {e}")
+        raise HTTPException(500, f"Prediction error: {e}") from e

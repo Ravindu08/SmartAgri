@@ -36,7 +36,7 @@ def _build_guidance_text_index(node, index: dict) -> dict:
             if isinstance(val, str) and isinstance(si, str):
                 index.setdefault(val, {"si": si, "ta": ta or ""})
             elif isinstance(val, list) and isinstance(si, list) and len(si) == len(val):
-                for en, s, t in zip(val, si, ta or [""] * len(val)):
+                for en, s, t in zip(val, si, ta or [""] * len(val), strict=False):
                     if isinstance(en, str):
                         index.setdefault(en, {"si": s, "ta": t})
             else:
