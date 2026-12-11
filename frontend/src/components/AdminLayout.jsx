@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useApp } from '../context/AppContext';
-import { getAuthSession, clearAuthSession } from '../services/api';
+import { getAuthSession, logout } from '../services/api';
 import Navbar from './Navbar';
 import ErrorBoundary from './ErrorBoundary';
 import { uiWord } from '../utils/labels';
@@ -17,6 +17,8 @@ const ADMIN_T = {
     feedback: 'Feedback',
     reports: 'Reports',
     harvestForecast: 'Harvest Forecast',
+    jobs: 'Scheduled jobs',
+    security: 'Security',
     admin: 'Admin',
     profileSettings: 'Profile Settings',
     logout: 'Log Out',
@@ -32,6 +34,8 @@ const ADMIN_T = {
     feedback: 'ප්‍රතිචාර',
     reports: 'වාර්තා',
     harvestForecast: 'අස්වනු අනාවැකිය',
+    jobs: 'ස්වයංක්‍රීය කාර්ය',
+    security: 'ආරක්ෂාව',
     admin: 'පරිපාලක',
     profileSettings: 'පැතිකඩ සැකසීම්',
     logout: 'පිටවන්න',
@@ -47,6 +51,8 @@ const ADMIN_T = {
     feedback: 'கருத்து',
     reports: 'அறிக்கைகள்',
     harvestForecast: 'அறுவடை முன்னறிவிப்பு',
+    jobs: 'தானியங்கி பணிகள்',
+    security: 'பாதுகாப்பு',
     admin: 'நிர்வாகி',
     profileSettings: 'சுயவிவர அமைப்புகள்',
     logout: 'வெளியேறவும்',
@@ -76,7 +82,7 @@ export default function AdminLayout() {
   if (!user || user.role !== 'Admin') return <Navigate to="/login" replace />;
 
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate('/login');
   };
 
@@ -89,6 +95,8 @@ export default function AdminLayout() {
     { to: '/admin/feedback', icon: '💬', label: t.feedback },
     { to: '/admin/reports', icon: '📈', label: t.reports, tour: 'admin-nav-reports' },
     { to: '/admin/harvest-forecast', icon: '🗓️', label: t.harvestForecast },
+    { to: '/admin/jobs', icon: '⏱️', label: t.jobs },
+    { to: '/admin/security', icon: '🔐', label: t.security },
   ];
 
   const initials = user?.full_name

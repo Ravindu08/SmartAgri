@@ -2,6 +2,8 @@
 
 from typing import Dict
 
+from app.utils.districts import DISTRICT_COORDS  # noqa: F401 — re-exported
+
 # ── Weather module — Open-Meteo ───────────────────────────────────────────────
 
 # Seasonal rainfall lookup (mm) per district — Sri Lanka Meteorological Dept averages.
@@ -33,34 +35,6 @@ DISTRICT_SEASON_RAINFALL: Dict[str, Dict[str, int]] = {
     "Ratnapura": {"Maha": 1500, "Yala": 1100, "Year-round": 3500},
     "Trincomalee": {"Maha": 1000, "Yala": 500, "Year-round": 1600},
     "Vavuniya": {"Maha": 850, "Yala": 400, "Year-round": 1300},
-}
-
-DISTRICT_COORDS: Dict[str, tuple] = {
-    "Ampara": (7.2977, 81.6747),
-    "Anuradhapura": (8.3114, 80.4037),
-    "Badulla": (6.9934, 81.0550),
-    "Batticaloa": (7.7102, 81.6924),
-    "Colombo": (6.9271, 79.8612),
-    "Galle": (6.0535, 80.2210),
-    "Gampaha": (7.0873, 80.0144),
-    "Hambantota": (6.1429, 81.1212),
-    "Jaffna": (9.6615, 80.0255),
-    "Kalutara": (6.5854, 79.9607),
-    "Kandy": (7.2906, 80.6337),
-    "Kegalle": (7.2513, 80.3464),
-    "Kilinochchi": (9.3803, 80.4037),
-    "Kurunegala": (7.4818, 80.3609),
-    "Mannar": (8.9810, 79.9044),
-    "Matale": (7.4675, 80.6234),
-    "Matara": (5.9549, 80.5550),
-    "Monaragala": (6.8728, 81.3507),
-    "Mullaitivu": (9.2671, 80.8128),
-    "Nuwara Eliya": (6.9497, 80.7891),
-    "Polonnaruwa": (7.9403, 81.0188),
-    "Puttalam": (8.0362, 79.8283),
-    "Ratnapura": (6.6828, 80.3992),
-    "Trincomalee": (8.5874, 81.2152),
-    "Vavuniya": (8.7542, 80.4982),
 }
 
 # WMO weather codes (Open-Meteo) → {en, si, ta, icon}

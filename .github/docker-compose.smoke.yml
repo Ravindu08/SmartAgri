@@ -8,8 +8,15 @@ services:
       # Throwaway admin for the browser tests; the container is destroyed after.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Each browser context signs in on its own; production refuses this setting.
+      SMARTAGRI_RATE_LIMIT_MULTIPLIER: "100"
+      # Production leaves the queue off until a server turns it on; the test uses it.
+      REDIS_URL: redis://redis:6379/0
+      SMARTAGRI_METRICS: "true"
   ml:
     environment:
       SECRET_KEY: ${SECRET_KEY:?set SECRET_KEY}
+      REDIS_URL: redis://redis:6379/0
+      SMARTAGRI_METRICS: "true"
   frontend:
     volumes: !override []

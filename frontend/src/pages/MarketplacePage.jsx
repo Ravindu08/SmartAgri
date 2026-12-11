@@ -47,7 +47,9 @@ import '../styles/marketplace.css';
 import '../styles/marketplace-motion.css';
 import { useHelpTour } from '../components/tour/HelpProvider';
 import { formatDate, formatDayMonth } from '../utils/formatDate';
-import { singularUnit } from '../utils/labels';
+import { personName, singularUnit } from '../utils/labels';
+import { useLiveEvents } from '../hooks/useLive';
+import { ORDER_EVENTS } from '../services/live';
 
 // ── constants ─────────────────────────────────────────────────────────────────
 const ORDER_STATUS_FLOW = ['Pending', 'Confirmed', 'Delivered', 'Completed'];
@@ -282,7 +284,11 @@ const M = {
     total: 'Total',
     status: 'Status',
     orderDate: 'Date',
-    markAs: 'Mark as',
+    markDelivered: 'Mark as Delivered',
+    rateSeller: 'Rate Seller',
+    listedBy: (name) => `Listed by ${name}`,
+    optional: '(optional)',
+    requestSent: (label) => `${label} sent!`,
     confirmComplete: 'Confirm Receipt',
     histTotal: 'Total Orders',
     histCompleted: 'Completed',
@@ -391,7 +397,11 @@ const M = {
     total: 'මුළු',
     status: 'තත්ත්වය',
     orderDate: 'දිනය',
-    markAs: 'ලෙස සලකුණු කරන්න',
+    markDelivered: 'භාර දුන් ලෙස සලකුණු කරන්න',
+    rateSeller: 'විකුණුම්කරුට ඇගයීමක් දෙන්න',
+    listedBy: (name) => `${name} විසින් ලැයිස්තුගත කළ`,
+    optional: '(අත්‍යවශ්‍ය නොවේ)',
+    requestSent: () => 'ඉල්ලීම යවන ලදී!',
     confirmComplete: 'ලැබුණු බව තහවුරු කරන්න',
     histTotal: 'මුළු ඇණවුම්',
     histCompleted: 'සම්පූර්ණ',
@@ -500,7 +510,11 @@ const M = {
     total: 'மொத்தம்',
     status: 'நிலை',
     orderDate: 'தேதி',
-    markAs: 'என்று குறி',
+    markDelivered: 'வழங்கப்பட்டது எனக் குறிக்கவும்',
+    rateSeller: 'விற்பனையாளரை மதிப்பிடவும்',
+    listedBy: (name) => `${name} பட்டியலிட்டது`,
+    optional: '(விருப்பம்)',
+    requestSent: () => 'கோரிக்கை அனுப்பப்பட்டது!',
     confirmComplete: 'பெற்றதை உறுதிப்படுத்தவும்',
     histTotal: 'மொத்த ஆர்டர்கள்',
     histCompleted: 'முடிந்தவை',
@@ -939,7 +953,7 @@ function Badge({ color = 'default', children }) {
 
 function Field({ label, children }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid content-start gap-1.5">
       <label className="text-sm font-medium text-foreground">{label}</label>
       {children}
     </div>
@@ -1375,7 +1389,7 @@ function OrderDialog({ listing, currentUserId, m }) {
         proposed_price: Number(proposedPrice),
         buyer_note: note || undefined,
       });
-      toast.success(btnLabel + ' sent!');
+      toast.success(m.requestSent(btnLabel));
       setOpen(false);
       mutate('/api/marketplace/orders', (prev) => [newOrder, ...(prev || [])], {
         revalidate: false,
@@ -1394,7 +1408,7 @@ function OrderDialog({ listing, currentUserId, m }) {
 
   return (
     <>
-      <Btn className="w-full" disabled={!isActive} onClick={() => setOpen(true)}>
+      <Btn className="w-full market-ask" disabled={!isActive} onClick={() => setOpen(true)}>
         <ShoppingCart size={16} />
         {!isActive ? (listing.status === 'Sold' ? m.soldOut : listing.status) : btnLabel}
       </Btn>
@@ -1402,7 +1416,7 @@ function OrderDialog({ listing, currentUserId, m }) {
         open={open}
         onClose={() => setOpen(false)}
         title={btnLabel + ' — ' + listing.crop_name}
-        desc={`Listed by ${listing.owner_name} · Rs. ${Number(listing.price_per_unit).toLocaleString()}/${singularUnit(listing.unit)}`}
+        desc={`${m.listedBy(personName(listing.owner_name, CUR_LANG))} · Rs. ${Number(listing.price_per_unit).toLocaleString()}/${singularUnit(listing.unit)}`}
       >
         <div className="grid gap-3">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -1430,7 +1444,7 @@ function OrderDialog({ listing, currentUserId, m }) {
               />
             </Field>
           </div>
-          <Field label={m.buyerNote + ' (optional)'}>
+          <Field label={`${m.buyerNote} ${m.optional}`}>
             <Textarea
               placeholder={m.yourNote}
               value={note}
@@ -1594,7 +1608,9 @@ function SellerReviewsButton({ userId, rating, count }) {
               style={{ borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-foreground">{r.rater_name}</span>
+                <span className="text-sm font-medium text-foreground">
+                  {personName(r.rater_name, CUR_LANG)}
+                </span>
                 <span style={{ color: 'var(--amber, #f59e0b)', fontSize: '15px', fontWeight: 600 }}>
                   {'⭐'.repeat(r.score)}
                 </span>
@@ -1913,9 +1929,13 @@ function MyListingsGrid({ listingType, m }) {
     <div className="mkt-grid">
       {listings.map((l) => (
         <Card key={l.id} className="mkt-card flex flex-col overflow-hidden" {...CARD_TILT}>
-          {l.image && (
+          {l.image ? (
             <div className="mkt-card__img h-36 w-full">
               <img src={l.image} alt={l.crop_name} className="h-full w-full object-cover" />
+            </div>
+          ) : (
+            <div className="mkt-card__ph" aria-hidden="true">
+              <span>{listingEmoji(l)}</span>
             </div>
           )}
           <div className="p-4 flex flex-col flex-1">
@@ -1980,6 +2000,9 @@ function NegotiationDialog({ order, isSeller, currentUserId, m }) {
     if (open) loadThread();
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The other side's notes appear while the dialog is open. What is typed stays.
+  useLiveEvents(['negotiation.message'], loadThread, open);
+
   async function send() {
     if (!note) {
       toast.error(mx().typeNote);
@@ -2019,7 +2042,7 @@ function NegotiationDialog({ order, isSeller, currentUserId, m }) {
           <div className="grid gap-2" style={{ maxHeight: '45vh', overflowY: 'auto' }}>
             {threadErr && <p className="text-sm text-red-600">{threadErr}</p>}
             {thread === null && !threadErr && (
-              <p className="text-sm text-muted-foreground">Loading…</p>
+              <p className="text-sm text-muted-foreground">{mx().loading}</p>
             )}
             {thread?.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-4">{m.noNotes}</p>
@@ -2033,7 +2056,9 @@ function NegotiationDialog({ order, isSeller, currentUserId, m }) {
                   style={{ marginLeft: mine ? '20%' : 0, marginRight: mine ? 0 : '20%' }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-muted-foreground">{msg.sender_name}</p>
+                    <p className="text-xs font-semibold text-muted-foreground">
+                      {personName(msg.sender_name, CUR_LANG)}
+                    </p>
                     <p className="text-xs text-muted-foreground">{relativeTime(msg.created_at)}</p>
                   </div>
                   <p className="text-sm mt-1">{msg.message}</p>
@@ -2140,7 +2165,7 @@ function RatingModal({ order, onClose }) {
               {mx().rateExp}
             </h3>
             <p style={{ margin: '0 0 16px', color: 'var(--muted)', fontSize: '15px' }}>
-              {order.listing_name} · {mx().sellerLbl}: {order.seller_name}
+              {order.listing_name} · {mx().sellerLbl}: {personName(order.seller_name, CUR_LANG)}
             </p>
             <div
               style={{
@@ -2313,7 +2338,9 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
               </p>
             )}
             <p className="text-xs text-muted-foreground mt-0.5">
-              {isSeller ? `${m.buyer}: ${order.buyer_name}` : `${m.seller}: ${order.seller_name}`}
+              {isSeller
+                ? `${m.buyer}: ${personName(order.buyer_name, CUR_LANG)}`
+                : `${m.seller}: ${personName(order.seller_name, CUR_LANG)}`}
               {' · '}
               {formatDate(order.created_at)}
             </p>
@@ -2388,7 +2415,7 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
               title={!isPaid ? m.awaitingPayment : undefined}
             >
               <ArrowRight size={14} />
-              {m.markAs} Delivered
+              {m.markDelivered}
             </Btn>
           )}
 
@@ -2454,7 +2481,7 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
               <span className="text-xs text-muted-foreground self-center">⭐ {m.ratedLabel}</span>
             ) : (
               <Btn size="sm" variant="outline" onClick={() => setRatingOpen(true)}>
-                ⭐ Rate Seller
+                ⭐ {m.rateSeller}
               </Btn>
             ))}
 
@@ -2540,7 +2567,7 @@ function OrdersPanel({ currentUserId, m, historyMode = false, filterRole }) {
             </Card>
           ))}
         </div>
-        <div className="grid gap-3">
+        <div className="mkt-orders">
           {orders.map((o) => (
             <OrderCard key={o.id} order={o} currentUserId={currentUserId} m={m} showHistory />
           ))}
@@ -2550,7 +2577,7 @@ function OrdersPanel({ currentUserId, m, historyMode = false, filterRole }) {
   }
 
   return (
-    <div className="grid gap-3">
+    <div className="mkt-orders">
       {orders.map((o) => (
         <OrderCard key={o.id} order={o} currentUserId={currentUserId} m={m} />
       ))}
@@ -2567,6 +2594,9 @@ export default function MarketplacePage() {
 
   const { user } = getAuthSession();
   const isAuthenticated = !!user;
+  // Guests have no socket; they see changes when they load the page.
+  useLiveEvents(ORDER_EVENTS, refreshOrders, isAuthenticated);
+  useLiveEvents(['listing.updated'], refreshListings, isAuthenticated);
   const sessionRole = getActiveRole();
   const role =
     sessionRole === 'Land Owner' ? 'owner' : sessionRole === 'Trader' ? 'trader' : 'guest';

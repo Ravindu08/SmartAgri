@@ -107,15 +107,12 @@ export default function AdminUserCreate() {
   );
 
   return (
-    <div style={{ padding: '28px', maxWidth: '760px' }}>
+    <div style={{ padding: '28px' }}>
       <h1 style={{ margin: '0 0 24px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
       <form
         onSubmit={handleSubmit}
-        className="fx-card fx-form"
+        className="fx-card fx-form adm-create"
         style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
           background: 'var(--card)',
           borderRadius: '14px',
           border: '1px solid var(--border)',
@@ -166,6 +163,7 @@ export default function AdminUserCreate() {
 
         {error && (
           <div
+            className="adm-create__wide"
             style={{
               color: 'var(--ink-red)',
               fontSize: '15px',
@@ -178,7 +176,7 @@ export default function AdminUserCreate() {
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
+        <div className="adm-create__actions">
           <button
             type="button"
             onClick={() => navigate('/admin/users')}

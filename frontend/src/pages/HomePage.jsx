@@ -5,7 +5,7 @@ import { fetchBackendHealth, getAuthSession } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { useHelpTour } from '../components/tour/HelpProvider';
 import { ALL_CROPS, CROP_EMOJI, getCropLabel } from '../data/cropData';
-import heroBg from '../assets/hero-bg.jpeg';
+import heroBg from '../assets/hero-bg.webp';
 import '../styles/home.css';
 
 function useCountUp(target, duration = 1800, start = false) {

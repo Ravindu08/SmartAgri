@@ -36,6 +36,7 @@ const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const About = lazy(() => import('./pages/About'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
 const PublicHelpPage = lazy(() => import('./pages/PublicHelpPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
 const YieldPrice = lazy(() => import('./pages/YieldPrice'));
 
 // ── ML pages ─────────────────────────────────────────────────────────────────
@@ -76,7 +77,10 @@ const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'));
 const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
 const AdminReports = lazy(() => import('./pages/admin/AdminReports'));
 const AdminHarvestForecast = lazy(() => import('./pages/admin/AdminHarvestForecast'));
+const AdminSecurity = lazy(() => import('./pages/admin/AdminSecurity'));
+const AdminJobs = lazy(() => import('./pages/admin/AdminJobs'));
 
+import LanguageSync from './components/LanguageSync';
 import { T } from './data/translations';
 import './styles/fonts';
 import './styles/globals.css';
@@ -290,6 +294,14 @@ function AppRoutes() {
           }
         />
         <Route
+          path="/privacy"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <PrivacyPage />
+            </Suspense>
+          }
+        />
+        <Route
           path="/help"
           element={
             <Suspense fallback={<PageLoader />}>
@@ -351,6 +363,8 @@ function AppRoutes() {
         <Route path="feedback" element={<AdminFeedback />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="harvest-forecast" element={<AdminHarvestForecast />} />
+        <Route path="jobs" element={<AdminJobs />} />
+        <Route path="security" element={<AdminSecurity />} />
       </Route>
     </Routes>
   );
@@ -362,6 +376,7 @@ export default function App() {
       <AppProvider>
         <MotionLayer />
         <PageTitle />
+        <LanguageSync />
         <HelpProvider>
           <Suspense fallback={<PageLoader />}>
             <PasswordGate>

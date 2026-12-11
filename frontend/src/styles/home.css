@@ -594,3 +594,18 @@
     transition: none;
   }
 }
+
+/* ── Phones: long Sinhala and Tamil words must not widen the page ──────── */
+@media (max-width: 768px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr); }
+  .home-hero__content { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 480px) {
+  /* a Tamil headline word is wider than a phone at the usual size */
+  html:lang(ta) .home-hero__title { font-size: min(2.4rem, 7.4vw); }
+  html:lang(ta) .home-stat-label { font-size: clamp(11px, 3vw, 13px); }
+  .home-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .home-stat-card { padding: 24px 4px; }
+  .home-stat-label { font-size: 13px; overflow-wrap: anywhere; }
+}

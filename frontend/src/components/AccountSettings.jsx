@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import useDialogDismiss from '../hooks/useDialogDismiss';
-import { useNavigate } from 'react-router';
 import {
   getAuthSession,
   getActiveRole,
   updateUserProfile,
   changePassword,
   deleteAccount,
-  clearAuthSession,
+  downloadMyData,
   saveAuthSession,
   updateUserInSession,
+  updateEmailAlerts,
   updateUserAvatar,
 } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { LAND_T } from '../data/translations';
 import Toast from './Toast';
+import CustomSelect from './CustomSelect';
 import { useHelpTour } from './tour/HelpProvider';
-import { formatMonthYear } from '../utils/formatDate';
+import { formatDate, formatMonthYear } from '../utils/formatDate';
 import { roleLabel, passwordToggleLabel } from '../utils/labels';
 
 const PHONE_T = {
@@ -120,10 +121,12 @@ const AS_TOUR_T = {
  * Used by both LandOwner Settings and Trader Settings pages.
  * Reads all copy from LAND_T (all keys are role-agnostic).
  */
+// Each language is named in its own script, whatever the screen's language.
+const LANGUAGE_NAMES = { en: 'English', si: 'සිංහල', ta: 'தமிழ்' };
+
 export default function AccountSettings() {
-  const navigate = useNavigate();
   const { user } = getAuthSession();
-  const { lang } = useApp();
+  const { lang, setLang } = useApp();
   const t = LAND_T[lang] || LAND_T.en;
 
   const TABS = [
@@ -144,6 +147,20 @@ export default function AccountSettings() {
     phone_number: user?.phone_number || '',
   });
   const [profileSaving, setProfileSaving] = useState(false);
+  // On unless switched off; a session stored before the switch existed has no value.
+  const [emailAlerts, setEmailAlerts] = useState(
+    () => getAuthSession().user?.email_alerts !== false,
+  );
+  const changeEmailAlerts = async (on) => {
+    setEmailAlerts(on);
+    try {
+      const updated = await updateEmailAlerts(on);
+      updateUserInSession({ ...getAuthSession().user, email_alerts: updated.email_alerts });
+    } catch (err) {
+      setEmailAlerts(!on);
+      setToast({ type: 'error', message: err.message });
+    }
+  };
 
   const handleProfileChange = (e) =>
     setProfileForm((p) => ({ ...p, [e.target.name]: e.target.value }));
@@ -209,10 +226,10 @@ export default function AccountSettings() {
         new_password: pwForm.new_password,
       });
       // The change invalidates every existing token, this device's included;
-      // the response carries a fresh pair so only the other devices sign out.
+      // the response carries a new access token and sets a new refresh cookie, so
+      // only the other devices sign out.
       saveAuthSession({
         access_token: res.access_token,
-        refresh_token: res.refresh_token,
         user: getAuthSession().user,
       });
       setPwForm({ current_password: '', new_password: '', confirm_password: '' });
@@ -221,6 +238,19 @@ export default function AccountSettings() {
       setToast({ type: 'error', message: err.message });
     } finally {
       setPwSaving(false);
+    }
+  };
+
+  // ── Download my data ──────────────────────────────────────────────────────
+  const [dataLoading, setDataLoading] = useState(false);
+  const handleDownloadData = async () => {
+    setDataLoading(true);
+    try {
+      await downloadMyData();
+    } catch {
+      setToast({ type: 'error', message: t.settingsDataFail });
+    } finally {
+      setDataLoading(false);
     }
   };
 
@@ -237,11 +267,18 @@ export default function AccountSettings() {
     }
     setDeleteLoading(true);
     try {
-      await deleteAccount();
-      clearAuthSession();
-      navigate('/', { replace: true });
+      const updated = await deleteAccount();
+      updateUserInSession(updated);
+      setShowDeleteModal(false);
+      setDeleteConfirm('');
+      setToast({
+        type: 'success',
+        message: t.settingsDeleteScheduled(formatDate(updated.deletion_scheduled_for)),
+      });
     } catch (err) {
-      setToast({ type: 'error', message: err.message });
+      const open = err.message === 'OPEN_ORDERS';
+      setToast({ type: 'error', message: open ? t.settingsDeleteOpenOrders : err.message });
+    } finally {
       setDeleteLoading(false);
     }
   };
@@ -416,6 +453,37 @@ export default function AccountSettings() {
             <div className="settings-field settings-field--readonly">
               <label htmlFor="settings-account-id">{t.settingsAccountId}</label>
               <input id="settings-account-id" type="text" value={accountId} readOnly disabled />
+            </div>
+            {/* Saved as soon as it is chosen (LanguageSync), not by the button below. */}
+            <div className="settings-field">
+              <label>{t.settingsLanguage}</label>
+              <CustomSelect
+                id="settings-language"
+                // Names the field and still holds the words shown, for voice control.
+                aria-label={`${t.settingsLanguage}: ${LANGUAGE_NAMES[lang]}`}
+                value={lang}
+                onChange={(e) => setLang(e.target.value)}
+              >
+                {Object.entries(LANGUAGE_NAMES).map(([code, name]) => (
+                  <option key={code} value={code}>
+                    {name}
+                  </option>
+                ))}
+              </CustomSelect>
+              <span className="settings-field__hint">{t.settingsLanguageHint}</span>
+            </div>
+            {/* Saved as soon as it is ticked, like the language. */}
+            <div className="settings-field">
+              <label className="settings-switch">
+                <input
+                  id="settings-email-alerts"
+                  type="checkbox"
+                  checked={emailAlerts}
+                  onChange={(e) => changeEmailAlerts(e.target.checked)}
+                />
+                <span>{t.settingsEmailAlerts}</span>
+              </label>
+              <span className="settings-field__hint">{t.settingsEmailAlertsHint}</span>
             </div>
             <div className="settings-actions">
               <button
@@ -663,6 +731,24 @@ export default function AccountSettings() {
             <div className="settings-info-row">
               <span>{t.settingsRole}</span>
               <strong>{roleLabel(activeRole, lang)}</strong>
+            </div>
+          </div>
+
+          <div className="settings-data-box">
+            <span className="settings-data-icon" aria-hidden="true">
+              📦
+            </span>
+            <div>
+              <h3>{t.settingsDataTitle}</h3>
+              <p>{t.settingsDataDesc}</p>
+              <button
+                className="button button--primary"
+                type="button"
+                onClick={handleDownloadData}
+                disabled={dataLoading}
+              >
+                {dataLoading ? t.settingsDataBusy : t.settingsDataBtn}
+              </button>
             </div>
           </div>
 

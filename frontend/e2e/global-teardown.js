@@ -12,7 +12,19 @@ export default async function globalTeardown() {
     return;
   }
   const problems = [];
-  for (const key of ['owner', 'trader', 'dual', 'spare', 'flagged', 'imported']) {
+  for (const key of [
+    'owner',
+    'trader',
+    'dual',
+    'grower',
+    'spare',
+    'leaving',
+    'speaker',
+    'liveSeller',
+    'liveBuyer',
+    'flagged',
+    'imported',
+  ]) {
     const account = run[key];
     if (!account) continue;
     const { status } = await api('DELETE', `/api/admin/users/${account.id}`, {

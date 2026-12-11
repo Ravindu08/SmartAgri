@@ -175,7 +175,7 @@ export default function TraderHelp() {
         <div className="help-sysinfo-grid">
           <div>
             <span>{t.helpSysInfoPlatform}</span>
-            <strong>SmartAgri Web v1.0</strong>
+            <strong>SmartAgri Web v3.0</strong>
           </div>
           <div>
             <span>{t.helpSysInfoWeather}</span>

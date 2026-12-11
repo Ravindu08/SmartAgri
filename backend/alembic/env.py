@@ -12,8 +12,10 @@ from sqlalchemy import engine_from_config, pool
 
 config = context.config
 
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+# The app runs this at startup with its own logging already set up, and says so.
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
+    # Without the flag, every logger the process already had goes silent.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE_DIR))

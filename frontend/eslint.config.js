@@ -11,9 +11,6 @@ export default [
       'public',
       'test-results',
       'playwright-report',
-      // Local screenshot helpers, never committed.
-      'shoot.config.js',
-      'e2e/shoot.spec.js',
       // Generated from the APIs by npm run gen:api.
       'src/types',
     ],

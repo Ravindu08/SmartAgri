@@ -1,7 +1,11 @@
 # HTTPS mode — used when DOMAIN is set and its Let's Encrypt cert is mounted.
+# Do not tell visitors which nginx version runs.
+server_tokens off;
+
 server {
     listen 80 default_server;
     server_name _;
+    access_log /var/log/nginx/access.log smartagri;
     # Redirect everything to the HTTPS domain — including requests that arrive
     # via the bare IP, since the cert is only valid for the domain name.
     return 301 https://${DOMAIN}$request_uri;
@@ -15,6 +19,7 @@ server {
 server {
     listen 443 ssl default_server;
     server_name _;
+    access_log /var/log/nginx/access.log smartagri;
 
     ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
     ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;

@@ -47,6 +47,15 @@ cd /d "%ROOT%backend"
 "%UV%" run --no-sync pre-commit install
 if errorlevel 1 echo  [!] The commit checks were not installed.
 
+REM --- The e-mail worker's image, only if backend\.env turns the queue on ---
+findstr /R /C:"^REDIS_URL=.*:6381" "%ROOT%backend\.env" >nul 2>&1
+if errorlevel 1 goto worker_done
+echo.
+echo  Building the e-mail worker ...
+docker compose -f "%ROOT%docker-compose.dev-db.yml" build worker
+if errorlevel 1 echo  [!] The worker was not built. Is Docker Desktop running?
+:worker_done
+
 echo.
 if not exist "%ROOT%backend\.env" echo  [!] backend\.env is missing. Copy backend\.env.example and fill it in.
 echo  Setup finished. Start the app with start-services.bat.

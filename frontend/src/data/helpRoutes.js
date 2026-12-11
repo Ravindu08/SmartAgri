@@ -12,6 +12,7 @@ export const HELP_ROUTES = {
   '/about': 'link',
   '/contact': 'link',
   '/help': 'none',
+  '/privacy': 'link',
   '/login': 'link',
   '/register': 'link',
   '/verify-code': 'link',
@@ -50,6 +51,8 @@ export const HELP_ROUTES = {
   '/admin/feedback': 'none',
   '/admin/reports': 'none',
   '/admin/harvest-forecast': 'none',
+  '/admin/jobs': 'none',
+  '/admin/security': 'none',
 };
 
 export const HELP_LABEL = { en: 'Need Help', si: 'උදව් අවශ්‍යද?', ta: 'உதவி வேண்டுமா?' };

@@ -6,7 +6,8 @@ import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
-import { singularUnit } from '../../utils/labels';
+import { personName, singularUnit } from '../../utils/labels';
+import { useLivePoll } from '../../hooks/useLive';
 
 const TRH_TOUR_T = {
   en: {
@@ -191,8 +192,9 @@ export default function TraderHistory() {
 
   const [filter, setFilter] = useState('all');
 
+  const ordersPollMs = useLivePoll(15000);
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: 15000,
+    refreshInterval: ordersPollMs,
   });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
 
@@ -407,20 +409,7 @@ export default function TraderHistory() {
           }}
         >
           {/* Table header */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
-              gap: '8px',
-              padding: '12px 20px',
-              background: 'var(--surface-1)',
-              fontSize: '12.5px',
-              color: 'var(--muted)',
-              fontWeight: 600,
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
+          <div className="th-row th-row--head">
             <div>{t.crop}</div>
             <div>{t.qty}</div>
             <div>{t.price}</div>
@@ -436,22 +425,16 @@ export default function TraderHistory() {
             return (
               <div
                 key={order.id}
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr',
-                  gap: '8px',
-                  padding: '14px 20px',
-                  borderTop: i > 0 ? '1px solid var(--border)' : 'none',
-                  alignItems: 'center',
-                }}
+                className="th-row"
+                style={{ borderTop: i > 0 ? '1px solid var(--border)' : 'none' }}
                 data-tour={i === 0 ? 'tr-hist-row' : undefined}
               >
-                <div style={{ overflowWrap: 'break-word', minWidth: 0 }}>
+                <div className="th-row__name">
                   <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: '16px' }}>
                     {order.listing_name || '—'}
                   </div>
                   <div style={{ fontSize: '14px', color: 'var(--muted)', marginTop: '2px' }}>
-                    {order.seller_name} ·{' '}
+                    {personName(order.seller_name, lang)} ·{' '}
                     {order.updated_at
                       ? formatDate(order.updated_at)
                       : order.created_at
@@ -487,6 +470,7 @@ export default function TraderHistory() {
                   {price ? `Rs. ${price}/${singularUnit(order.unit ?? 'kg')}` : '—'}
                 </div>
                 <div
+                  data-label={order.status === 'Completed' ? t.totalSpent : undefined}
                   style={{
                     fontSize: '16px',
                     fontWeight: 600,

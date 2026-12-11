@@ -22,29 +22,34 @@ for %%P in (8000 8001 5173) do (
     )
 )
 
-REM --- Start the Docker database, only if backend\.env uses it (port 5434) --
+REM --- Start what backend\.env asks Docker for --------------------------
+REM The database when it uses port 5434, Redis and the worker when REDIS_URL uses 6381.
+set "SERVICES="
 findstr /R /C:"^DATABASE_URL=.*:5434/" "%ROOT%backend\.env" >nul 2>&1
-if errorlevel 1 goto database_ready
+if not errorlevel 1 set "SERVICES=db"
+findstr /R /C:"^REDIS_URL=.*:6381" "%ROOT%backend\.env" >nul 2>&1
+if not errorlevel 1 set "SERVICES=%SERVICES% redis worker"
+if not defined SERVICES goto docker_ready
 docker info >nul 2>&1
 if errorlevel 1 (
-    echo  [!] Docker Desktop is not running, and the database is inside it.
+    echo  [!] Docker Desktop is not running, and backend\.env needs it.
     echo      Start Docker Desktop, wait until it is ready, then try again.
     echo.
     pause
     exit /b 1
 )
-echo  Starting the database       - port 5434
-docker compose -f "%ROOT%docker-compose.dev-db.yml" up -d --wait --wait-timeout 90
+echo  Starting in Docker           - %SERVICES%
+docker compose -f "%ROOT%docker-compose.dev-db.yml" up -d --wait --wait-timeout 90 %SERVICES%
 if errorlevel 1 (
     echo.
-    echo  [!] The database did not start. See the message above.
+    echo  [!] Docker did not start them. See the message above.
     echo.
     pause
     exit /b 1
 )
-echo        ok  Database
+echo        ok  Docker
 echo.
-:database_ready
+:docker_ready
 
 echo  [1/3] Starting Backend API   - port 8000
 start "SmartAgri - Backend :8000" "%ROOT%_run_backend.bat"

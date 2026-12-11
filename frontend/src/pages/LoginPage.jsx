@@ -1,6 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { loginUser, saveAuthSession, resendVerificationEmail } from '../services/api';
+import {
+  loginUser,
+  loginWithCode,
+  isMfaChallenge,
+  saveAuthSession,
+  resendVerificationEmail,
+} from '../services/api';
 import { useApp } from '../context/AppContext';
 import { passwordToggleLabel } from '../utils/labels';
 
@@ -28,6 +34,14 @@ const LOGIN_T = {
     registeredOk: 'Account created. You can log in now.',
     errNotVerified: 'Please verify your email before logging in. Check your inbox.',
     resendVerification: 'Resend verification email',
+    codeTitle: 'Enter your code',
+    codeHelp:
+      'Open your authenticator app and enter the 6-digit code for SmartAgri. Lost your phone? Enter a recovery code instead.',
+    codeLabel: 'Code',
+    codePlaceholder: '123456 or a recovery code',
+    codeBtn: 'Verify',
+    codeBack: 'Back',
+    errCode: 'That code did not work. Check it and try again.',
     resendOk: 'Verification email resent!',
   },
   si: {
@@ -53,6 +67,14 @@ const LOGIN_T = {
     registeredOk: 'ගිණුම සාදන ලදී. දැන් ඔබට පිවිසිය හැක.',
     errNotVerified: 'පිවිසීමට පෙර ඔබේ ඊමේල් ලිපිනය සත්‍යාපනය කරන්න. ඔබේ එන ලිපි පරීක්ෂා කරන්න.',
     resendVerification: 'සත්‍යාපන ඊමේල් නැවත යවන්න',
+    codeTitle: 'ඔබගේ කේතය ඇතුළත් කරන්න',
+    codeHelp:
+      'ඔබගේ සත්‍යාපක යෙදුම විවෘත කර SmartAgri සඳහා ඉලක්කම් 6ක කේතය ඇතුළත් කරන්න. දුරකථනය නැතිවුණාද? ඒ වෙනුවට ප්‍රතිසාධන කේතයක් ඇතුළත් කරන්න.',
+    codeLabel: 'කේතය',
+    codePlaceholder: '123456 හෝ ප්‍රතිසාධන කේතයක්',
+    codeBtn: 'තහවුරු කරන්න',
+    codeBack: 'ආපසු',
+    errCode: 'එම කේතය වැඩ කළේ නැත. පරීක්ෂා කර නැවත උත්සාහ කරන්න.',
     resendOk: 'සත්‍යාපන ඊමේල් නැවත යැව්වා!',
   },
   ta: {
@@ -78,6 +100,14 @@ const LOGIN_T = {
     registeredOk: 'கணக்கு உருவாக்கப்பட்டது. இப்போது உள்நுழையலாம்.',
     errNotVerified: 'உள்நுழைவதற்கு முன் உங்கள் மின்னஞ்சலைச் சரிபாருங்கள். உங்கள் உள்வரும் பெட்டியைப் பாருங்கள்.',
     resendVerification: 'சரிபார்ப்பு மின்னஞ்சலை மீண்டும் அனுப்பு',
+    codeTitle: 'உங்கள் குறியீட்டை உள்ளிடவும்',
+    codeHelp:
+      'உங்கள் அங்கீகரிப்புச் செயலியைத் திறந்து SmartAgri-க்கான 6 இலக்கக் குறியீட்டை உள்ளிடவும். கைபேசி தொலைந்துவிட்டதா? அதற்குப் பதிலாக மீட்புக் குறியீட்டை உள்ளிடவும்.',
+    codeLabel: 'குறியீடு',
+    codePlaceholder: '123456 அல்லது மீட்புக் குறியீடு',
+    codeBtn: 'சரிபார்க்கவும்',
+    codeBack: 'பின்செல்லவும்',
+    errCode: 'அந்தக் குறியீடு செல்லுபடியாகவில்லை. சரிபார்த்து மீண்டும் முயலவும்.',
     resendOk: 'சரிபார்ப்பு மின்னஞ்சல் மீண்டும் அனுப்பப்பட்டது!',
   },
 };
@@ -95,6 +125,9 @@ export default function LoginPage() {
   const [isNotVerified, setIsNotVerified] = useState(false);
   const [resendStatus, setResendStatus] = useState('idle'); // idle | sending | ok
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Set when the password was right but the account also needs an authenticator code.
+  const [mfaToken, setMfaToken] = useState('');
+  const [code, setCode] = useState('');
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -111,6 +144,10 @@ export default function LoginPage() {
 
     try {
       const response = await loginUser(formData);
+      if (isMfaChallenge(response)) {
+        setMfaToken(response.mfa_token);
+        return;
+      }
       saveAuthSession(response);
       navigate(response.redirect_to, { replace: true });
     } catch (err) {
@@ -130,6 +167,29 @@ export default function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleCodeSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
+    setIsSubmitting(true);
+    try {
+      const response = await loginWithCode(mfaToken, code.trim());
+      saveAuthSession(response);
+      navigate(response.redirect_to, { replace: true });
+    } catch (err) {
+      if (/rate limit|too many/i.test(err.message || '')) setError(t.errTooMany);
+      else if (err instanceof TypeError) setError(t.errNetwork);
+      else setError(t.errCode);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const backToPassword = () => {
+    setMfaToken('');
+    setCode('');
+    setError('');
   };
 
   const handleResend = async () => {
@@ -261,8 +321,45 @@ export default function LoginPage() {
 
         {/* Right panel - form */}
         <div className="auth-split__right">
-          <h2 className="auth-form-title">{t.formTitle}</h2>
-          <form className="auth-form-new" onSubmit={handleSubmit}>
+          {mfaToken && (
+            <>
+              <h2 className="auth-form-title">{t.codeTitle}</h2>
+              <form className="auth-form-new" onSubmit={handleCodeSubmit}>
+                <p className="auth-code-help">{t.codeHelp}</p>
+                <label className="auth-field">
+                  <span>{t.codeLabel}</span>
+                  <div className="auth-field__input-wrap">
+                    <span className="auth-field__icon">🔑</span>
+                    <input
+                      type="text"
+                      name="code"
+                      value={code}
+                      onChange={(e) => {
+                        setCode(e.target.value);
+                        setError('');
+                      }}
+                      placeholder={t.codePlaceholder}
+                      inputMode="text"
+                      autoComplete="one-time-code"
+                      autoFocus
+                      required
+                    />
+                  </div>
+                </label>
+                {error && <div className="auth-error">⚠️ {error}</div>}
+                <button className="auth-submit-btn" type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? t.btnLoading : t.codeBtn}
+                </button>
+                <div className="auth-links-row">
+                  <button type="button" className="auth-link-button" onClick={backToPassword}>
+                    {t.codeBack}
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
+          {!mfaToken && <h2 className="auth-form-title">{t.formTitle}</h2>}
+          <form className="auth-form-new" onSubmit={handleSubmit} hidden={Boolean(mfaToken)}>
             <label className="auth-field">
               <span>{t.emailLabel}</span>
               <div className="auth-field__input-wrap">
@@ -366,7 +463,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            {error && <div className="auth-error">⚠️ {error}</div>}
+            {error && !mfaToken && <div className="auth-error">⚠️ {error}</div>}
 
             {isNotVerified && (
               <div

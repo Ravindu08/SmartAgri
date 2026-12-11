@@ -1,10 +1,20 @@
 import re
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from app.models.user import UserRole
+
+Language = Literal["en", "si", "ta"]
+
+
+class LanguageUpdate(BaseModel):
+    language: Language
+
+
+class EmailAlertsUpdate(BaseModel):
+    email_alerts: bool
 
 
 class UserRead(BaseModel):
@@ -22,6 +32,9 @@ class UserRead(BaseModel):
     created_at: datetime
     profile_image: Optional[str] = None
     phone_number: Optional[str] = None
+    language: str = "en"
+    email_alerts: bool = True
+    deletion_scheduled_for: Optional[datetime] = None
 
 
 class UserUpdate(BaseModel):

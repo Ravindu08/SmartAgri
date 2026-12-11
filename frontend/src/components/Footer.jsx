@@ -21,6 +21,7 @@ const FOOTER_T = {
     aboutUs: 'About Us',
     contactUs: 'Contact Us',
     help: 'Help',
+    privacy: 'Privacy',
   },
   si: {
     tagline: 'ශ්‍රී ලාංකික ගොවීන් සඳහා AI මත පදනම් වූ බෝග සැලසුම.',
@@ -40,6 +41,7 @@ const FOOTER_T = {
     aboutUs: 'අප ගැන',
     contactUs: 'සම්බන්ධ කරගන්න',
     help: 'උදව්',
+    privacy: 'පෞද්ගලිකත්වය',
   },
   ta: {
     tagline: 'இலங்கை விவசாயிகளுக்கான AI-இயக்கப்படும் பயிர் திட்டமிடல்.',
@@ -59,6 +61,7 @@ const FOOTER_T = {
     aboutUs: 'எங்களைப் பற்றி',
     contactUs: 'தொடர்பு',
     help: 'உதவி',
+    privacy: 'தனியுரிமை',
   },
 };
 
@@ -135,6 +138,9 @@ export default function Footer() {
             </li>
             <li>
               <Link to="/help">{t.help}</Link>
+            </li>
+            <li>
+              <Link to="/privacy">{t.privacy}</Link>
             </li>
           </ul>
         </div>

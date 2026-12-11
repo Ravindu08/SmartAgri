@@ -19,6 +19,16 @@ services:
     env_file: ./backend/.env.docker
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri
+      # Empty: the backend sends its own e-mail. Set SMARTAGRI_REDIS_URL=redis://redis:6379/0
+      # in .env to use the worker, once the worker has the same SMTP settings as the backend.
+      REDIS_URL: ${SMARTAGRI_REDIS_URL:-}
+      # Logs and error tracking. SENTRY_DSN and SMARTAGRI_RELEASE come from the root .env.
+      SMARTAGRI_LOG_FORMAT: json
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SMARTAGRI_RELEASE: ${SMARTAGRI_RELEASE:-}
+      SMARTAGRI_METRICS: ${SMARTAGRI_METRICS:-false}
+      # The DSN the frontend is built with: only reports for it are passed on.
+      SENTRY_BROWSER_DSN: ${SENTRY_BROWSER_DSN:-}
     # Loopback only: the public route in is nginx. Publishing on all interfaces
     # would let a client bypass it and forge X-Forwarded-For.
     ports:
@@ -36,6 +46,13 @@ services:
     env_file: ./backend/.env.docker
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri
+      # Empty: predictions and weather are cached in the service's own memory.
+      REDIS_URL: ${SMARTAGRI_REDIS_URL:-}
+      # Logs and error tracking. SENTRY_DSN and SMARTAGRI_RELEASE come from the root .env.
+      SMARTAGRI_LOG_FORMAT: json
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SMARTAGRI_RELEASE: ${SMARTAGRI_RELEASE:-}
+      SMARTAGRI_METRICS: ${SMARTAGRI_METRICS:-false}
     ports:
       - "127.0.0.1:8001:8001"
     volumes:
@@ -46,12 +63,67 @@ services:
     command: uvicorn ml_service.app:app --host 0.0.0.0 --port 8001 --proxy-headers --forwarded-allow-ips=*
     restart: unless-stopped
 
+  # The job queue, caches and rate-limit counters. No published port: it has no password.
+  redis:
+    image: redis:8.12.2-alpine3.23
+    # volatile-lru: when full, only keys that expire (caches, limits) are dropped.
+    # Queued jobs have no expiry, so they are never lost.
+    command: redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy volatile-lru
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Sends the queued e-mails, with retries, and runs the scheduled jobs (-B).
+  # Run only one: a second scheduler would start every job twice.
+  worker:
+    build: ./backend
+    env_file: ./backend/.env.docker
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri
+      REDIS_URL: redis://redis:6379/0
+      # Logs and error tracking. SENTRY_DSN and SMARTAGRI_RELEASE come from the root .env.
+      SMARTAGRI_LOG_FORMAT: json
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SMARTAGRI_RELEASE: ${SMARTAGRI_RELEASE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # Root, like backend and ml: the clean-up job removes the photos they wrote.
+    volumes:
+      - uploads:/app/uploads
+    command: celery -A app.core.celery_app:celery_app worker -B --schedule /tmp/celerybeat-schedule --concurrency 1 --loglevel info
+    restart: unless-stopped
+
+  # Sends the metrics to Grafana Cloud. Off unless the root .env has
+  # COMPOSE_PROFILES=metrics, SMARTAGRI_METRICS=true and the three GRAFANA_ values.
+  alloy:
+    image: grafana/alloy:v1.22.0
+    profiles: [metrics]
+    environment:
+      GRAFANA_PROM_URL: ${GRAFANA_PROM_URL:-}
+      GRAFANA_PROM_USER: ${GRAFANA_PROM_USER:-}
+      GRAFANA_API_KEY: ${GRAFANA_API_KEY:-}
+    volumes:
+      - ./monitoring/alloy.config:/etc/alloy/config.alloy:ro
+    # The server has 4 GB, most of it for the model.
+    mem_limit: 256m
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./frontend
       args:
         VITE_API_URL: ""
         VITE_ML_URL: ""
+        VITE_SENTRY_DSN: ${SENTRY_BROWSER_DSN:-}
+        VITE_RELEASE: ${SMARTAGRI_RELEASE:-}
     # DOMAIN (from the root .env) switches nginx to HTTPS once its certificate
     # exists under /etc/letsencrypt; without it the site is served over plain HTTP.
     environment:
@@ -69,3 +141,4 @@ services:
 volumes:
   pgdata:
   uploads:
+  redisdata:

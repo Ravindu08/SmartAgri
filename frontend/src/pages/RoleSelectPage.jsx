@@ -1,5 +1,5 @@
 import { Navigate, useNavigate } from 'react-router';
-import { getAuthSession, setActiveRole, getUserRoles, clearAuthSession } from '../services/api';
+import { getAuthSession, setActiveRole, getUserRoles, logout } from '../services/api';
 import { useApp } from '../context/AppContext';
 
 const T = {
@@ -74,7 +74,7 @@ export default function RoleSelectPage() {
   };
 
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate('/login', { replace: true });
   };
 

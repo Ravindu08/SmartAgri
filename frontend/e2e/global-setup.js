@@ -46,7 +46,6 @@ async function login(email, password) {
     password,
     id: data.user.id,
     access_token: data.access_token,
-    refresh_token: data.refresh_token,
     user: data.user,
   };
 }
@@ -113,9 +112,18 @@ export default async function globalSetup() {
   save();
   run.dual = await register(runId, 'dual', 'E2E Dual Role', ['Land Owner', 'Trader']);
   save();
+  // The farm-to-cultivation journey adds to this account, which nothing else reads.
+  run.grower = await register(runId, 'grower', 'E2E Grower', ['Land Owner']);
   // Only the admin journey touches this one (suspend and restore), so it can
   // run alongside the others.
   run.spare = await register(runId, 'spare', 'E2E Spare', ['Trader']);
+  // Asks to be deleted and takes it back, so no other test may share it.
+  run.leaving = await register(runId, 'leaving', 'E2E Leaving', ['Trader']);
+  // Changes its saved language, which every other signed-in test also writes.
+  run.speaker = await register(runId, 'speaker', 'E2E Speaker', ['Trader']);
+  // The live-update journey watches these two screens, so nothing else may change them.
+  run.liveSeller = await register(runId, 'liveseller', 'E2E Live Seller', ['Land Owner']);
+  run.liveBuyer = await register(runId, 'livebuyer', 'E2E Live Buyer', ['Trader']);
   save();
   // `flagged` stays on its shared password for the sweep; the imported journey
   // signs in as `imported` through the form and changes that one.

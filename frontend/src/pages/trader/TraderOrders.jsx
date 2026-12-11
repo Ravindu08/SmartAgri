@@ -8,7 +8,8 @@ import { getAuthSession, request } from '../../services/api';
 import { celebrate } from '../../utils/celebrate';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
-import { singularUnit } from '../../utils/labels';
+import { personName, singularUnit } from '../../utils/labels';
+import { useLivePoll } from '../../hooks/useLive';
 
 const TRO_TOUR_T = {
   en: {
@@ -128,6 +129,8 @@ const T = {
     crop: 'Crop',
     qty: 'Quantity',
     price: 'Price',
+    total: 'Total',
+    seller: 'Seller',
     status: 'Status',
     orderedOn: 'Ordered on',
     updatedOn: 'Updated',
@@ -158,6 +161,8 @@ const T = {
     crop: 'බෝගය',
     qty: 'ප්‍රමාණය',
     price: 'මිල',
+    total: 'මුළු මුදල',
+    seller: 'විකුණුම්කරු',
     status: 'තත්ත්වය',
     orderedOn: 'ඇණවුම් කළ දිනය',
     updatedOn: 'යාවත්කාලීන',
@@ -188,6 +193,8 @@ const T = {
     crop: 'பயிர்',
     qty: 'அளவு',
     price: 'விலை',
+    total: 'மொத்தம்',
+    seller: 'விற்பனையாளர்',
     status: 'நிலை',
     orderedOn: 'ஆர்டர் தேதி',
     updatedOn: 'புதுப்பிக்கப்பட்டது',
@@ -335,8 +342,9 @@ export default function TraderOrders() {
     }
   }
 
+  const ordersPollMs = useLivePoll(8000);
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: 8000,
+    refreshInterval: ordersPollMs,
   });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
   const troTourT = TRO_TOUR_T[lang] || TRO_TOUR_T.en;
@@ -564,7 +572,7 @@ export default function TraderOrders() {
                             letterSpacing: '0.05em',
                           }}
                         >
-                          Total
+                          {t.total}
                         </div>
                         <div style={{ fontWeight: 700, color: 'var(--text)' }}>
                           Rs.{' '}
@@ -584,7 +592,7 @@ export default function TraderOrders() {
                           letterSpacing: '0.05em',
                         }}
                       >
-                        Seller
+                        {t.seller}
                       </div>
                       <div
                         style={{
@@ -593,7 +601,7 @@ export default function TraderOrders() {
                           overflowWrap: 'break-word',
                         }}
                       >
-                        {order.seller_name}
+                        {personName(order.seller_name, lang)}
                       </div>
                       {order.seller_phone && (
                         <a

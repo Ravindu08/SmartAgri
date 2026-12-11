@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import func, select
@@ -19,14 +19,16 @@ from app.models.farm import Farm
 from app.models.marketplace import MarketplaceListing, MarketplaceListingStatus, MarketplaceOrder
 from app.models.user import User, UserRole
 from app.schemas.farm import SriLankaDistrict
+from app.schemas.jobs import JobsRead
 from app.schemas.user import UserRead
+from app.services import account_deletion, jobs
 from app.services.auth import (
-    delete_user_and_data,
     generate_verification_token,
     get_user_by_email,
     normalize_email,
 )
 from app.services.email import send_feedback_reply_email, send_verification_email
+from app.services.email_queue import queue_email
 from app.services.notification_service import create_notification
 
 logger = logging.getLogger(__name__)
@@ -191,7 +193,7 @@ def list_users(
         except ValueError:
             raise HTTPException(status_code=422, detail=f"Invalid role: {role}") from None
 
-    q = select(User)
+    q = select(User).where(User.deleted_at.is_(None))
     if search:
         like = f"%{search}%"
         q = q.where((User.full_name.ilike(like)) | (User.email.ilike(like)))
@@ -263,7 +265,7 @@ def admin_patch_user(
     admin: User = Depends(require_admin),
 ) -> UserRead:
     user = db.get(User, user_id)
-    if not user:
+    if not user or user.deleted_at:
         raise HTTPException(status_code=404, detail="User not found")
     if user.id == admin.id and payload.is_suspended:
         raise HTTPException(status_code=400, detail="Cannot suspend yourself")
@@ -320,12 +322,15 @@ def admin_delete_user(
     admin: User = Depends(require_admin),
 ) -> None:
     user = db.get(User, user_id)
-    if not user:
+    if not user or user.deleted_at:
         raise HTTPException(status_code=404, detail="User not found")
     if user.id == admin.id:
         raise HTTPException(status_code=400, detail="Cannot delete yourself")
     if user.is_main_admin:
         raise HTTPException(status_code=403, detail="The main admin account cannot be deleted")
+    refused = "This user has an open order. Orders must be completed or cancelled first."
+    if account_deletion.open_order_count(db, user.id):
+        raise HTTPException(status_code=409, detail=refused)
     log_activity(
         db,
         user_id=None,
@@ -334,8 +339,10 @@ def admin_delete_user(
         entity_type="user",
         details=f"Deleted {user.email}",
     )
-    delete_user_and_data(db, user)
-    db.commit()
+    try:
+        account_deletion.delete_and_clean(db, user_id)
+    except account_deletion.OpenOrdersError as exc:
+        raise HTTPException(status_code=409, detail=refused) from exc
 
 
 # ── Marketplace oversight ─────────────────────────────────────────────────────
@@ -544,6 +551,7 @@ def admin_delete_feedback(
 def admin_reply_feedback(
     feedback_id: int,
     payload: FeedbackReply,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ) -> FeedbackRead:
@@ -568,12 +576,15 @@ def admin_reply_feedback(
     db.refresh(fb)
 
     if user and user.email:
-        try:
-            send_feedback_reply_email(user.email, user.full_name, fb.subject, payload.reply)
-        except Exception:
-            # The reply is already committed; a mail failure must not fail the
-            # request, but swallowing it silently hides a broken mail server.
-            logger.warning("feedback reply e-mail failed for feedback id=%s", fb.id, exc_info=True)
+        queue_email(
+            background_tasks,
+            send_feedback_reply_email,
+            user.email,
+            user.full_name,
+            fb.subject,
+            payload.reply,
+            user.language,
+        )
 
     return FeedbackRead.model_validate(fb)
 
@@ -606,7 +617,11 @@ def submit_feedback(
 
 @router.get("/reports")
 def admin_reports(db: Session = Depends(get_db), _: User = Depends(require_admin)):
-    all_non_admin = db.execute(select(User).where(User.role != UserRole.ADMIN)).scalars().all()
+    all_non_admin = (
+        db.execute(select(User).where(User.role != UserRole.ADMIN, User.deleted_at.is_(None)))
+        .scalars()
+        .all()
+    )
     total_users = len(all_non_admin)
     land_owners = sum(
         1
@@ -618,9 +633,10 @@ def admin_reports(db: Session = Depends(get_db), _: User = Depends(require_admin
         for u in all_non_admin
         if (u.roles and "Trader" in u.roles) or (not u.roles and u.role == UserRole.TRADER)
     )
-    suspended = (
-        db.execute(select(func.count(User.id)).where(User.is_suspended == True)).scalar() or 0  # noqa: E712
+    active_suspended = select(func.count(User.id)).where(
+        User.is_suspended.is_(True), User.deleted_at.is_(None)
     )
+    suspended = db.execute(active_suspended).scalar() or 0
     total_farms = db.execute(select(func.count(Farm.id))).scalar() or 0
     total_listings = db.execute(select(func.count(MarketplaceListing.id))).scalar() or 0
     total_orders = db.execute(select(func.count(MarketplaceOrder.id))).scalar() or 0
@@ -644,6 +660,14 @@ def admin_reports(db: Session = Depends(get_db), _: User = Depends(require_admin
     }
 
 
+# ── Scheduled jobs ────────────────────────────────────────────────────────────
+
+
+@router.get("/jobs", response_model=JobsRead)
+def admin_jobs(db: Session = Depends(get_db), _: User = Depends(require_admin)):
+    return jobs.overview(db)
+
+
 # ── Resend verification ────────────────────────────────────────────────────────
 
 
@@ -654,13 +678,13 @@ def admin_resend_verification(
     admin: User = Depends(require_admin),
 ):
     user = db.get(User, user_id)
-    if not user:
+    if not user or user.deleted_at:
         raise HTTPException(status_code=404, detail="User not found")
     if user.is_verified:
         raise HTTPException(status_code=400, detail="User is already verified")
     token = generate_verification_token(db, user)
     try:
-        send_verification_email(user.email, user.full_name, token)
+        send_verification_email(user.email, user.full_name, token, user.language)
     except Exception:
         logger.warning("verification e-mail failed for user id=%s", user.id, exc_info=True)
         raise HTTPException(
@@ -693,25 +717,38 @@ def _csv_safe(value):
     return value
 
 
-def _csv_response(rows: list[dict], filename: str) -> StreamingResponse:
-    if not rows:
-        content = ""
-    else:
-        buf = io.StringIO()
-        writer = csv.DictWriter(buf, fieldnames=rows[0].keys())
-        writer.writeheader()
-        writer.writerows({k: _csv_safe(v) for k, v in row.items()} for row in rows)
-        content = buf.getvalue()
+def _csv_response(rows: list[dict], columns: tuple[str, ...], filename: str) -> StreamingResponse:
+    # The columns are passed in so an export with no rows still has its header.
+    buf = io.StringIO()
+    writer = csv.DictWriter(buf, fieldnames=columns)
+    writer.writeheader()
+    writer.writerows({k: _csv_safe(v) for k, v in row.items()} for row in rows)
     return StreamingResponse(
-        iter([content]),
+        iter([buf.getvalue()]),
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
+_USERS_COLUMNS = (
+    "id",
+    "full_name",
+    "email",
+    "role",
+    "roles",
+    "is_verified",
+    "is_suspended",
+    "created_at",
+)
+
+
 @router.get("/export/users.csv")
 def export_users_csv(db: Session = Depends(get_db), _: User = Depends(require_admin)):
-    users = db.execute(select(User).order_by(User.created_at.desc())).scalars().all()
+    users = (
+        db.execute(select(User).where(User.deleted_at.is_(None)).order_by(User.created_at.desc()))
+        .scalars()
+        .all()
+    )
     rows = [
         {
             "id": u.id,
@@ -725,7 +762,20 @@ def export_users_csv(db: Session = Depends(get_db), _: User = Depends(require_ad
         }
         for u in users
     ]
-    return _csv_response(rows, "smartagri_users.csv")
+    return _csv_response(rows, _USERS_COLUMNS, "smartagri_users.csv")
+
+
+_ORDERS_COLUMNS = (
+    "id",
+    "listing_name",
+    "buyer",
+    "seller",
+    "quantity",
+    "agreed_price",
+    "status",
+    "created_at",
+    "completed_at",
+)
 
 
 @router.get("/export/orders.csv")
@@ -749,7 +799,18 @@ def export_orders_csv(db: Session = Depends(get_db), _: User = Depends(require_a
         }
         for o in orders
     ]
-    return _csv_response(rows, "smartagri_orders.csv")
+    return _csv_response(rows, _ORDERS_COLUMNS, "smartagri_orders.csv")
+
+
+_ACTIVITY_COLUMNS = (
+    "id",
+    "user_id",
+    "actor_id",
+    "action",
+    "entity_type",
+    "details",
+    "created_at",
+)
 
 
 @router.get("/export/activity.csv")
@@ -771,7 +832,7 @@ def export_activity_csv(db: Session = Depends(get_db), _: User = Depends(require
         }
         for a in activities
     ]
-    return _csv_response(rows, "smartagri_activity.csv")
+    return _csv_response(rows, _ACTIVITY_COLUMNS, "smartagri_activity.csv")
 
 
 # ── Bulk user import ──────────────────────────────────────────────────────────
@@ -917,6 +978,23 @@ def admin_bulk_import_farms(
 # ── Farm data export (for research) ──────────────────────────────────────────
 
 
+_FARMS_COLUMNS = (
+    "farm_id",
+    "farm_name",
+    "district",
+    "soil_type",
+    "irrigation_type",
+    "size",
+    "size_unit",
+    "season",
+    "owner_name",
+    "owner_email",
+    "crop",
+    "cultivation_status",
+    "planting_date",
+)
+
+
 @router.get("/export/farms.csv")
 def export_farms_csv(db: Session = Depends(get_db), _: User = Depends(require_admin)):
     farms = db.execute(select(Farm).order_by(Farm.created_at.desc())).scalars().all()
@@ -966,7 +1044,7 @@ def export_farms_csv(db: Session = Depends(get_db), _: User = Depends(require_ad
                     "planting_date": "",
                 }
             )
-    return _csv_response(rows, "smartagri_farms.csv")
+    return _csv_response(rows, _FARMS_COLUMNS, "smartagri_farms.csv")
 
 
 # ── Harvest forecast ──────────────────────────────────────────────────────────
@@ -1041,6 +1119,18 @@ def admin_harvest_forecast(
     return results
 
 
+_HARVEST_COLUMNS = (
+    "farm_name",
+    "district",
+    "crop",
+    "farmer_name",
+    "planting_date",
+    "estimated_harvest_date",
+    "farm_size",
+    "size_unit",
+)
+
+
 @router.get("/export/harvest.csv")
 def export_harvest_csv(
     db: Session = Depends(get_db),
@@ -1060,4 +1150,4 @@ def export_harvest_csv(
         }
         for r in data
     ]
-    return _csv_response(rows, "smartagri_harvest_forecast.csv")
+    return _csv_response(rows, _HARVEST_COLUMNS, "smartagri_harvest_forecast.csv")

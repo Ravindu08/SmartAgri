@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { changePassword, clearAuthSession, getAuthSession, saveAuthSession } from '../services/api';
+import { changePassword, logout, getAuthSession, saveAuthSession } from '../services/api';
 import { passwordToggleLabel } from '../utils/labels';
 
 const T = {
@@ -155,11 +155,11 @@ export default function ChangePasswordPage() {
     }
     setSaving(true);
     try {
-      const { access_token, refresh_token, token_type, ...updated } = await changePassword({
+      const { access_token, token_type, ...updated } = await changePassword({
         current_password: form.current,
         new_password: form.password,
       });
-      saveAuthSession({ access_token, refresh_token, user: updated });
+      saveAuthSession({ access_token, user: updated });
       navigate(homeFor(updated), { replace: true });
     } catch (err) {
       setError(
@@ -174,7 +174,7 @@ export default function ChangePasswordPage() {
   };
 
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate('/login', { replace: true });
   };
 
@@ -196,7 +196,7 @@ export default function ChangePasswordPage() {
 
         <div className="auth-split__right">
           <h2 className="auth-form-title">{t.formTitle}</h2>
-          <form className="auth-form-new" onSubmit={handleSubmit}>
+          <form className="auth-form-new change-pw" onSubmit={handleSubmit}>
             <PasswordField
               {...field}
               name="current"

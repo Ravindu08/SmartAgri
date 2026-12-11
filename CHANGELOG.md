@@ -2,9 +2,103 @@
 
 All notable changes to SmartAgri. Versions follow [semantic versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.0.0] - not yet released
+
+### Documentation
+- The team's approval letter, proposal and presentation are no longer part of the repository.
+- README: architecture diagram and sections on background jobs, live updates, monitoring and infrastructure; DOCS.md
+  brought up to date.
+
+
+### Testing and quality
+- Browser journeys for a guest's crop recommendation, for farm to crop to cultivation, and for the admin's feedback
+  and CSV exports.
+- CI fails when backend coverage drops (89% API, 84% ML service), or Lighthouse accessibility is under 90.
+- A Locust load test with targets (`backend/loadtest/`).
+- The two background images are now WebP: about 0.3 MB each instead of 2.6 and 2.7 MB.
+- Fixed: an admin CSV export with nothing to list was an empty file; it now has its header row.
+- Fixed: a page could load blank after an update, because the browser reused the old `index.html`. It is now rechecked
+  on every visit, and a bundle that is gone answers 404 (rebuild the `frontend` image).
+- Fixed: on the admin Feedback page, switching tabs just after a reply could show the wrong list.
+- The admin dashboard cards all show the icon above the text; in Tamil on narrow phones they are one to a row.
+- Fixed: the payment dialog was English only; it now follows the chosen language. The translation test also catches
+  a whole language missing from a block.
+
+### Observability
+- `/health` now checks the database and answers `503` when it cannot be reached.
+- Docker logs are one JSON line per event, with a request ID shared by nginx, the backend and the ML service. Query
+  strings, e-mail addresses, phone numbers and tokens are kept out of them.
+- Optional error tracking (Sentry) for the backend, ML service, worker and browser, and optional metrics sent to
+  Grafana Cloud with a committed dashboard. Both are off until their settings are filled in (DOCS.md, ADR 0006).
+
+### Changed
+- **Deleting your account now waits 7 days.** `DELETE /auth/me` starts the wait; until it ends the user can sign in
+  and press "Keep my account", their listings are hidden and no new orders can be placed by or to them. One e-mail
+  confirms the request. It is refused while any of their orders is Pending, Confirmed or Delivered, and so is deleting
+  a user from the admin panel.
+- **A deletion no longer takes the other side's orders with it.** Finished orders, their messages and ratings stay,
+  under the name "Deleted user"; the account itself is emptied. The person's photos are removed from disk unless
+  another record uses them.
 
 ### Added
+- Live updates over a WebSocket (`/ws`): bells, orders, the order-note dialog and the admin Jobs page change on screen
+  as soon as something is saved, without a reload. A signal only says what kind of thing changed and the page fetches
+  it as before. Without a connection the pages poll as they always did. nginx has a `/ws` location (rebuild the
+  `frontend` image). See DOCS.md and ADR 0005.
+- Admin > Scheduled jobs: when each of the worker's seven jobs last ran, whether it succeeded, what it did and when it
+  is due next, with a warning when no job has run for 35 minutes. A weather job that cannot fetch any district's
+  forecast now counts as failed.
+- Messages the app sends on its own, from the worker (none without Redis). Farm weather alerts at 05:30 (rain of
+  30 mm or more tomorrow: bell and e-mail; 35°C or more, under 5 mm of rain in 14 days, or two very humid days: bell
+  only), a bell warning when 20 mm of rain is due within 3 hours, a bell and e-mail warning a day before a Pending
+  order is cancelled, an e-mail at 18:00 about tomorrow's farm tasks, and a Monday summary of new listings for
+  traders. Each is sent once. A Settings switch turns the e-mails among them off (`PUT /auth/me/email-alerts`).
+- A nightly clean-up job: carries out due deletions, removes accounts whose e-mail was not confirmed within 7 days
+  (only if they own nothing), clears expired codes and tokens, and deletes read notifications after 90 days and all
+  after a year. Without a worker, due deletions run when the backend starts and when someone signs in.
+- A job queue (Redis + Celery): with `REDIS_URL` set, a worker sends all queued e-mail and retries failures. Without it,
+  or when Redis is down, the backend sends the mail itself after the response. The production Compose file starts
+  `redis` and `worker` but leaves the queue off until a server sets `SMARTAGRI_REDIS_URL` (see DOCS.md).
+- With Redis, week-old Pending orders are cancelled by an hourly job, prediction and weather caches and rate-limit
+  counts are kept in Redis, and everything falls back to memory when Redis is away.
+- Cancelling an expired order now locks the order and its listing, so stock cannot be restored twice or overwritten
+  by an order placed at the same moment.
+- The reply to a user's feedback is e-mailed in the background, no longer inside the admin's request.
+- Mail to reserved test and demo domains (`example.com`, `.test` and the like) is never sent.
+- Content-Security-Policy violations are sent to `POST /api/csp-report`, which only logs the rule, the blocked origin
+  and the page path.
+- "Download my data" (Settings > Account, all roles): `GET /auth/me/export` returns one JSON file with the signed-in
+  user's profile, farms, crops, cultivations and tasks, listings, orders (with messages and payments), ratings,
+  notifications, activity and feedback. Other people appear by name only; password hashes, tokens, security codes and
+  the payment-gateway payload never leave. An allowlist per table (`services/data_export.py`) keeps new columns out
+  until someone adds them. English, Sinhala and Tamil text.
+- Privacy page at `/privacy` (footer link, English, Sinhala and Tamil): what is kept, who can see it, cookies and
+  storage, the weather lookup, and how to download or delete your data.
+- Content-Security-Policy in nginx, **report-only** for now: browsers report what it would block and block nothing.
+  The browser tests fail on any violation when they run against the Docker stack. nginx no longer sends its version, and
+  now sends `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy` and a `Permissions-Policy` that turns off
+  microphone, location, payment and USB access.
+- An OWASP ZAP baseline scan of the Docker stack in CI (`.github/scripts/zap.sh`; verdicts in
+  `.github/zap-rules.conf`). It is passive and does not sign in.
+
+### Fixed
+- The backend's log went silent after startup: the database migration switched off every existing logger.
+- Signed in, in Sinhala or Tamil, the header no longer covers the "My Dashboard" link on wide screens.
+
+### Changed
+- Sign-in security (`docs/adr/0003`): the refresh token moved from localStorage into an httpOnly, Secure, SameSite=Lax
+  cookie on `/auth`; the access token (now 15 minutes) lives only in memory, and the page gets a new one before it
+  renders. Refresh tokens rotate (new table `refresh_tokens`, migration `s9t0u1v2w3x4`); one used again after a
+  10-second overlap signs the user out everywhere. New `POST /auth/logout`. `/auth/refresh` and `/auth/logout` need the
+  `X-Requested-With: smartagri` header and an allowed `Origin`. **Everyone is signed out once at deploy.** Open the app
+  on `localhost`, not `127.0.0.1`.
+
+### Added
+- Admin authenticator app (`docs/adr/0004`): an admin can turn on a 6-digit code from an authenticator app under
+  Admin > Security, with ten single-use recovery codes. Sign-in then takes two steps (`POST /auth/login` returns
+  `mfa_required`, `POST /auth/login/mfa` finishes it). It is opt-in per admin, so nothing changes until an admin enrols.
+  New tables `admin_mfa` and `admin_recovery_codes` (migration `t0u1v2w3x4y5`), new packages `pyotp` and
+  `cryptography`, and `qrcode` in the frontend. A lost phone: `python scripts/reset_admin_mfa.py <email>` in `backend`.
 - Database fixes: indexes on the four foreign keys that had none (migration `r8s9t0u1v2w3`), explicit connection-pool
   settings (`DB_POOL_*` env vars), gzip for text responses in nginx, and `scripts/move_photos_to_files.py` (dry run by
   default) to move old base64 photos into `/uploads` files.

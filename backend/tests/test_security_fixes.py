@@ -15,6 +15,7 @@ from app.core.security import hash_password
 from app.main import app
 from app.models.user import User, UserRole
 from app.utils.image_storage import InvalidImageError, store_image
+from tests.auth_helpers import COOKIE, refresh, with_cookie
 from tests.db import TestingSessionLocal
 
 PASSWORD = "Password123!"
@@ -65,7 +66,7 @@ def _login_new(role: UserRole) -> dict:
     db.close()
     r = client.post("/auth/login", json={"email": email, "password": PASSWORD})
     assert r.status_code == 200, r.text
-    return r.json()
+    return with_cookie(r)
 
 
 def _h(session: dict) -> dict[str, str]:
@@ -113,13 +114,13 @@ def _stock(listing) -> float:
 
 def test_refresh_token_is_not_accepted_as_access_token():
     s = _login_new(UserRole.TRADER)
-    r = client.get("/auth/me", headers={"Authorization": f"Bearer {s['refresh_token']}"})
+    r = client.get("/auth/me", headers={"Authorization": f"Bearer {s['refresh_cookie']}"})
     assert r.status_code == 401
 
 
 def test_refresh_issues_a_working_access_token():
     s = _login_new(UserRole.TRADER)
-    r = client.post("/auth/refresh", json={"refresh_token": s["refresh_token"]})
+    r = refresh(client, s)
     assert r.status_code == 200
     assert client.get("/auth/me", headers=_h(r.json())).status_code == 200
 
@@ -386,7 +387,7 @@ def test_placeholder_secret_keys_are_refused(placeholder, monkeypatch):
 def _login(email: str, password: str = PASSWORD) -> dict:
     r = client.post("/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
-    return r.json()
+    return with_cookie(r)
 
 
 def test_password_change_invalidates_other_sessions_but_not_this_one():
@@ -401,20 +402,16 @@ def test_password_change_invalidates_other_sessions_but_not_this_one():
     )
     assert r.status_code == 200, r.text
     fresh = r.json()
+    fresh["refresh_cookie"] = r.cookies.get(COOKIE)
 
     # Old tokens are dead on both devices, access and refresh alike.
     assert client.get("/auth/me", headers=_h(other_device)).status_code == 401
     assert client.get("/auth/me", headers=_h(this_device)).status_code == 401
-    assert (
-        client.post(
-            "/auth/refresh", json={"refresh_token": other_device["refresh_token"]}
-        ).status_code
-        == 401
-    )
+    assert refresh(client, other_device).status_code == 401
 
     # The pair returned by the change keeps this device logged in.
     assert client.get("/auth/me", headers=_h(fresh)).status_code == 200
-    refreshed = client.post("/auth/refresh", json={"refresh_token": fresh["refresh_token"]})
+    refreshed = refresh(client, fresh)
     assert refreshed.status_code == 200
     assert client.get("/auth/me", headers=_h(refreshed.json())).status_code == 200
 
@@ -435,10 +432,7 @@ def test_password_reset_invalidates_existing_sessions():
     assert r.status_code == 200, r.text
 
     assert client.get("/auth/me", headers=_h(session)).status_code == 401
-    assert (
-        client.post("/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code
-        == 401
-    )
+    assert refresh(client, session).status_code == 401
     again = _login(session["user"]["email"], "ResetPassword789!")
     assert client.get("/auth/me", headers=_h(again)).status_code == 200
 
@@ -760,15 +754,17 @@ def test_admin_account_cannot_delete_itself():
     assert client.get("/auth/me", headers=_h(admin)).status_code == 200
 
 
-def test_deleting_a_buyer_returns_their_held_stock():
+def test_an_account_with_an_open_order_cannot_be_deleted():
     seller, buyer = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.TRADER)
     listing = _listing(seller, quantity=10)
-    _order(buyer, listing, quantity=10)
-    assert client.get(f"/api/marketplace/listings/{listing['id']}").json()["status"] == "Sold"
-    assert client.delete("/auth/me", headers=_h(buyer)).status_code == 204
-    after = client.get(f"/api/marketplace/listings/{listing['id']}").json()
-    assert (after["status"], after["quantity"]) == ("Active", 10)
-    assert client.get("/api/marketplace/orders", headers=_h(seller)).json() == []
+    order = _order(buyer, listing, quantity=10)
+    for who in (buyer, seller):
+        r = client.delete("/auth/me", headers=_h(who))
+        assert (r.status_code, r.json()["detail"]) == (409, "OPEN_ORDERS")
+    assert _set_status(buyer, order, "Cancelled").status_code == 200
+    r = client.delete("/auth/me", headers=_h(buyer))
+    assert r.status_code == 200 and r.json()["deletion_scheduled_for"]
+    assert _stock(listing) == 10
 
 
 def _product(seller, quantity=20, price=300):

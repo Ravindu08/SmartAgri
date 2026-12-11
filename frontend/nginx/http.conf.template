@@ -1,5 +1,8 @@
 # Plain-HTTP mode — used when DOMAIN is unset or has no certificate yet
 # (local `docker compose up`, or a fresh server before certbot has run).
+# Do not tell visitors which nginx version runs.
+server_tokens off;
+
 server {
     listen 80 default_server;
     server_name _;

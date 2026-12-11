@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useApp } from '../context/AppContext';
 import useDialogDismiss from '../hooks/useDialogDismiss';
 import { request } from '../services/api';
 import { celebrate } from '../utils/celebrate';
@@ -18,6 +19,34 @@ const T = {
     cancel: 'Cancel',
     fillAllFields: 'Fill in all fields to continue.',
   },
+  si: {
+    title: 'ගෙවීම සම්පූර්ණ කරන්න',
+    demoBadge: '🔒 අනුකරණ ගෙවීමක් — ආදර්ශ ප්‍රකාරය',
+    demoNote:
+      'සැබෑ ගෙවීම් සේවාවක් සම්බන්ධ කර නැත. මෙය ආදේශක පෝරමයක් පමණි — එය යැවූ විට ඇණවුම ගෙවූ ලෙස සලකුණු වේ.',
+    cardNumber: 'කාඩ්පත් අංකය',
+    expiry: 'කල් ඉකුත් වන දිනය (MM/YY)',
+    cvv: 'CVV',
+    cardholder: 'කාඩ්පත් හිමියාගේ නම',
+    pay: 'ගෙවන්න',
+    processing: 'ගෙවීම සිදු වෙමින් පවතී…',
+    cancel: 'අවලංගු කරන්න',
+    fillAllFields: 'ඉදිරියට යාමට සියලු ක්ෂේත්‍ර පුරවන්න.',
+  },
+  ta: {
+    title: 'கட்டணத்தை நிறைவு செய்யவும்',
+    demoBadge: '🔒 மாதிரிக் கட்டணம் — டெமோ பயன்முறை',
+    demoNote:
+      'உண்மையான கட்டணச் சேவை எதுவும் இணைக்கப்படவில்லை. இது ஒரு மாதிரிப் படிவம் மட்டுமே — அனுப்பியதும் ஆர்டர் செலுத்தப்பட்டதாகக் குறிக்கப்படும்.',
+    cardNumber: 'அட்டை எண்',
+    expiry: 'காலாவதித் தேதி (MM/YY)',
+    cvv: 'CVV',
+    cardholder: 'அட்டைதாரர் பெயர்',
+    pay: 'செலுத்தவும்',
+    processing: 'கட்டணம் செயலாக்கப்படுகிறது…',
+    cancel: 'ரத்து செய்யவும்',
+    fillAllFields: 'தொடர அனைத்துப் புலங்களையும் நிரப்பவும்.',
+  },
 };
 
 function totalFor(order) {
@@ -33,7 +62,8 @@ export default function PayDialog({ order, onClose, onSuccess }) {
     if (status !== 'processing') onClose();
   });
   const [error, setError] = useState('');
-  const t = T.en;
+  const { lang } = useApp();
+  const t = T[lang] || T.en;
   const total = totalFor(order);
 
   const allFilled = Object.values(form).every((v) => v.trim().length > 0);
@@ -136,22 +166,20 @@ export default function PayDialog({ order, onClose, onSuccess }) {
               maxLength={19}
               style={inputStyle}
             />
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <input
-                placeholder={t.expiry}
-                value={form.expiry}
-                onChange={(e) => update('expiry', e.target.value)}
-                maxLength={5}
-                style={{ ...inputStyle, flex: 1 }}
-              />
-              <input
-                placeholder={t.cvv}
-                value={form.cvv}
-                onChange={(e) => update('cvv', e.target.value)}
-                maxLength={4}
-                style={{ ...inputStyle, flex: 1 }}
-              />
-            </div>
+            <input
+              placeholder={t.expiry}
+              value={form.expiry}
+              onChange={(e) => update('expiry', e.target.value)}
+              maxLength={5}
+              style={inputStyle}
+            />
+            <input
+              placeholder={t.cvv}
+              value={form.cvv}
+              onChange={(e) => update('cvv', e.target.value)}
+              maxLength={4}
+              style={inputStyle}
+            />
 
             {error && (
               <p style={{ color: 'var(--destructive, #d33)', fontSize: '14px', margin: 0 }}>

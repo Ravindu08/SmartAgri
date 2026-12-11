@@ -88,6 +88,8 @@
 .cr2-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .cr2-details > * { max-width: none; width: 100%; margin: 0; }
 .cr2-details > .cr2-wide { grid-column: 1 / -1; }
+.cr2-details > :is(.cal-card, .cmp-card) { align-self: stretch; }
+.cr2-details > :is(.cal-card, .cmp-card) > * { height: 100%; }
 .cr2-history > * { max-width: none; width: 100%; margin: 0; }
 
 @media (max-width: 1050px) {

@@ -221,6 +221,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin Jobs */
+        get: operations["admin_jobs_api_admin_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/marketplace/listings": {
         parameters: {
             query?: never;
@@ -750,6 +767,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ws-ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Ws Ticket */
+        post: operations["create_ws_ticket_api_ws_ticket_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/forgot-password": {
         parameters: {
             query?: never;
@@ -784,6 +818,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/login/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Login With Code
+         * @description Step two for an admin with an authenticator app: a 6-digit code or a recovery code.
+         */
+        post: operations["login_with_code_auth_login_mfa_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Logout
+         * @description Ends this sign-in on the server. Works even when the access token has expired.
+         */
+        post: operations["logout_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/me": {
         parameters: {
             query?: never;
@@ -796,8 +870,85 @@ export interface paths {
         /** Update Profile */
         put: operations["update_profile_auth_me_put"];
         post?: never;
-        /** Delete Account */
+        /**
+         * Delete Account
+         * @description Ask for the account to be deleted after the grace period.
+         */
         delete: operations["delete_account_auth_me_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me/email-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Email Alerts */
+        put: operations["update_email_alerts_auth_me_email_alerts_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export My Data
+         * @description Download my data: everything stored about the signed-in user, as one JSON file.
+         */
+        get: operations["export_my_data_auth_me_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me/keep": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep Account
+         * @description Cancel a deletion during its grace period.
+         */
+        post: operations["keep_account_auth_me_keep_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me/language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Language */
+        put: operations["update_language_auth_me_language_put"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -814,6 +965,74 @@ export interface paths {
         /** Change Password */
         put: operations["change_password_auth_me_password_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mfa Status */
+        get: operations["mfa_status_auth_mfa_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mfa Disable */
+        post: operations["mfa_disable_auth_mfa_disable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mfa Enable */
+        post: operations["mfa_enable_auth_mfa_enable_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mfa Setup */
+        post: operations["mfa_setup_auth_mfa_setup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -912,7 +1131,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Health Check */
+        /**
+         * Health Check
+         * @description 200 only when the database answers, so an outside check sees an outage.
+         *     Redis is not checked: the app works without it.
+         */
         get: operations["health_check_health_get"];
         put?: never;
         post?: never;
@@ -986,8 +1209,6 @@ export interface components {
             access_token: string;
             /** Redirect To */
             redirect_to: string;
-            /** Refresh Token */
-            refresh_token: string;
             /**
              * Token Type
              * @default bearer
@@ -1174,6 +1395,11 @@ export interface components {
             season?: string | null;
             status?: components["schemas"]["CropStatus"] | null;
         };
+        /** EmailAlertsUpdate */
+        EmailAlertsUpdate: {
+            /** Email Alerts */
+            email_alerts: boolean;
+        };
         /** FarmCreate */
         FarmCreate: {
             /** Cultivated Crops */
@@ -1327,6 +1553,48 @@ export interface components {
          * @enum {string}
          */
         IrrigationType: "Rainfed" | "Irrigated" | "Supplemental";
+        /** JobStatus */
+        JobStatus: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            } | null;
+            /** Error */
+            error: string | null;
+            /** Last Finished */
+            last_finished: string | null;
+            /** Last Started */
+            last_started: string | null;
+            /** Name */
+            name: string;
+            /**
+             * Next Run
+             * Format: date-time
+             */
+            next_run: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "never" | "running" | "unfinished" | "ok" | "failed";
+        };
+        /** JobsRead */
+        JobsRead: {
+            /** Jobs */
+            jobs: components["schemas"]["JobStatus"][];
+            /** Quiet Minutes */
+            quiet_minutes: number;
+            /** Worker Running */
+            worker_running: boolean;
+        };
+        /** LanguageUpdate */
+        LanguageUpdate: {
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "si" | "ta";
+        };
         /** MarketplaceListingCreate */
         MarketplaceListingCreate: {
             /** Crop Name */
@@ -1543,6 +1811,58 @@ export interface components {
             seller_note?: string | null;
             status: components["schemas"]["MarketplaceOrderStatus"];
         };
+        /**
+         * MfaChallenge
+         * @description Login step one for an admin with an authenticator app: the password was right,
+         *     now a code is needed. No access token and no cookie are issued yet.
+         */
+        MfaChallenge: {
+            /**
+             * Mfa Required
+             * @default true
+             */
+            mfa_required: boolean;
+            /** Mfa Token */
+            mfa_token: string;
+        };
+        /** MfaCode */
+        MfaCode: {
+            /** Code */
+            code: string;
+        };
+        /** MfaDisable */
+        MfaDisable: {
+            /** Code */
+            code: string;
+            /** Password */
+            password: string;
+        };
+        /** MfaEnabled */
+        MfaEnabled: {
+            /** Recovery Codes */
+            recovery_codes: string[];
+        };
+        /** MfaLoginRequest */
+        MfaLoginRequest: {
+            /** Code */
+            code: string;
+            /** Mfa Token */
+            mfa_token: string;
+        };
+        /** MfaSetup */
+        MfaSetup: {
+            /** Otpauth Uri */
+            otpauth_uri: string;
+            /** Secret */
+            secret: string;
+        };
+        /** MfaStatus */
+        MfaStatus: {
+            /** Enabled */
+            enabled: boolean;
+            /** Recovery Codes Left */
+            recovery_codes_left: number;
+        };
         /** NegotiationMessageRead */
         NegotiationMessageRead: {
             /**
@@ -1602,11 +1922,18 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Deletion Scheduled For */
+            deletion_scheduled_for?: string | null;
             /**
              * Email
              * Format: email
              */
             email: string;
+            /**
+             * Email Alerts
+             * @default true
+             */
+            email_alerts: boolean;
             /** Full Name */
             full_name: string;
             /** Id */
@@ -1627,6 +1954,11 @@ export interface components {
              */
             is_verified: boolean;
             /**
+             * Language
+             * @default en
+             */
+            language: string;
+            /**
              * Must Change Password
              * @default false
              */
@@ -1635,8 +1967,6 @@ export interface components {
             phone_number?: string | null;
             /** Profile Image */
             profile_image?: string | null;
-            /** Refresh Token */
-            refresh_token: string;
             role: components["schemas"]["UserRole"];
             /** Roles */
             roles?: string[] | null;
@@ -1690,17 +2020,10 @@ export interface components {
             /** Score */
             score: number;
         };
-        /** RefreshRequest */
-        RefreshRequest: {
-            /** Refresh Token */
-            refresh_token: string;
-        };
         /** RefreshResponse */
         RefreshResponse: {
             /** Access Token */
             access_token: string;
-            /** Refresh Token */
-            refresh_token: string;
             /**
              * Token Type
              * @default bearer
@@ -1769,11 +2092,18 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Deletion Scheduled For */
+            deletion_scheduled_for?: string | null;
             /**
              * Email
              * Format: email
              */
             email: string;
+            /**
+             * Email Alerts
+             * @default true
+             */
+            email_alerts: boolean;
             /** Full Name */
             full_name: string;
             /** Id */
@@ -1793,6 +2123,11 @@ export interface components {
              * @default false
              */
             is_verified: boolean;
+            /**
+             * Language
+             * @default en
+             */
+            language: string;
             /**
              * Must Change Password
              * @default false
@@ -1815,6 +2150,12 @@ export interface components {
             email: string;
             /** Full Name */
             full_name: string;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "si" | "ta";
             /** Password */
             password: string;
             /** Roles */
@@ -2208,6 +2549,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_jobs_api_admin_jobs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobsRead"];
                 };
             };
         };
@@ -3525,6 +3886,28 @@ export interface operations {
             };
         };
     };
+    create_ws_ticket_api_ws_ticket_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
     forgot_password_auth_forgot_password_post: {
         parameters: {
             query?: never;
@@ -3577,6 +3960,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["AuthResponse"] | components["schemas"]["MfaChallenge"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_with_code_auth_login_mfa_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["AuthResponse"];
                 };
             };
@@ -3588,6 +4004,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    logout_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3654,11 +4088,119 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+        };
+    };
+    update_email_alerts_auth_me_email_alerts_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailAlertsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_my_data_auth_me_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    keep_account_auth_me_keep_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+        };
+    };
+    update_language_auth_me_language_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LanguageUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -3695,7 +4237,27 @@ export interface operations {
             };
         };
     };
-    refresh_token_auth_refresh_post: {
+    mfa_status_auth_mfa_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaStatus"];
+                };
+            };
+        };
+    };
+    mfa_disable_auth_mfa_disable_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -3704,7 +4266,38 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RefreshRequest"];
+                "application/json": components["schemas"]["MfaDisable"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mfa_enable_auth_mfa_enable_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MfaCode"];
             };
         };
         responses: {
@@ -3714,7 +4307,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RefreshResponse"];
+                    "application/json": components["schemas"]["MfaEnabled"];
                 };
             };
             /** @description Validation Error */
@@ -3724,6 +4317,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mfa_setup_auth_mfa_setup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MfaSetup"];
+                };
+            };
+        };
+    };
+    refresh_token_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefreshResponse"];
                 };
             };
         };

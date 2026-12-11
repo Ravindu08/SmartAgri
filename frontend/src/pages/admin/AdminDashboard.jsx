@@ -179,11 +179,12 @@ function StatCard({ icon, label, value, color = '#7c3aed', sub }) {
       style={{
         background: 'var(--card)',
         borderRadius: '14px',
-        padding: '20px 24px',
+        padding: '20px 12px',
         border: '1px solid var(--border)',
         display: 'flex',
-        alignItems: 'center',
-        gap: '16px',
+        flexDirection: 'column',
+        alignItems: 'flex-start',
+        gap: '10px',
         '--tone': color,
       }}
     >
@@ -202,14 +203,14 @@ function StatCard({ icon, label, value, color = '#7c3aed', sub }) {
       >
         {icon}
       </div>
-      <div>
+      <div style={{ minWidth: 0, maxWidth: '100%', overflowWrap: 'break-word' }}>
         <div
           className="count-up"
           style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text)' }}
         >
           {value == null ? '—' : displayValue}
         </div>
-        <div style={{ fontSize: '15px', color: 'var(--muted)', whiteSpace: 'nowrap' }}>{label}</div>
+        <div style={{ fontSize: 'clamp(13px, 3.4vw, 15px)', color: 'var(--muted)' }}>{label}</div>
         {sub && <div style={{ fontSize: '14px', color: color, marginTop: '2px' }}>{sub}</div>}
       </div>
     </div>
@@ -287,14 +288,7 @@ export default function AdminDashboard() {
       </DashHero>
 
       {/* Stats grid */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: '16px',
-        }}
-        data-tour="admin-dash-stats"
-      >
+      <div className="adm-stats" data-tour="admin-dash-stats">
         <StatCard icon="👥" label={t.totalUsers} value={reports?.users?.total} color="#7c3aed" />
         <StatCard
           icon="🌾"
@@ -393,11 +387,12 @@ export default function AdminDashboard() {
                 borderBottom: '1px solid var(--border)',
                 display: 'flex',
                 gap: '12px',
+                flexWrap: 'wrap',
                 alignItems: 'flex-start',
               }}
             >
               <span style={{ fontSize: '21px' }}>📋</span>
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
                 <div style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text)' }}>
                   {activityText(a, lang)}
                 </div>

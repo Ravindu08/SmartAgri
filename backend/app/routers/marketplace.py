@@ -19,7 +19,8 @@ from app.schemas.marketplace import (
     MarketplaceOrderStatusUpdate,
     NegotiationMessageRead,
 )
-from app.services.email import send_order_event_email_quietly
+from app.services.email import send_order_event_email
+from app.services.email_queue import queue_email
 from app.services.marketplace_service import (
     add_negotiation,
     create_listing,
@@ -33,6 +34,7 @@ from app.services.marketplace_service import (
     list_orders_for_user,
     list_owner_listings,
     listing_has_orders,
+    orders_link,
     update_listing,
     update_order_status,
 )
@@ -52,13 +54,6 @@ def _require_role(user: User, role: UserRole) -> None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail=f"{role.value} access required"
         )
-
-
-def _orders_link(order, user_id: int) -> str:
-    """Where a notification about this order should take the given party."""
-    if user_id == order.buyer_id:
-        return "/trader/orders" if order.listing_type == "crop" else "/marketplace?tab=purchases"
-    return "/marketplace?tab=incoming"
 
 
 def _attach_seller_ratings(
@@ -208,13 +203,15 @@ def create_order_endpoint(
     db.commit()
     # Sent after the response so a slow SMTP server doesn't stall the request.
     if order.seller and order.seller.email:
-        background_tasks.add_task(
-            send_order_event_email_quietly,
+        queue_email(
+            background_tasks,
+            send_order_event_email,
             order.seller.email,
             order.seller_name,
             "order_created",
             order.listing_name,
             "/marketplace?tab=incoming",
+            order.seller.language,
         )
     return order
 
@@ -333,8 +330,10 @@ def update_order_status_endpoint(
             notify_user_id, notify_name = updated.seller_id, updated.seller_name
             notify_email = updated.seller.email if updated.seller else None
             email_event = "counter_accepted"
+        recipient = updated.buyer if notify_user_id == updated.buyer_id else updated.seller
+        notify_language = recipient.language if recipient else "en"
         label = new_status.value.replace("_", " ").title()
-        notify_link = _orders_link(updated, notify_user_id)
+        notify_link = orders_link(updated, notify_user_id)
         create_notification(
             db,
             user_id=notify_user_id,
@@ -344,13 +343,15 @@ def update_order_status_endpoint(
         )
         db.commit()
         if notify_email:
-            background_tasks.add_task(
-                send_order_event_email_quietly,
+            queue_email(
+                background_tasks,
+                send_order_event_email,
                 notify_email,
                 notify_name,
                 email_event,
                 updated.listing_name,
                 notify_link,
+                notify_language,
             )
 
     return updated
@@ -391,13 +392,15 @@ def add_negotiation_endpoint(
         )
         db.commit()
         if updated.buyer:
-            background_tasks.add_task(
-                send_order_event_email_quietly,
+            queue_email(
+                background_tasks,
+                send_order_event_email,
                 updated.buyer.email,
                 updated.buyer_name,
                 "counter_offer",
                 updated.listing_name,
                 link,
+                updated.buyer.language,
             )
     return updated
 

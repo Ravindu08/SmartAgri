@@ -26,12 +26,20 @@ dependencies = [
     "Pillow==12.2.0",
     "pyjwt==2.15.1",
     "pwdlib[argon2]==0.4.2",
+    "pyotp==2.9.0",
+    "cryptography==48.0.0",
+    "celery[redis]==5.7.0",
+    "redis==8.2.0",
+    "sentry-sdk==2.77.0",
+    "prometheus-fastapi-instrumentator==8.1.0",
+    "prometheus-client==0.26.0",
 ]
 
 # Tests and training only; the Docker image leaves these out.
 [dependency-groups]
 dev = [
     "import-linter==2.17",
+    "locust==2.48.0",
     "pandas==3.0.2",
     "pre-commit==4.7.0",
     "pytest==9.0.3",
@@ -72,6 +80,7 @@ type = "layers"
 layers = [
     "app.main",
     "app.api | app.routers",
+    "app.tasks",
     "app.services",
     "app.core",
     "app.schemas",

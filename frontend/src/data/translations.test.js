@@ -29,7 +29,9 @@ function blocks(node, found) {
     const props = Object.fromEntries(
       node.properties.filter((p) => p.value).map((p) => [keyOf(p), p.value]),
     );
-    if (props.en && (props.si || props.ta)) found.push({ node, props });
+    // Any one of the three marks a translation block, so a forgotten language,
+    // English included, cannot hide the whole block from the checks below.
+    if (props.en || props.si || props.ta) found.push({ node, props });
   }
   for (const child of Object.values(node)) {
     if (child && typeof child === 'object') blocks(child, found);
@@ -53,16 +55,25 @@ describe('translations', () => {
     expect(all.length).toBeGreaterThan(50);
   });
 
-  it('has the same keys in English, Sinhala and Tamil', () => {
+  it('has all three languages in every block', () => {
     const problems = [];
     for (const { where, props } of all) {
-      if (props.en.type !== 'ObjectExpression') continue;
+      // `{ si, ta }[lang] || english` keeps its English outside the block.
+      const needed = props.en ? ['en', 'si', 'ta'] : ['si', 'ta'];
+      const missing = needed.filter((lang) => !props[lang]);
+      if (missing.length) problems.push(`${where}: no ${missing.join(' ')}`);
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it('has the same keys in English, Sinhala and Tamil', () => {
+    const nested = (n) => n && /^(Object|Array)Expression$/.test(n.type);
+    const problems = [];
+    for (const { where, props } of all) {
+      if (!nested(props.en)) continue;
       const english = keys(props.en);
       for (const lang of ['si', 'ta']) {
-        if (!props[lang]) {
-          problems.push(`${where}: no ${lang}`);
-          continue;
-        }
+        if (!props[lang]) continue;
         const other = new Set(keys(props[lang]));
         const missing = english.filter((k) => !other.has(k));
         if (missing.length) problems.push(`${where}: ${lang} lacks ${missing.join(' ')}`);

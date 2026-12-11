@@ -1,6 +1,6 @@
 # SmartAgri - Screenshots
 
-Every page of the platform. Back to the [README](README.md).
+Every page of the platform, taken with made-up demo data by a script (see [frontend/e2e/README.md](frontend/e2e/README.md)). Back to the [README](README.md).
 
 ## Public pages (no account needed)
 
@@ -15,6 +15,14 @@ Every page of the platform. Back to the [README](README.md).
 **Contact us**
 
 ![Contact us](screenshots/contact.jpg)
+
+**Privacy**
+
+![Privacy](screenshots/privacy.jpg)
+
+**Help for visitors**
+
+![Help for visitors](screenshots/public-help.jpg)
 
 ## AI farm tools (free, no account needed)
 
@@ -135,6 +143,10 @@ Every page of the platform. Back to the [README](README.md).
 **Account settings - change password**
 
 ![Account settings - change password](screenshots/landowner-settings-security.jpg)
+
+**Account settings - download my data and delete account**
+
+![Account settings - download my data and delete account](screenshots/landowner-settings-account.jpg)
 
 **Help & Support**
 
@@ -261,3 +273,11 @@ Every page of the platform. Back to the [README](README.md).
 **Harvest forecast**
 
 ![Harvest forecast](screenshots/admin-harvest-forecast.jpg)
+
+**Scheduled jobs**
+
+![Scheduled jobs](screenshots/admin-jobs.jpg)
+
+**Security - authenticator app**
+
+![Security - authenticator app](screenshots/admin-security.jpg)

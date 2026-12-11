@@ -8,7 +8,8 @@ import { relativeTime } from '../../utils/relativeTime';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, PipelineBar, ProgressRing } from '../../components/dash/DashWidgets';
-import { singularUnit } from '../../utils/labels';
+import { personName, singularUnit } from '../../utils/labels';
+import { useLivePoll } from '../../hooks/useLive';
 
 const TR_TOUR_T = {
   en: {
@@ -148,6 +149,7 @@ const T = {
     viewHistory: 'Transaction History',
     viewHistoryDesc: 'View past transactions',
     recentActivity: 'Recent Activity',
+    fromSeller: (name) => `from ${name}`,
     noActivity: 'No recent activity.',
     Pending: 'Pending',
     Confirmed: 'Confirmed',
@@ -173,6 +175,7 @@ const T = {
     viewHistory: 'ගනුදෙනු ඉතිහාසය',
     viewHistoryDesc: 'පසුගිය ගනුදෙනු බලන්න',
     recentActivity: 'මෑත ක්‍රියාකාරකම්',
+    fromSeller: (name) => `${name} වෙතින්`,
     noActivity: 'මෑත ක්‍රියාකාරකම් නොමැත.',
     Pending: 'පොරොත්තුවෙන්',
     Confirmed: 'තහවුරු',
@@ -198,6 +201,7 @@ const T = {
     viewHistory: 'பரிவர்த்தனை வரலாறு',
     viewHistoryDesc: 'கடந்த பரிவர்த்தனைகளைப் பார்க்கவும்',
     recentActivity: 'சமீபத்திய செயல்பாடு',
+    fromSeller: (name) => `${name} இடமிருந்து`,
     noActivity: 'சமீபத்திய செயல்பாடு இல்லை.',
     Pending: 'நிலுவையில்',
     Confirmed: 'உறுதிப்படுத்தப்பட்டது',
@@ -248,8 +252,9 @@ export default function TraderDashboard() {
   const t = T[lang] || T.en;
   const { user } = getAuthSession();
 
+  const ordersPollMs = useLivePoll(10000);
   const { data: rawOrders } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: 10000,
+    refreshInterval: ordersPollMs,
   });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
 
@@ -548,8 +553,8 @@ export default function TraderDashboard() {
                           : item.proposed_price
                             ? ` · Rs. ${item.proposed_price}/${singularUnit(item.unit ?? 'kg')}`
                             : ''}
-                        {' · from '}
-                        {item.seller_name}
+                        {' · '}
+                        {t.fromSeller(personName(item.seller_name, lang))}
                       </div>
                     </div>
                   </div>

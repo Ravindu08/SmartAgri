@@ -9,6 +9,9 @@ type Schemas = components['schemas'];
 export type User = Schemas['UserRead'];
 export type UserRole = Schemas['UserRole'];
 export type AuthResponse = Schemas['AuthResponse'];
+export type MfaChallenge = Schemas['MfaChallenge'];
+export type MfaStatus = Schemas['MfaStatus'];
+export type MfaSetup = Schemas['MfaSetup'];
 export type RegisterResponse = Schemas['RegisterResponse'];
 export type PasswordChangeResponse = Schemas['PasswordChangeResponse'];
 export type Notification = Schemas['NotificationRead'];
@@ -17,11 +20,22 @@ export type UserLoginPayload = Schemas['UserLogin'];
 export type UserUpdatePayload = Schemas['UserUpdate'];
 export type PasswordChangePayload = Schemas['PasswordChange'];
 export type FeedbackPayload = Schemas['FeedbackCreate'];
+export type Jobs = Schemas['JobsRead'];
 
 // What the browser keeps under smartagri_user. It is parsed from storage, so any field
 // may be missing (an older sign-in, or a hand-edited entry).
 export type StoredUser = Partial<User>;
 export type AuthSession = { token: string | null; user: StoredUser | null };
+
+// The access token lives only in this variable. A script that reads localStorage finds
+// no token, and the refresh token is an httpOnly cookie that scripts cannot read at all.
+// The price is that a reload starts with no token: restoreSession() gets one before the
+// app renders.
+let accessToken: string | null = null;
+
+// Sent with every refresh and logout. A page on another site can make the browser send
+// the cookie but cannot add this header (the server checks it, and the Origin).
+const CSRF_HEADERS = { 'X-Requested-With': 'smartagri' };
 
 // The OpenAPI schema gives no response model for the endpoints below, so these shapes are
 // written by hand from the routers (api/auth.py, routers/admin.py, routers/notifications.py).
@@ -56,23 +70,38 @@ function _refreshOnce(): Promise<boolean> {
   return _refreshPromise;
 }
 
-async function _doRefresh(): Promise<boolean> {
-  const refreshToken = localStorage.getItem('smartagri_refresh');
-  if (!refreshToken) return false;
+type RefreshOutcome = 'ok' | 'denied' | 'unreachable';
+
+async function _callRefresh(): Promise<RefreshOutcome> {
   try {
     const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refreshToken }),
+      credentials: 'include',
+      headers: CSRF_HEADERS,
     });
-    if (!res.ok) return false;
+    if (!res.ok) return 'denied';
     const data: Schemas['RefreshResponse'] = await res.json();
-    localStorage.setItem('smartagri_token', data.access_token);
-    localStorage.setItem('smartagri_refresh', data.refresh_token);
-    return true;
+    accessToken = data.access_token;
+    return 'ok';
   } catch {
-    return false;
+    return 'unreachable';
   }
+}
+
+async function _doRefresh(): Promise<boolean> {
+  return (await _callRefresh()) === 'ok';
+}
+
+// Runs once before the app renders. With a remembered user it asks for a new access
+// token. A refusal means the sign-in is over (expired, signed out elsewhere, or a
+// reused token), so the remembered user goes too. No answer at all (offline) keeps the
+// user; the first request then refreshes or signs out.
+export async function restoreSession(): Promise<void> {
+  // Tokens an older version kept in localStorage: remove them, they are not used any more.
+  localStorage.removeItem('smartagri_token');
+  localStorage.removeItem('smartagri_refresh');
+  if (!localStorage.getItem('smartagri_user')) return;
+  if ((await _callRefresh()) === 'denied') clearAuthSession();
 }
 
 // FastAPI reports invalid input as a list of {loc, msg}; turn it into a
@@ -109,6 +138,9 @@ async function requestTo<T = unknown>(
 ): Promise<T> {
   const { token } = getAuthSession();
   const response = await fetch(`${baseUrl}${path}`, {
+    // The sign-in and password-change answers set the refresh cookie, which a page on
+    // another origin (local development) only accepts when the request says "include".
+    credentials: baseUrl === API_BASE_URL ? 'include' : 'same-origin',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -152,25 +184,30 @@ function request<T = unknown>(path: string, options: RequestOptions = {}): Promi
 
 export { request, requestTo };
 
+export function createWsTicket(): Promise<{ ticket: string }> {
+  return request('/api/ws-ticket', { method: 'POST' });
+}
+
+// The API's address with ws(s) for http(s). An empty API address means this page's own.
+export function liveSocketUrl(): string {
+  const url = new URL('/ws', API_BASE_URL || window.location.origin);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  return url.href;
+}
+
 // The sign-in response, or the pieces of it a page rebuilds after a profile or password change.
 export type SessionInput = {
   access_token: string;
-  refresh_token?: string | null;
   user: StoredUser;
 };
 
-export function saveAuthSession({
-  access_token: accessToken,
-  refresh_token: refreshToken,
-  user,
-}: SessionInput): void {
-  localStorage.setItem('smartagri_token', accessToken);
-  if (refreshToken) localStorage.setItem('smartagri_refresh', refreshToken);
+export function saveAuthSession({ access_token, user }: SessionInput): void {
+  accessToken = access_token;
   localStorage.setItem('smartagri_user', JSON.stringify(user));
 }
 
 export function getAuthSession(): AuthSession {
-  const token = localStorage.getItem('smartagri_token');
+  const token = accessToken;
   const rawUser = localStorage.getItem('smartagri_user');
   let user: StoredUser | null = null;
   try {
@@ -182,11 +219,31 @@ export function getAuthSession(): AuthSession {
   return { token, user };
 }
 
+// Forgets the session in this tab. Use it when the server has already ended the sign-in.
+// What must stop when the sign-in ends (the live-update socket).
+const sessionCleared = new Set<() => void>();
+export function onSessionCleared(listener: () => void): void {
+  sessionCleared.add(listener);
+}
+
 export function clearAuthSession(): void {
-  localStorage.removeItem('smartagri_token');
-  localStorage.removeItem('smartagri_refresh');
+  sessionCleared.forEach((listener) => listener());
+  accessToken = null;
   localStorage.removeItem('smartagri_user');
   localStorage.removeItem('sa-active-role');
+}
+
+// The sign-out button: forget the session here at once, and tell the server to end it so
+// the refresh cookie stops working. keepalive lets the request finish even if the page
+// navigates away straight after.
+export function logout(): void {
+  clearAuthSession();
+  fetch(`${API_BASE_URL}/auth/logout`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: CSRF_HEADERS,
+    keepalive: true,
+  }).catch(() => {});
 }
 
 // Returns the role the user is currently acting as.
@@ -247,8 +304,44 @@ export function registerUser(payload: UserRegisterPayload) {
   });
 }
 
+// An admin with an authenticator app gets a challenge first (no token, no cookie yet) and
+// finishes with loginWithCode().
 export function loginUser(payload: UserLoginPayload) {
-  return request<AuthResponse>('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+  return request<AuthResponse | MfaChallenge>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function isMfaChallenge(response: AuthResponse | MfaChallenge): response is MfaChallenge {
+  return 'mfa_required' in response && response.mfa_required === true;
+}
+
+export function loginWithCode(mfa_token: string, code: string) {
+  return request<AuthResponse>('/auth/login/mfa', {
+    method: 'POST',
+    body: JSON.stringify({ mfa_token, code }),
+  });
+}
+
+// ── Admin authenticator app ──
+export function fetchMfaStatus() {
+  return request<MfaStatus>('/auth/mfa');
+}
+export function startMfaSetup() {
+  return request<MfaSetup>('/auth/mfa/setup', { method: 'POST' });
+}
+export function enableMfa(code: string) {
+  return request<{ recovery_codes: string[] }>('/auth/mfa/enable', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
+}
+export function disableMfa(password: string, code: string) {
+  return request<EmptyResponse>('/auth/mfa/disable', {
+    method: 'POST',
+    body: JSON.stringify({ password, code }),
+  });
 }
 
 export function resendVerificationEmail(email: string) {
@@ -289,12 +382,39 @@ export function changePassword(payload: PasswordChangePayload) {
   });
 }
 
+/** The account as the server has it now. */
+export function fetchMe() {
+  return request<User>('/auth/me');
+}
+
+/** Asks for deletion after the 7-day wait; the user stays signed in. */
 export function deleteAccount() {
-  return request<EmptyResponse>('/auth/me', { method: 'DELETE' });
+  return request<User>('/auth/me', { method: 'DELETE' });
+}
+
+/** The language e-mails to the signed-in user are written in. */
+export function updateLanguage(language: 'en' | 'si' | 'ta') {
+  return request<User>('/auth/me/language', {
+    method: 'PUT',
+    body: JSON.stringify({ language }),
+  });
+}
+
+/** Alerts, reminders and weekly summaries by e-mail. Other mail is always sent. */
+export function updateEmailAlerts(emailAlerts: boolean) {
+  return request<User>('/auth/me/email-alerts', {
+    method: 'PUT',
+    body: JSON.stringify({ email_alerts: emailAlerts }),
+  });
+}
+
+export function keepAccount() {
+  return request<User>('/auth/me/keep', { method: 'POST' });
 }
 
 export function updateUserInSession(user: StoredUser): void {
   localStorage.setItem('smartagri_user', JSON.stringify(user));
+  window.dispatchEvent(new Event('smartagri-user'));
 }
 
 export function updateUserAvatar(profile_image: string | null) {
@@ -313,6 +433,10 @@ export function adminRequest<T = unknown>(path: string, options: RequestOptions 
   return request<T>(`/api/admin${path}`, options);
 }
 
+export function fetchJobs() {
+  return adminRequest<Jobs>('/jobs');
+}
+
 // ── Notifications ─────────────────────────────────────────────────────────────
 export function fetchNotifications() {
   return request<Notification[]>('/api/notifications');
@@ -322,6 +446,23 @@ export function markNotificationRead(id: number) {
 }
 export function markAllNotificationsRead() {
   return request<OkResponse>('/api/notifications/read-all', { method: 'POST' });
+}
+
+// ── Download my data ──────────────────────────────────────────────────────────
+export async function downloadMyData(): Promise<void> {
+  const download = () =>
+    fetch(`${API_BASE_URL}/auth/me/export`, {
+      headers: { Authorization: `Bearer ${getAuthSession().token}` },
+    });
+  let response = await download();
+  if (response.status === 401 && (await _refreshOnce())) response = await download();
+  if (!response.ok) throw new Error('Export failed');
+  const url = URL.createObjectURL(await response.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'smartagri-my-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 // ── Admin exports ─────────────────────────────────────────────────────────────

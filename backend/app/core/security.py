@@ -19,7 +19,7 @@ if not _SECRET_KEY or _SECRET_KEY.lower().startswith("change") or len(_SECRET_KE
     )
 SECRET_KEY = _SECRET_KEY
 ALGORITHM = os.getenv("ALGORITHM", "HS256")  # read from .env; default HS256
-ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "60"))
+ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "15"))
 REFRESH_TOKEN_EXPIRE_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 
 # New passwords are stored with Argon2. Accounts created earlier hold a
@@ -71,10 +71,8 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
-def create_refresh_token(data: dict) -> str:
-    payload = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
-    payload.update({"exp": expire, "type": "refresh"})
+def create_refresh_token(data: dict, jti: str, family: str, expires_at: datetime) -> str:
+    payload = {**data, "jti": jti, "fam": family, "exp": expires_at, "type": "refresh"}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 
@@ -82,10 +80,13 @@ def decode_token(token: str) -> dict:
     return jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
 
 
-def issue_token_pair(user) -> tuple[str, str]:
-    """Access and refresh tokens for a user, stamped with their token_version."""
-    data = {"sub": str(user.id), "ver": user.token_version}
-    return create_access_token(data=data), create_refresh_token(data=data)
+def token_claims(user) -> dict:
+    """The claims every token carries: the user id and their token_version."""
+    return {"sub": str(user.id), "ver": user.token_version}
+
+
+def new_access_token(user) -> str:
+    return create_access_token(data=token_claims(user))
 
 
 def token_is_current(payload: dict, user) -> bool:

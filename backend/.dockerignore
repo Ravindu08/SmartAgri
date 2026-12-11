@@ -12,3 +12,4 @@ uploads/
 .venv/
 venv/
 ai_models/training/__pycache__/
+loadtest/

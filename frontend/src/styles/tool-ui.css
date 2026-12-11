@@ -166,6 +166,22 @@
   .snav--in .snav__links .snav__link { padding-left: 4px; padding-right: 4px; }
 }
 
+/* The bar stops growing at 1680 px, so a wider screen gives no more room: in
+   Sinhala and Tamil the person and Log out stay as avatar and icon there too. */
+@media (min-width: 1920px) {
+  .snav--in:is(.snav--si, .snav--ta) .snav__ctl > .snav__user { padding: 4px; gap: 0; }
+  .snav--in:is(.snav--si, .snav--ta) .snav__ctl > .snav__user > span:last-child,
+  .snav--in:is(.snav--si, .snav--ta) .snav__ctl > .snav__user small { font-size: 0; }
+  .snav--in:is(.snav--si, .snav--ta) .snav__ctl > .snav__btn--out { font-size: 0; padding: 9px 11px; }
+  .snav--in:is(.snav--si, .snav--ta) .snav__ctl > .snav__btn--out svg { margin-right: 0 !important; }
+}
+
+/* The link spacing above, kept a little longer for the longer words. */
+@media (min-width: 1440px) and (max-width: 1599px) {
+  .snav--in:is(.snav--si, .snav--ta) .snav__links { gap: 0; padding: 0; }
+  .snav--in:is(.snav--si, .snav--ta) .snav__links .snav__link { padding-left: 4px; padding-right: 4px; }
+}
+
 /* ───────────────────── TOOL PAGE SHELL ───────────────────── */
 .tu-page {
   font-family: var(--ff); color: var(--tu-text); font-size: 16px; line-height: 1.55;

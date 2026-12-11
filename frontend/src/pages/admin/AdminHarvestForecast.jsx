@@ -2,6 +2,7 @@ import { sizeUnitLabel } from '../../data/farmOptions';
 import { DISTRICT_LABELS } from '../../data/translations';
 import { showToast } from '../../components/Toast';
 import { downloadFailedText } from '../../utils/labels';
+import { formatDate } from '../../utils/formatDate';
 import { useEffect, useState } from 'react';
 import { adminRequest, downloadAdminCSV } from '../../services/api';
 import { useApp } from '../../context/AppContext';
@@ -363,8 +364,11 @@ export default function AdminHarvestForecast() {
                     >
                       {r.crop}
                     </td>
-                    <td style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--muted)' }}>
-                      {r.planting_date || '—'}
+                    <td
+                      className="adm-date"
+                      style={{ padding: '12px 16px', fontSize: '14px', color: 'var(--muted)' }}
+                    >
+                      {formatDate(r.planting_date)}
                     </td>
                     <td style={{ padding: '12px 16px' }}>
                       <div
@@ -383,7 +387,7 @@ export default function AdminHarvestForecast() {
                             whiteSpace: 'nowrap',
                           }}
                         >
-                          {r.estimated_harvest_date || '—'}
+                          {formatDate(r.estimated_harvest_date)}
                         </span>
                         <HarvestBadge dateStr={r.estimated_harvest_date} t={t} />
                       </div>

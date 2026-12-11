@@ -1,3 +1,4 @@
+import DeletionBanner from './DeletionBanner';
 import { useEffect, useRef, useState } from 'react';
 import useDialogDismiss from '../hooks/useDialogDismiss';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
@@ -7,7 +8,7 @@ import ErrorBoundary from './ErrorBoundary';
 import { useApp } from '../context/AppContext';
 import {
   getAuthSession,
-  clearAuthSession,
+  logout,
   getActiveRole,
   isDualRole,
   submitFeedback,
@@ -22,7 +23,8 @@ import { getCropLabel } from '../data/cropData';
 import { LAND_T } from '../data/translations';
 import { relativeTime } from '../utils/relativeTime';
 import { formatDate } from '../utils/formatDate';
-import { notificationTitle, notificationBody, uiWord } from '../utils/labels';
+import { alertIcon, notificationTitle, notificationBody, uiWord } from '../utils/labels';
+import { useLiveEvents, useLivePoll } from '../hooks/useLive';
 
 const LO_LAYOUT_T = {
   en: {
@@ -332,7 +334,11 @@ export default function LandOwnerLayout() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Poll backend notifications every 30 s
+  const loadNotifsRef = useRef(null);
+  const notifPollMs = useLivePoll(30000);
+  useLiveEvents(['notification.created'], () => loadNotifsRef.current?.(), Boolean(user?.id));
+
+  // The bell reloads on a live signal, and polls in case one does not come.
   useEffect(() => {
     if (!user?.id) return;
     const loadApiNotifs = () => {
@@ -358,7 +364,7 @@ export default function LandOwnerLayout() {
                             ? '🎉'
                             : n.type === 'rating_received'
                               ? '⭐'
-                              : '🔔',
+                              : alertIcon(n.type),
                 title: n.title,
                 detail: n.body || '',
                 href: n.link || null,
@@ -371,10 +377,11 @@ export default function LandOwnerLayout() {
         })
         .catch(() => {});
     };
+    loadNotifsRef.current = loadApiNotifs;
     loadApiNotifs();
-    const interval = setInterval(loadApiNotifs, 30000);
+    const interval = setInterval(loadApiNotifs, notifPollMs);
     return () => clearInterval(interval);
-  }, [user?.id]);
+  }, [user?.id, notifPollMs]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -525,7 +532,7 @@ export default function LandOwnerLayout() {
   if (getActiveRole() !== 'Land Owner') return <Navigate to="/role-select" replace />;
 
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate('/login');
   };
 
@@ -835,6 +842,7 @@ export default function LandOwnerLayout() {
           </div>
         </div>
         <main className="lo-content">
+          <DeletionBanner />
           <div key={location.pathname} className="page-transition">
             <ErrorBoundary resetKey={location.pathname}>
               <Outlet />
