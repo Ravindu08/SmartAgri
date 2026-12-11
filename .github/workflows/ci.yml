@@ -191,6 +191,13 @@ jobs:
       - name: Make a throwaway admin password
         run: echo "ADMIN_PASSWORD=ci-$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
+      # The .pkl files are git-ignored; without them the ML image has no model.
+      - name: Download the trained model
+        run: gh release download "$MODEL_RELEASE" --dir backend/ai_models/training/models --pattern "*.pkl" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL_RELEASE: model-v1
+
       - name: Build and start the stack
         run: docker compose up -d --build
 
