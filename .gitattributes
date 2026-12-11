@@ -1,4 +1,5 @@
 *.sh text eol=lf
+.github/zap-rules.conf text eol=lf
 frontend/nginx/* text eol=lf
 
 # Windows launchers need CRLF line endings to run reliably.

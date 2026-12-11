@@ -12,12 +12,7 @@ import {
   Sun,
   X,
 } from 'lucide-react';
-import {
-  clearAuthSession,
-  getAuthSession,
-  getActiveRole,
-  ACTIVE_ROLE_EVENT,
-} from '../services/api';
+import { logout, getAuthSession, getActiveRole, ACTIVE_ROLE_EVENT } from '../services/api';
 import { useApp } from '../context/AppContext';
 import { TOOLS, toolText, toolUi } from '../data/tools';
 import { roleLabel } from '../utils/labels';
@@ -135,7 +130,7 @@ export default function Navbar() {
   const linkClass = (path) => `snav__link${isActive(path) ? ' snav__link--on' : ''}`;
 
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate('/', { replace: true });
     setMenuOpen(false);
   };

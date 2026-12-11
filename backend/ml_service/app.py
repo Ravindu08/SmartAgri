@@ -24,8 +24,10 @@ from fastapi.responses import JSONResponse
 from ml_service import config  # noqa: F401  loads .env before anything else
 
 # isort: split
+from app.core.metrics import expose_metrics
+from app.core.observability import RequestLog
 from ml_service.auth import current_user_id  # noqa: F401  tests override it
-from ml_service.cache import _prediction_cache
+from ml_service.cache import _prediction_cache, cache_backend
 from ml_service.cultivation.routes import router as cultivation_router
 from ml_service.guidance.routes import router as guidance_router
 from ml_service.predict.constants import (
@@ -62,6 +64,9 @@ app.add_middleware(
 )
 
 
+app.add_middleware(RequestLog)
+
+
 def _json_safe(obj):
     """Replace NaN/Infinity with a string so a value can always be echoed back."""
     if isinstance(obj, float) and not math.isfinite(obj):
@@ -92,6 +97,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
 
 for _router in (predict_router, guidance_router, cultivation_router, weather_router):
     app.include_router(_router)
+expose_metrics(app)
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
@@ -108,7 +114,8 @@ async def health():
             "bounds_src": _BOUNDS_SRC,
         },
         "crop_info_crops": len(crop_info_db),
-        "cache_entries": len(_prediction_cache),
+        "cache_entries": len(_prediction_cache),  # in this process only
+        "cache_backend": cache_backend(),
         "features": [
             "xai_per_prediction",
             "xai_direction",

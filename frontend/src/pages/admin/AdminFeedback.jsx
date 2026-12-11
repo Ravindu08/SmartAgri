@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import useDialogDismiss from '../../hooks/useDialogDismiss';
 import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
@@ -85,14 +85,20 @@ export default function AdminFeedback() {
   const [reply, setReply] = useState('');
   const [replying, setReplying] = useState(false);
 
+  // Only the newest request may fill the list: an older one can answer last.
+  const latest = useRef(0);
   const load = (st = filter) => {
+    const request = ++latest.current;
     setLoading(true);
     adminRequest(`/feedback${st ? `?feedback_status=${st}` : ''}`)
       .then((data) => {
+        if (request !== latest.current) return;
         setItems(data);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (request === latest.current) setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -276,44 +282,43 @@ export default function AdminFeedback() {
                       </div>
                     </div>
                   )}
-                  {item.status === 'open' && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '10px' }}>
+                    {item.status === 'open' && (
+                      <button
+                        onClick={() => {
+                          setSelected(item);
+                          setReply('');
+                        }}
+                        style={{
+                          padding: '6px 14px',
+                          borderRadius: '7px',
+                          border: '1px solid #7c3aed',
+                          background: 'none',
+                          cursor: 'pointer',
+                          color: 'var(--ink-violet)',
+                          fontSize: '15px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        {t.replyResolve}
+                      </button>
+                    )}
                     <button
-                      onClick={() => {
-                        setSelected(item);
-                        setReply('');
-                      }}
+                      onClick={() => handleDelete(item)}
                       style={{
-                        marginTop: '10px',
                         padding: '6px 14px',
                         borderRadius: '7px',
-                        border: '1px solid #7c3aed',
+                        border: '1px solid color-mix(in srgb, var(--red) 50%, var(--border))',
                         background: 'none',
                         cursor: 'pointer',
-                        color: 'var(--ink-violet)',
+                        color: 'var(--red)',
                         fontSize: '15px',
                         fontWeight: 600,
                       }}
                     >
-                      {t.replyResolve}
+                      {t.deleteItem}
                     </button>
-                  )}
-                  <button
-                    onClick={() => handleDelete(item)}
-                    style={{
-                      marginTop: '10px',
-                      marginLeft: item.status === 'open' ? '8px' : 0,
-                      padding: '6px 14px',
-                      borderRadius: '7px',
-                      border: '1px solid color-mix(in srgb, var(--red) 50%, var(--border))',
-                      background: 'none',
-                      cursor: 'pointer',
-                      color: 'var(--red)',
-                      fontSize: '15px',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {t.deleteItem}
-                  </button>
+                  </div>
                 </div>
               </div>
             </div>

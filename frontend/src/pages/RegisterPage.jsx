@@ -121,7 +121,7 @@ export default function RegisterPage() {
     setError('');
     setIsSubmitting(true);
     try {
-      const response = await registerUser({ ...formData, roles: selectedRoles });
+      const response = await registerUser({ ...formData, roles: selectedRoles, language: lang });
       // Role-add on existing account, or auto-verified (EMAIL_ENABLED=false) — go straight to login
       if (response.message?.includes('Role added') || response.message?.includes('now log in')) {
         navigate('/login', { replace: true, state: { registered: true, email: formData.email } });

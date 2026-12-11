@@ -6,7 +6,8 @@ import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
-import { singularUnit } from '../../utils/labels';
+import { personName, singularUnit } from '../../utils/labels';
+import { useLivePoll } from '../../hooks/useLive';
 
 const TRQ_TOUR_T = {
   en: {
@@ -138,8 +139,9 @@ export default function TraderRequests() {
   const t = T[lang] || T.en;
   const { user } = getAuthSession();
 
+  const ordersPollMs = useLivePoll(8000);
   const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: 8000,
+    refreshInterval: ordersPollMs,
   });
   const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
   const trqTourT = TRQ_TOUR_T[lang] || TRQ_TOUR_T.en;
@@ -382,7 +384,7 @@ export default function TraderRequests() {
                     <div
                       style={{ fontWeight: 600, color: 'var(--text)', overflowWrap: 'break-word' }}
                     >
-                      {order.seller_name}
+                      {personName(order.seller_name, lang)}
                     </div>
                   </div>
                 </div>
@@ -395,7 +397,7 @@ export default function TraderRequests() {
                     background: 'color-mix(in srgb, var(--amber) 15%, transparent)',
                     color: 'var(--amber)',
                     alignSelf: 'flex-start',
-                    whiteSpace: 'nowrap',
+                    maxWidth: '100%',
                   }}
                 >
                   ⏳ {order.counter_offer_price != null ? t.answerNeeded : t.Pending}

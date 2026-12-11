@@ -1,7 +1,7 @@
 // An imported account: signing in with the shared password leads only to the
 // password change; Help stays open; afterwards the app opens.
 import { test, expect } from '@playwright/test';
-import { openAs, readRun, settle } from '../helpers.js';
+import { openAs, readRun, settle, signInThroughForm } from '../helpers.js';
 
 test('imported account chooses its own password first', async ({ browser }) => {
   const run = readRun();
@@ -10,9 +10,7 @@ test('imported account chooses its own password first', async ({ browser }) => {
 
   await page.goto('/login');
   await settle(page);
-  await page.locator('input[name="email"]').fill(run.imported.email);
-  await page.locator('input[type="password"]').fill(run.imported.password);
-  await page.locator('button[type="submit"]').click();
+  await signInThroughForm(page, run.imported.email, run.imported.password);
   await expect(page).toHaveURL(/\/change-password$/);
 
   await page.goto('/landowner/dashboard');
@@ -29,7 +27,7 @@ test('imported account chooses its own password first', async ({ browser }) => {
   await page.getByRole('button', { name: 'Save and continue' }).click();
   await expect(page).toHaveURL(/\/landowner\/dashboard/);
   await settle(page);
-  await expect(page.locator('h1').first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   expect(errors, 'console errors').toEqual([]);
   await context.close();

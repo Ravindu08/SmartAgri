@@ -1,8 +1,8 @@
 """GET /weather."""
 
 import asyncio
+import json
 import logging
-import time as _time
 from datetime import date as _date
 from datetime import timedelta as _timedelta
 from typing import Optional
@@ -10,7 +10,8 @@ from typing import Optional
 import httpx
 from fastapi import APIRouter, HTTPException
 
-from ml_service.cache import WEATHER_CACHE_SECONDS, _weather_cache
+from ml_service.cache import _cache_key, set_weather
+from ml_service.cache import get_weather as get_cached_weather
 from ml_service.weather.advice import _agricultural_advice
 from ml_service.weather.data import DISTRICT_COORDS, DISTRICT_SEASON_RAINFALL, _wmo_label
 from ml_service.weather.season import _season_date_range
@@ -52,11 +53,11 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
         f"&timezone={tz}"
     )
 
-    cache_key = (forecast_url, archive_url)
-    cached = _weather_cache.get(cache_key)
+    cache_key = _cache_key({"forecast": forecast_url, "archive": archive_url})
+    cached = await get_cached_weather(cache_key)
     try:
-        if cached and _time.monotonic() - cached[0] < WEATHER_CACHE_SECONDS:
-            _, forecast_raw, archive_raw = cached
+        if cached:
+            forecast_raw, archive_raw = json.loads(cached)
         else:
             async with httpx.AsyncClient(
                 timeout=25.0, headers={"User-Agent": "SmartAgri/1.0"}
@@ -69,7 +70,7 @@ async def get_weather(district: str, season: Optional[str] = None, lang: str = "
             archive_resp.raise_for_status()
             forecast_raw = forecast_resp.json()
             archive_raw = archive_resp.json()
-            _weather_cache[cache_key] = (_time.monotonic(), forecast_raw, archive_raw)
+            await set_weather(cache_key, json.dumps([forecast_raw, archive_raw]))
     except httpx.HTTPStatusError as e:
         logger.error("Open-Meteo HTTP error: %s", e.response.text)
         raise HTTPException(502, f"Weather API error: {e.response.status_code}") from e

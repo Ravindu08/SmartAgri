@@ -1,5 +1,5 @@
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Optional
 
@@ -8,6 +8,9 @@ from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.database import Base
+
+# How long a user can change their mind after asking to delete their account.
+DELETION_GRACE_DAYS = 7
 
 
 class UserRole(str, Enum):
@@ -66,6 +69,32 @@ class User(Base):
     )
     profile_image: Mapped[str | None] = mapped_column(Text, nullable=True)
     phone_number: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    # "en", "si" or "ta": the language e-mails to this user are written in.
+    language: Mapped[str] = mapped_column(
+        String(2), nullable=False, default="en", server_default="en"
+    )
+
+    # Alerts, reminders and weekly summaries. Codes, resets and order updates are
+    # always sent.
+    email_alerts: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default="true"
+    )
+
+    # Set while a deletion is waiting out its grace period.
+    deletion_requested_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    # Set on an emptied account that is only kept so old orders stay readable.
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+    @property
+    def deletion_scheduled_for(self) -> Optional[datetime]:
+        asked = self.deletion_requested_at
+        if asked is None:
+            return None
+        if asked.tzinfo is None:
+            asked = asked.replace(tzinfo=timezone.utc)
+        return asked + timedelta(days=DELETION_GRACE_DAYS)
 
     @property
     def is_main_admin(self) -> bool:

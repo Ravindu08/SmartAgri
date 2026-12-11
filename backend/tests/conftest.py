@@ -22,8 +22,16 @@ _dotenv.load_dotenv = lambda *a, **kw: None  # type: ignore[assignment]
 os.environ["DATABASE_URL"] = "sqlite:///./test_smartagri.db"
 os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest-32chars!!")
 os.environ.setdefault("EMAIL_ENABLED", "false")
+# Never publish to a developer's Redis: their worker would run the test's jobs.
+os.environ.pop("REDIS_URL", None)
+# A test run must never report to a real error tracker.
+os.environ.pop("SENTRY_DSN", None)
+# And if a test does use a Redis, a developer's open pages must not hear it.
+os.environ["SMARTAGRI_LIVE_PREFIX"] = "smartagri-test:live:"
 os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "60")
 os.environ.setdefault("REFRESH_TOKEN_EXPIRE_DAYS", "7")
+# Test clients speak http, so the Secure cookie would never be sent back.
+os.environ.setdefault("SMARTAGRI_COOKIE_SECURE", "false")
 
 import pytest
 

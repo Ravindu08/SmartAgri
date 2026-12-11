@@ -4,8 +4,9 @@ import logging
 
 import numpy as np
 from fastapi import APIRouter, HTTPException
+from prometheus_client import Counter
 
-from ml_service.cache import _cache_key, _get_cached, _set_cached
+from ml_service.cache import _cache_key, get_prediction, set_prediction
 from ml_service.predict.features import (
     _apply_temperature,
     _build_full_input,
@@ -33,6 +34,9 @@ logger = logging.getLogger("smartagri")
 
 router = APIRouter()
 
+# Predictions per minute on the dashboard; "source" tells the cache from the model.
+PREDICTIONS = Counter("smartagri_predictions_total", "Crop predictions answered", ["source"])
+
 
 @router.post("/predict/full", response_model=SuccessResponse)
 async def predict_full(request: FullModeRequest):
@@ -43,8 +47,10 @@ async def predict_full(request: FullModeRequest):
     try:
         data = request.model_dump()
         cache_key = _cache_key(data)
-        if cached := _get_cached(cache_key):
+        if stored := await get_prediction(cache_key):
+            cached = SuccessResponse.model_validate_json(stored)
             logger.info("full cache hit | crop=%s", cached.data.recommended_crop)
+            PREDICTIONS.labels("cache").inc()
             return cached
 
         logger.info("full predict | zone=%s season=%s", data.get("Agro_Zone"), data.get("Season"))
@@ -99,7 +105,8 @@ async def predict_full(request: FullModeRequest):
                 crop_info=_get_crop_info(predicted_crop),
             ),
         )
-        _set_cached(cache_key, result)
+        await set_prediction(cache_key, result.model_dump_json())
+        PREDICTIONS.labels("model").inc()
         logger.info(
             "full result | crop=%s conf=%.2f low=%s", predicted_crop, float(top3_conf[0]), low_conf
         )

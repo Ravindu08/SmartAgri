@@ -15,6 +15,7 @@ const T = {
     noFile: 'No file selected',
     preview: 'Preview',
     rows: 'rows',
+    more: (n) => `…and ${n} more`,
     defaultPassword: 'Default Password for New Accounts',
     passwordHint:
       'Only used when creating new farmer accounts, which must choose a new password at first login. Existing accounts are not changed.',
@@ -47,6 +48,7 @@ const T = {
     noFile: 'ගොනුවක් තෝරා නැත',
     preview: 'පෙරදසුන',
     rows: 'පේළි',
+    more: (n) => `…තවත් ${n} ක්`,
     defaultPassword: 'නව ගිණුම් සඳහා පෙරනිමි මුරපදය',
     passwordHint:
       'නව ගොවි ගිණුම් සාදන විට පමණක් භාවිතා කරනු ලැබේ; එම ගිණුම් පළමු පිවිසුමේදී නව මුරපදයක් තෝරාගත යුතුය. පවතින ගිණුම් වෙනස් නොකෙරේ.',
@@ -79,6 +81,7 @@ const T = {
     noFile: 'கோப்பு தேர்ந்தெடுக்கப்படவில்லை',
     preview: 'முன்னோட்டம்',
     rows: 'வரிசைகள்',
+    more: (n) => `…மேலும் ${n}`,
     defaultPassword: 'புதிய கணக்குகளுக்கான இயல்புநிலை கடவுச்சொல்',
     passwordHint:
       'புதிய விவசாயி கணக்குகளை உருவாக்கும்போது மட்டுமே பயன்படுத்தப்படும்; அந்தக் கணக்குகள் முதல் உள்நுழைவில் புதிய கடவுச்சொல்லைத் தேர்ந்தெடுக்க வேண்டும். ஏற்கனவே உள்ள கணக்குகள் மாற்றப்படாது.',
@@ -195,7 +198,7 @@ export default function AdminFarmImport() {
   const previewCols = [t.colFarmer, t.colEmail, t.colDistrict, t.colFarm, t.colSoil, t.colSize];
 
   return (
-    <div style={{ padding: '28px', maxWidth: '1200px' }}>
+    <div className="adm-import">
       <button
         onClick={() => navigate('/admin/farms')}
         type="button"
@@ -280,7 +283,7 @@ export default function AdminFarmImport() {
       )}
 
       {rows.length > 0 && (
-        <div style={{ ...card, padding: 0, overflow: 'hidden' }}>
+        <div className="adm-import__preview" style={{ ...card, padding: 0, overflow: 'hidden' }}>
           <div
             style={{
               padding: '14px 18px',
@@ -360,7 +363,7 @@ export default function AdminFarmImport() {
                         textAlign: 'center',
                       }}
                     >
-                      …and {rows.length - 50} more
+                      {t.more(rows.length - 50)}
                     </td>
                   </tr>
                 )}
@@ -430,7 +433,10 @@ export default function AdminFarmImport() {
       </div>
 
       {result && (
-        <div style={{ ...card, borderColor: '#2d6a4f44', background: '#2d6a4f0a' }}>
+        <div
+          className="adm-import__result"
+          style={{ ...card, borderColor: '#2d6a4f44', background: '#2d6a4f0a' }}
+        >
           <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
             <div>
               <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink-blue)' }}>

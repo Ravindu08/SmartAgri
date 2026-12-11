@@ -16,7 +16,9 @@ name: smartagri-dev
 services:
   db:
     image: postgres:16.15-alpine3.24
-    env_file: .env.devdb
+    env_file:
+      - path: .env.devdb
+        required: false # so Redis and the worker can start without the database
     environment:
       POSTGRES_USER: smartagri
       POSTGRES_DB: smartagri
@@ -35,6 +37,45 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    restart: unless-stopped
+
+  # The job queue and cache, optional: add REDIS_URL=redis://127.0.0.1:6381/0 to
+  # backend/.env and start-services.bat starts these two. Without it the app sends
+  # e-mail itself and caches in memory.
+  redis:
+    image: redis:8.12.2-alpine3.23
+    profiles: [queue]
+    command: redis-server --maxmemory 64mb --maxmemory-policy volatile-lru
+    ports:
+      - "127.0.0.1:6381:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  # Celery does not run on Windows, so the worker is a container. It reads the mail
+  # and database settings from backend/.env; only app/ is mounted, and a restart
+  # picks up changes. Its jobs need the database on port 5434 (the one above).
+  worker:
+    build: ./backend
+    profiles: [queue]
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      # backend/.env says 127.0.0.1:5434, which inside a container is the container.
+      SMARTAGRI_DOCKER_DB: db:5432
+    volumes:
+      - ./backend/app:/app/app:ro
+      # The clean-up job removes the photos of deleted accounts.
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: celery -A app.core.celery_app:celery_app worker -B --schedule /tmp/celerybeat-schedule --concurrency 1 --loglevel info
     restart: unless-stopped
 
 volumes:

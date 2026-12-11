@@ -4,7 +4,7 @@
 .cg2-modes button { display: flex; align-items: center; gap: 8px; border: 0; background: none; cursor: pointer; padding: 10px 18px; border-radius: 12px; font: 600 16px/1.2 var(--ff); color: var(--tu-muted); }
 .cg2-modes button[aria-pressed="true"] { color: #fff; background: var(--tu-g-teal); }
 
-.cg2-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); gap: 22px; margin-bottom: 22px; align-items: start; }
+.cg2-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-bottom: 22px; }
 .cg2-search { position: relative; max-width: 380px; }
 .cg2-search input { padding-left: 42px; }
 .cg2-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--tu-muted); pointer-events: none; }
@@ -13,8 +13,11 @@
 .cg2-crop:hover { transform: translateY(-4px); border-color: var(--tu-teal); box-shadow: var(--tu-shadow); }
 .cg2-crop span { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 50%; font-size: 25px; background: var(--tu-card); }
 .cg2-none { margin-top: 16px; color: var(--tu-muted); }
-.cg2-side { display: flex; flex-direction: column; gap: 16px; }
-.cg2-side .tu-card > * + * { margin-top: 12px; }
+/* The planting date is a strip above the crop list, so no column is left empty. */
+.cg2-side { display: flex; flex-direction: column; gap: 16px; order: -1; }
+.cg2-side .tu-card { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.cg2-side .tu-input { width: auto; flex: 0 1 220px; }
+.cg2-side .cg2-hint { flex: 1 1 240px; }
 .cg2-hint { display: block; font-size: 14px; color: var(--tu-muted); line-height: 1.45; }
 /* The shared district picker is a wide strip elsewhere; inside these narrow
    cards it stacks and loses its own frame. */

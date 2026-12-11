@@ -1,5 +1,6 @@
 // Words for values the server stores as English codes or sentences. Translating on
 // screen (not in the database) also covers rows written before this existed.
+import { DISTRICT_LABELS } from '../data/translations';
 import type { Lang } from './formatDate';
 
 type Translated = 'en' | 'si' | 'ta';
@@ -44,6 +45,21 @@ export const singularUnit = (unit?: string | null) =>
     .replace(/(box)es$/i, '$1')
     .replace(/^([a-z]{3,})s$/i, '$1');
 
+const district = (name: string, lang: 'si' | 'ta') =>
+  (DISTRICT_LABELS as Record<string, Record<string, string>>)[lang]?.[name] || name;
+
+/** Bell icons for the messages the app sends on its own (services/alerts.py). */
+const ALERT_ICONS: Record<string, string> = {
+  weather_rain: '🌧️',
+  weather_heat: '🌡️',
+  weather_dry: '🏜️',
+  weather_blight: '🍂',
+  weather_storm_danger: '⛈️',
+  order_expiring: '⏳',
+  trader_digest: '🧺',
+};
+export const alertIcon = (type: string) => ALERT_ICONS[type] || '🔔';
+
 // ── Notifications ────────────────────────────────────────────────────────────
 // Each rule matches the English title the backend saves (routers/marketplace,
 // payments, ratings, admin). The captured part is the user's own text.
@@ -81,9 +97,108 @@ const NOTIFICATION_RULES: Rule[] = [
     /^Reply to your feedback — (.*)$/s,
     { si: (x) => `ඔබේ ප්‍රතිචාරයට පිළිතුරක් — ${x}`, ta: (x) => `உங்கள் கருத்துக்கு பதில் — ${x}` },
   ],
+  [
+    /^Heavy rain tomorrow — (.*)$/,
+    {
+      si: (d) => `හෙට තද වැසි — ${district(d, 'si')}`,
+      ta: (d) => `நாளை கனமழை — ${district(d, 'ta')}`,
+    },
+  ],
+  [
+    /^Very hot weather — (.*)$/,
+    {
+      si: (d) => `අධික උණුසුම් කාලගුණයක් — ${district(d, 'si')}`,
+      ta: (d) => `கடும் வெப்பம் — ${district(d, 'ta')}`,
+    },
+  ],
+  [
+    /^Dry spell — (.*)$/,
+    {
+      si: (d) => `වියළි කාලයක් — ${district(d, 'si')}`,
+      ta: (d) => `வறட்சிக் காலம் — ${district(d, 'ta')}`,
+    },
+  ],
+  [
+    /^Blight risk — (.*)$/,
+    {
+      si: (d) => `අංගමාර රෝග අවදානමක් — ${district(d, 'si')}`,
+      ta: (d) => `கருகல் நோய் அபாயம் — ${district(d, 'ta')}`,
+    },
+  ],
+  [
+    /^Heavy rain within hours — (.*)$/,
+    {
+      si: (d) => `පැය කිහිපයකින් තද වැසි — ${district(d, 'si')}`,
+      ta: (d) => `சில மணி நேரத்தில் கனமழை — ${district(d, 'ta')}`,
+    },
+  ],
+  [
+    /^Order expiring soon — (.*)$/s,
+    {
+      si: (x) => `ඇණවුම කල් ඉකුත් වීමට ආසන්නයි — ${x}`,
+      ta: (x) => `ஆர்டர் விரைவில் காலாவதியாகிறது — ${x}`,
+    },
+  ],
+  [
+    /^New listings this week$/,
+    { si: () => 'මෙම සතියේ නව ලැයිස්තු', ta: () => 'இந்த வாரத்தின் புதிய பட்டியல்கள்' },
+  ],
 ];
 
 const BODY_RULES: Rule[] = [
+  [
+    /^About (\d+) mm of rain is forecast\. Do not apply fertiliser today\.$/,
+    {
+      si: (mm) => `මි.මී. ${mm}ක පමණ වැසියක් අපේක්ෂා කෙරේ. අද පොහොර නොයොදන්න.`,
+      ta: (mm) => `சுமார் ${mm} மி.மீ மழை எதிர்பார்க்கப்படுகிறது. இன்று உரம் இடாதீர்கள்.`,
+    },
+  ],
+  [
+    /^Up to (\d+)°C is forecast\. Water early in the morning or in the evening\.$/,
+    {
+      si: (c) => `${c}°C දක්වා අපේක්ෂා කෙරේ. උදේ පාන්දර හෝ සවස් වරුවේ වතුර දමන්න.`,
+      ta: (c) => `${c}°C வரை எதிர்பார்க்கப்படுகிறது. அதிகாலையில் அல்லது மாலையில் நீர் பாய்ச்சவும்.`,
+    },
+  ],
+  [
+    /^Less than (\d+) mm of rain in the last (\d+) days\. Check that your crops have enough water\.$/,
+    {
+      si: (mm, days) =>
+        `පසුගිය දින ${days} තුළ වැසි මි.මී. ${mm}ට වඩා අඩුයි. ඔබේ බෝගවලට ප්‍රමාණවත් ජලය ඇත්දැයි බලන්න.`,
+      ta: (mm, days) =>
+        `கடந்த ${days} நாட்களில் ${mm} மி.மீ-க்கும் குறைவான மழை. உங்கள் பயிர்களுக்குப் போதுமான நீர் உள்ளதா எனப் பாருங்கள்.`,
+    },
+  ],
+  [
+    /^Very humid days\. Check leaves for spots and keep them dry\.$/,
+    {
+      si: () => 'ඉතා තෙතමනය සහිත දින. කොළවල පුල්ලි ඇත්දැයි බලා ඒවා වියළිව තබන්න.',
+      ta: () =>
+        'மிகவும் ஈரப்பதமான நாட்கள். இலைகளில் புள்ளிகள் உள்ளனவா எனப் பார்த்து, அவற்றை உலர்வாக வைத்திருங்கள்.',
+    },
+  ],
+  [
+    /^About (\d+) mm in (\d+) hours is forecast\. Check your drains\.$/,
+    {
+      si: (mm, h) => `පැය ${h}ක් තුළ මි.මී. ${mm}ක පමණ වැසියක් අපේක්ෂා කෙරේ. කාණු පරීක්ෂා කරන්න.`,
+      ta: (mm, h) =>
+        `${h} மணி நேரத்தில் சுமார் ${mm} மி.மீ மழை எதிர்பார்க்கப்படுகிறது. வடிகால்களைச் சரிபாருங்கள்.`,
+    },
+  ],
+  [
+    /^It will be cancelled within a day unless you respond\.$/,
+    {
+      si: () => 'ඔබ පිළිතුරු නොදුන්නොත් එය දිනක් ඇතුළත අවලංගු වේ.',
+      ta: () => 'நீங்கள் பதிலளிக்காவிட்டால் அது ஒரு நாளுக்குள் ரத்து செய்யப்படும்.',
+    },
+  ],
+  [
+    /^(\d+) new (?:listing matches|listings match) what you buy: (.*)$/s,
+    {
+      si: (n, names) => `ඔබ මිලදී ගන්නා දේට ගැළපෙන නව ලැයිස්තු ${n}ක්: ${names}`,
+      ta: (n, names) => `நீங்கள் வாங்குபவற்றுடன் பொருந்தும் ${n} புதிய பட்டியல்கள்: ${names}`,
+    },
+  ],
   [
     /^(.*) wants to buy ([\d.]+) (\S+)\.$/s,
     {
@@ -350,3 +465,9 @@ const ABOUT_WORDS: Record<string, { si: string; ta: string }> = {
 };
 export const aboutWord = (text: string, lang: Lang) =>
   (ABOUT_WORDS[text] as Partial<Record<string, string>> | undefined)?.[String(lang)] || text;
+
+/** A person's name; an emptied account is stored as "Deleted user". */
+export function personName(name: string | null | undefined, lang: string): string {
+  if (name !== 'Deleted user') return name || '';
+  return lang === 'si' ? 'මකා දැමූ පරිශීලකයා' : lang === 'ta' ? 'நீக்கப்பட்ட பயனர்' : name;
+}

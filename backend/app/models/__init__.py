@@ -7,9 +7,12 @@ full schema — without these imports it would see no tables and emit DROPs.
 """
 
 from app.models.activity import Feedback, UserActivity
+from app.models.admin_mfa import AdminMfa, AdminRecoveryCode
+from app.models.alert import AlertLog
 from app.models.crop import Crop
 from app.models.cultivation import CultivationSession, CultivationTask
 from app.models.farm import Farm
+from app.models.job_run import JobRun
 from app.models.marketplace import (
     MarketplaceListing,
     MarketplaceNegotiationMessage,
@@ -18,14 +21,19 @@ from app.models.marketplace import (
 from app.models.notification import Notification
 from app.models.payment import Payment
 from app.models.rating import Rating
+from app.models.refresh_token import RefreshToken
 from app.models.user import User, UserRole
 
 __all__ = [
+    "AdminMfa",
+    "AdminRecoveryCode",
+    "AlertLog",
     "Crop",
     "CultivationSession",
     "CultivationTask",
     "Farm",
     "Feedback",
+    "JobRun",
     "MarketplaceListing",
     "MarketplaceOrder",
     "MarketplaceNegotiationMessage",
@@ -35,4 +43,5 @@ __all__ = [
     "Payment",
     "Rating",
     "Notification",
+    "RefreshToken",
 ]

@@ -1,35 +1,60 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
-from jwt import InvalidTokenError
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_authenticated_user, get_current_user, get_db
-from app.core.limiter import limiter
-from app.core.security import (
-    decode_token,
-    hash_password,
-    issue_token_pair,
-    token_is_current,
-    verify_password,
+from app.core.deps import (
+    get_authenticated_user,
+    get_current_user,
+    get_db,
+    require_admin,
+    require_csrf,
 )
+from app.core.limiter import limiter, scaled
+from app.core.security import hash_password, new_access_token, verify_password
 from app.models.user import User, UserRole
-from app.schemas.auth import AuthResponse, UserLogin, UserRegister
-from app.schemas.user import PasswordChange, UserRead, UserUpdate
+from app.schemas.auth import (
+    AuthResponse,
+    MfaChallenge,
+    MfaCode,
+    MfaDisable,
+    MfaEnabled,
+    MfaLoginRequest,
+    MfaSetup,
+    MfaStatus,
+    UserLogin,
+    UserRegister,
+)
+from app.schemas.user import (
+    EmailAlertsUpdate,
+    LanguageUpdate,
+    PasswordChange,
+    UserRead,
+    UserUpdate,
+)
+from app.services import account_deletion, data_export, mfa, refresh_tokens
 from app.services.auth import (
     authenticate_user,
     create_user,
-    delete_user_and_data,
     generate_reset_token,
     generate_verification_token,
     get_redirect_path,
     get_user_by_email,
     normalize_email,
 )
-from app.services.email import send_password_reset_email, send_quietly, send_verification_email
+from app.services.email import (
+    send_account_deletion_email,
+    send_password_reset_email,
+    send_verification_email,
+)
+from app.services.email_queue import queue_email
 from app.utils.image_storage import ImageTooLargeError, InvalidImageError, store_image
+
+# Sri Lanka has no daylight saving, so a fixed offset needs no time-zone data.
+SRI_LANKA = timezone(timedelta(hours=5, minutes=30))
 
 router = APIRouter()
 
@@ -48,7 +73,7 @@ class RegisterResponse(BaseModel):
 
 
 @router.post("/register", response_model=RegisterResponse, status_code=status.HTTP_201_CREATED)
-@limiter.limit("5/minute")
+@limiter.limit(scaled("5/minute"))
 def register_user(
     request: Request,
     payload: UserRegister,
@@ -98,12 +123,13 @@ def register_user(
     if user.email_verification_token:
         # Sent after the response: the account is already committed, so a slow
         # or failing SMTP server must not turn the registration into an error.
-        background_tasks.add_task(
-            send_quietly,
+        queue_email(
+            background_tasks,
             send_verification_email,
             user.email,
             user.full_name,
             user.email_verification_token,
+            user.language,
         )
         return RegisterResponse(
             message="Account created. Please check your email to verify your account.",
@@ -131,8 +157,13 @@ def resend_verification(
     if user is None or user.is_verified:
         return {"message": "If that email is registered and unverified, a new code has been sent."}
     code = generate_verification_token(db, user)
-    background_tasks.add_task(
-        send_quietly, send_verification_email, user.email, user.full_name, code
+    queue_email(
+        background_tasks,
+        send_verification_email,
+        user.email,
+        user.full_name,
+        code,
+        user.language,
     )
     return {"message": "If that email is registered and unverified, a new code has been sent."}
 
@@ -168,9 +199,23 @@ def verify_email(request: Request, payload: VerifyEmailRequest, db: Session = De
 # ── Login ─────────────────────────────────────────────────────────────────────
 
 
-@router.post("/login", response_model=AuthResponse)
-@limiter.limit("10/minute")
-def login_user(request: Request, payload: UserLogin, db: Session = Depends(get_db)) -> AuthResponse:
+def _finish_login(db: Session, response: Response, user: User) -> AuthResponse:
+    refresh_tokens.set_cookie(response, refresh_tokens.start_session(db, user))
+    db.commit()
+    return AuthResponse(
+        access_token=new_access_token(user),
+        token_type="bearer",
+        redirect_to=get_redirect_path(user),
+        user=UserRead.model_validate(user),
+    )
+
+
+@router.post("/login", response_model=AuthResponse | MfaChallenge)
+@limiter.limit(scaled("10/minute"))
+def login_user(
+    request: Request, response: Response, payload: UserLogin, db: Session = Depends(get_db)
+) -> AuthResponse | MfaChallenge:
+    account_deletion.purge_if_no_worker(db)
     user = authenticate_user(db, payload.email, payload.password)
     if user is None:
         raise HTTPException(
@@ -191,56 +236,109 @@ def login_user(request: Request, payload: UserLogin, db: Session = Depends(get_d
             detail="Your account has been suspended. Please contact support.",
         )
 
-    access_token, refresh_token = issue_token_pair(user)
-    return AuthResponse(
-        access_token=access_token,
-        refresh_token=refresh_token,
-        token_type="bearer",
-        redirect_to=get_redirect_path(user),
-        user=UserRead.model_validate(user),
+    if mfa.is_enabled(db, user.id):
+        return MfaChallenge(mfa_token=mfa.create_pending_token(user))
+    return _finish_login(db, response, user)
+
+
+@router.post("/login/mfa", response_model=AuthResponse)
+@limiter.limit(scaled("10/minute"))
+def login_with_code(
+    request: Request, response: Response, payload: MfaLoginRequest, db: Session = Depends(get_db)
+) -> AuthResponse:
+    """Step two for an admin with an authenticator app: a 6-digit code or a recovery code."""
+    try:
+        user = mfa.user_from_pending_token(db, payload.mfa_token)
+        mfa.verify_sign_in(db, user, payload.code)
+    except mfa.MfaError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid code or expired sign-in"
+        ) from exc
+    return _finish_login(db, response, user)
+
+
+# ── Admin authenticator app (TOTP) ───────────────────────────────────────────
+
+
+@router.get("/mfa", response_model=MfaStatus)
+def mfa_status(admin: User = Depends(require_admin), db: Session = Depends(get_db)) -> MfaStatus:
+    return MfaStatus(
+        enabled=mfa.is_enabled(db, admin.id),
+        recovery_codes_left=mfa.recovery_codes_left(db, admin.id),
     )
+
+
+@router.post("/mfa/setup", response_model=MfaSetup)
+@limiter.limit(scaled("10/minute"))
+def mfa_setup(
+    request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)
+) -> MfaSetup:
+    if mfa.is_enabled(db, admin.id):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already enabled")
+    secret, uri = mfa.begin_setup(db, admin)
+    return MfaSetup(secret=secret, otpauth_uri=uri)
+
+
+@router.post("/mfa/enable", response_model=MfaEnabled)
+@limiter.limit(scaled("10/minute"))
+def mfa_enable(
+    request: Request,
+    payload: MfaCode,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> MfaEnabled:
+    try:
+        return MfaEnabled(recovery_codes=mfa.finish_setup(db, admin, payload.code))
+    except mfa.MfaError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid code") from exc
+
+
+@router.post("/mfa/disable", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(scaled("10/minute"))
+def mfa_disable(
+    request: Request,
+    payload: MfaDisable,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> None:
+    try:
+        mfa.disable(db, admin, payload.password, payload.code)
+    except mfa.MfaError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid password or code"
+        ) from exc
 
 
 # ── Token refresh ────────────────────────────────────────────────────────────
 
 
-class RefreshRequest(BaseModel):
-    refresh_token: str
-
-
 class RefreshResponse(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
 
 
-@router.post("/refresh", response_model=RefreshResponse)
-def refresh_token(payload: RefreshRequest, db: Session = Depends(get_db)) -> RefreshResponse:
+@router.post("/refresh", response_model=RefreshResponse, dependencies=[Depends(require_csrf)])
+def refresh_token(request: Request, response: Response, db: Session = Depends(get_db)):
     try:
-        data = decode_token(payload.refresh_token)
-    except InvalidTokenError:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
-        ) from None
-
-    if data.get("type") != "refresh":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token type")
-
-    try:
-        user = db.get(User, int(data.get("sub")))
-    except (TypeError, ValueError):
-        user = None
-    if user is None or user.is_suspended:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or suspended"
+        user, token = refresh_tokens.rotate(db, request.cookies.get(refresh_tokens.COOKIE_NAME))
+    except refresh_tokens.RefreshError:
+        refused = JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"detail": "Invalid or expired refresh token"},
         )
-    if not token_is_current(data, user):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired refresh token"
-        )
+        refresh_tokens.clear_cookie(refused)
+        return refused
+    refresh_tokens.set_cookie(response, token)
+    return RefreshResponse(access_token=new_access_token(user))
 
-    new_access, new_refresh = issue_token_pair(user)
-    return RefreshResponse(access_token=new_access, refresh_token=new_refresh)
+
+@router.post(
+    "/logout", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Depends(require_csrf)]
+)
+def logout(request: Request, response: Response, db: Session = Depends(get_db)) -> None:
+    """Ends this sign-in on the server. Works even when the access token has expired."""
+    refresh_tokens.revoke_family_of(db, request.cookies.get(refresh_tokens.COOKIE_NAME))
+    refresh_tokens.clear_cookie(response)
 
 
 # ── Forgot / reset password ───────────────────────────────────────────────────
@@ -266,8 +364,13 @@ def forgot_password(
     user = get_user_by_email(db, payload.email)
     if user is not None and user.is_verified:
         token = generate_reset_token(db, user)
-        background_tasks.add_task(
-            send_quietly, send_password_reset_email, user.email, user.full_name, token
+        queue_email(
+            background_tasks,
+            send_password_reset_email,
+            user.email,
+            user.full_name,
+            token,
+            user.language,
         )
     # Always return the same message to prevent email enumeration
     return {"message": "If that email belongs to a verified account, a reset link has been sent."}
@@ -306,6 +409,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
     user.hashed_password = hash_password(payload.new_password)
     user.must_change_password = False
     user.token_version += 1  # signs out every device still holding an old token
+    refresh_tokens.revoke_user(db, user.id)
     user.reset_token = None
     user.reset_token_expires = None
     db.commit()
@@ -318,6 +422,48 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
 @router.get("/me", response_model=UserRead)
 def read_current_user(current_user: User = Depends(get_authenticated_user)) -> UserRead:
     return UserRead.model_validate(current_user)
+
+
+# Open to an imported account still on its shared password: it reads that screen too.
+@router.put("/me/language", response_model=UserRead)
+def update_language(
+    payload: LanguageUpdate,
+    current_user: User = Depends(get_authenticated_user),
+    db: Session = Depends(get_db),
+) -> UserRead:
+    current_user.language = payload.language
+    db.commit()
+    db.refresh(current_user)
+    return UserRead.model_validate(current_user)
+
+
+@router.put("/me/email-alerts", response_model=UserRead)
+def update_email_alerts(
+    payload: EmailAlertsUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserRead:
+    current_user.email_alerts = payload.email_alerts
+    db.commit()
+    db.refresh(current_user)
+    return UserRead.model_validate(current_user)
+
+
+@router.get("/me/export")
+@limiter.limit(scaled("5/minute"))
+def export_my_data(
+    request: Request,
+    current_user: User = Depends(get_authenticated_user),
+    db: Session = Depends(get_db),
+) -> JSONResponse:
+    """Download my data: everything stored about the signed-in user, as one JSON file."""
+    return JSONResponse(
+        data_export.build_export(db, current_user),
+        headers={
+            "Content-Disposition": 'attachment; filename="smartagri-my-data.json"',
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.put("/me", response_model=UserRead)
@@ -354,12 +500,12 @@ def update_profile(
 
 class PasswordChangeResponse(UserRead):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
 
 
 @router.put("/me/password", response_model=PasswordChangeResponse)
 def change_password(
+    response: Response,
     payload: PasswordChange,
     current_user: User = Depends(get_authenticated_user),
     db: Session = Depends(get_db),
@@ -378,21 +524,23 @@ def change_password(
     # Signs out every other device. This one gets a fresh pair in the response
     # so it stays logged in.
     current_user.token_version += 1
+    refresh_cookie = refresh_tokens.restart_session(db, current_user)
     db.commit()
     db.refresh(current_user)
-    access_token, refresh_token = issue_token_pair(current_user)
+    refresh_tokens.set_cookie(response, refresh_cookie)
     return PasswordChangeResponse(
         **UserRead.model_validate(current_user).model_dump(),
-        access_token=access_token,
-        refresh_token=refresh_token,
+        access_token=new_access_token(current_user),
     )
 
 
-@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/me", response_model=UserRead)
 def delete_account(
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
-) -> None:
+) -> UserRead:
+    """Ask for the account to be deleted after the grace period."""
     # The startup hook recreates a missing admin with the default password,
     # so an admin deleting themselves would quietly reset the admin login.
     if current_user.role == UserRole.ADMIN:
@@ -400,5 +548,29 @@ def delete_account(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="The administrator account cannot be deleted",
         )
-    delete_user_and_data(db, current_user)
-    db.commit()
+    try:
+        started = account_deletion.request_deletion(db, current_user.id)
+    except account_deletion.OpenOrdersError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="OPEN_ORDERS") from exc
+    db.refresh(current_user)
+    if started:
+        queue_email(
+            background_tasks,
+            send_account_deletion_email,
+            current_user.email,
+            current_user.full_name,
+            current_user.deletion_scheduled_for.astimezone(SRI_LANKA).date().isoformat(),
+            current_user.language,
+        )
+    return UserRead.model_validate(current_user)
+
+
+@router.post("/me/keep", response_model=UserRead)
+def keep_account(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserRead:
+    """Cancel a deletion during its grace period."""
+    account_deletion.keep_account(db, current_user.id)
+    db.refresh(current_user)
+    return UserRead.model_validate(current_user)

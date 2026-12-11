@@ -27,7 +27,11 @@ export function readRun() {
 
 // ── API ──────────────────────────────────────────────────────────────────────
 
-export async function api(method, urlPath, { token, body } = {}) {
+// Access tokens last 15 minutes and a full run is longer. A call that gets a 401 with
+// the token a run account was given at setup signs that account in again and retries.
+const renewed = new Map(); // the token from run.json -> the newest one
+
+async function rawApi(method, urlPath, { token, body } = {}) {
   const res = await fetch(API_URL + urlPath, {
     method,
     headers: {
@@ -43,7 +47,54 @@ export async function api(method, urlPath, { token, body } = {}) {
   } catch {
     data = text;
   }
-  return { status: res.status, data };
+  return { status: res.status, data, headers: res.headers };
+}
+
+function runAccountFor(token) {
+  try {
+    const run = readRun();
+    return Object.values(run).find((a) => a && typeof a === 'object' && a.access_token === token);
+  } catch {
+    return undefined;
+  }
+}
+
+export async function api(method, urlPath, opts = {}) {
+  const original = opts.token;
+  const send = (token) => rawApi(method, urlPath, { ...opts, token });
+  let res = await send(renewed.get(original) ?? original);
+  if (res.status === 401 && original) {
+    const account = runAccountFor(original);
+    if (account) {
+      const login = await rawApi('POST', '/auth/login', {
+        body: { email: account.email, password: account.password },
+      });
+      if (login.status === 200) {
+        renewed.set(original, login.data.access_token);
+        res = await send(login.data.access_token);
+      }
+    }
+  }
+  return { status: res.status, data: res.data };
+}
+
+// The refresh token is an httpOnly cookie that the server rotates on every use, so a
+// browser context cannot borrow a cookie another context already used. Each context
+// signs in on its own (the test servers raise the sign-in rate limit for this).
+export async function signInCookie(account) {
+  const res = await rawApi('POST', '/auth/login', {
+    body: { email: account.email, password: account.password },
+  });
+  if (res.status !== 200)
+    throw new Error(
+      `sign-in for ${account.email} returned ${res.status}: ${JSON.stringify(res.data)}`,
+    );
+  const header = res.headers.getSetCookie().find((c) => c.startsWith('smartagri_rt='));
+  if (!header) throw new Error('the sign-in answer did not set the refresh cookie');
+  return {
+    value: header.split(';')[0].slice('smartagri_rt='.length),
+    access_token: res.data.access_token,
+  };
 }
 
 export async function apiOk(method, urlPath, opts) {
@@ -57,22 +108,32 @@ export async function apiOk(method, urlPath, opts) {
 
 // ── Browser state ────────────────────────────────────────────────────────────
 
-// The app keeps its session, language and theme in localStorage, so a
-// signed-in page is just a storage state; no login form, no rate limit.
-export function storageState({ account, lang = 'en', theme = 'light', activeRole } = {}) {
+// The app keeps the signed-in user, language and theme in localStorage and the refresh
+// token in a cookie, so a signed-in page is a storage state with both; no login form.
+export function storageState({ account, lang = 'en', theme = 'light', activeRole, refresh } = {}) {
   const items = [
     { name: 'smartagri_lang', value: lang },
     { name: 'sa-theme', value: theme },
   ];
   if (account) {
-    items.push(
-      { name: 'smartagri_token', value: account.access_token },
-      { name: 'smartagri_refresh', value: account.refresh_token },
-      { name: 'smartagri_user', value: JSON.stringify(account.user) },
-    );
+    items.push({ name: 'smartagri_user', value: JSON.stringify(account.user) });
     if (activeRole) items.push({ name: 'sa-active-role', value: activeRole });
   }
-  return { cookies: [], origins: [{ origin: new URL(BASE_URL).origin, localStorage: items }] };
+  const cookies = refresh
+    ? [
+        {
+          name: 'smartagri_rt',
+          value: refresh,
+          domain: new URL(API_URL).hostname,
+          path: '/auth',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'Lax',
+          expires: Math.floor(Date.now() / 1000) + 3600,
+        },
+      ]
+    : [];
+  return { cookies, origins: [{ origin: new URL(BASE_URL).origin, localStorage: items }] };
 }
 
 // Kaspersky injects its own scripts into local pages; they are not ours.
@@ -81,8 +142,9 @@ export async function blockNoise(context) {
 }
 
 export async function openAs(browser, opts = {}) {
+  const refresh = opts.account ? (await signInCookie(opts.account)).value : undefined;
   const context = await browser.newContext({
-    storageState: storageState(opts),
+    storageState: storageState({ ...opts, refresh }),
     reducedMotion: 'reduce',
     viewport: { width: opts.width || 1280, height: 900 },
   });
@@ -104,6 +166,14 @@ export function watchErrors(page) {
     errors.push(where && /Failed to load resource/.test(text) ? `${text} ${where}` : text);
   });
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  // Behind nginx the Content-Security-Policy is report-only, so nothing breaks
+  // when a page needs something the policy does not allow. Make it an error.
+  // (vite preview sends no policy, so this only bites on the Docker stack.)
+  page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      console.error(`CSP ${e.effectiveDirective} blocked ${e.blockedURI} on ${location.pathname}`);
+    });
+  });
   return errors;
 }
 
@@ -124,6 +194,13 @@ export async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
   // Lists fill in from the API just after the first paint.
   await page.waitForTimeout(800);
+}
+
+// The English sign-in form, by the names a screen reader would hear.
+export async function signInThroughForm(page, email, password) {
+  await page.getByRole('textbox', { name: /^Email Address/ }).fill(email);
+  await page.getByLabel(/^Password/).fill(password);
+  await page.getByRole('button', { name: 'Login' }).click();
 }
 
 export async function toast(page, text) {

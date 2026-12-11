@@ -1,7 +1,7 @@
 // Dual-role user: signs in, picks a role on the chooser, switches role from the
 // sidebar, and cannot order their own listing when browsing as a buyer.
 import { test, expect } from '@playwright/test';
-import { apiOk, openAs, readRun, settle } from '../helpers.js';
+import { apiOk, openAs, readRun, settle, signInThroughForm } from '../helpers.js';
 
 test('dual-role user chooses a role and switches between them', async ({ browser }) => {
   const run = readRun();
@@ -28,9 +28,7 @@ test('dual-role user chooses a role and switches between them', async ({ browser
 
   await page.goto('/login');
   await settle(page);
-  await page.locator('input[name="email"]').fill(run.dual.email);
-  await page.locator('input[type="password"]').fill(run.dual.password);
-  await page.locator('button[type="submit"]').click();
+  await signInThroughForm(page, run.dual.email, run.dual.password);
   await expect(page).toHaveURL(/\/role-select/);
 
   await page.locator('.role-card', { hasText: 'Trader' }).click();

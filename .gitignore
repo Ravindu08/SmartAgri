@@ -76,3 +76,6 @@ data/
 
 # Local tool configs
 .claude/
+
+# ZAP scan reports (see .github/scripts/zap.sh)
+zap-report/

@@ -169,6 +169,37 @@ Tamil at 1280 and 390 px, and checks that the button covers nothing at the botto
 
 Signed-in visitors on Home get the link instead of the guest tour.
 
+## Security headers and ZAP scan
+
+nginx sends the headers (`frontend/nginx/locations.conf`); `smoke.sh` fails if one is missing.
+
+**Content-Security-Policy is report-only** (2026-12-10): everything must come from this site, plus `data:` and `blob:`
+images. The browser tests fail on any violation on the Docker stack. Nothing is blocked yet and no reports are collected
+from visitors. Before enforcing it: use the PDF downloads, the photo uploads and the CSV import with the developer
+console open, then rename the header and add `frame-ancestors 'self'`.
+
+**ZAP baseline** (`.github/scripts/zap.sh`, ZAP 2.17.0, in CI) reads what a visitor gets from nginx. It does not sign
+in and does not attack, so pages behind sign-in and what the API answers there are **not covered**.
+
+| Rule | Result | Verdict |
+| --- | --- | --- |
+| 10036 server version, 10063 Permissions-Policy, 10020 anti-clickjacking, 10021 nosniff | Passes | Fails CI if it returns |
+| 90004 cross-origin headers | COOP and CORP added; warns for COEP | Left as a warning: nothing here needs cross-origin isolation, and it would silently break any outside image or map added later |
+| 10038 Content-Security-Policy not set | Warns | Expected while the policy is report-only; goes when it is enforced |
+| 10027 suspicious comments | Ignored | False alarm: the words "bug" and "complaint" are translated labels |
+| 10049 cacheable content | Ignored | The page shell and assets are public files |
+| 10109 modern web application | Ignored | A note about the scanner, not a problem |
+| 120000 browser localStorage (some runs only) | Informational | A guest's theme and language, nothing private |
+
+The scanner needs about 2 GB of memory; with less it is killed and the step fails (exit 3).
+
+## Signed-in header on wide screens (fixed 2026-12-10)
+
+On public pages, signed in, the "My Dashboard" link ran under the language switch: in Tamil at 1520 and 1920 px, and in
+Sinhala too with a long first name. The bar stops growing at 1680 px but showed the name and "Logout" again from
+1920 px. Sinhala and Tamil now keep the avatar and logout icon there, with tighter links to 1599 px (`tool-ui.css`).
+The header test in `help.spec.js` now covers widths up to 2560 px with a long name; it failed on this before the fix.
+
 ## Next
 
 The phase 0b PRs are done. Still open: the unfixed items under Behaviour and Security, showing the team the result, and

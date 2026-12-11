@@ -11,6 +11,7 @@ export const PAGES = [
   { path: '/about', as: 'guest' },
   { path: '/contact', as: 'guest' },
   { path: '/help', as: 'guest' },
+  { path: '/privacy', as: 'guest' },
   { path: '/login', as: 'guest' },
   { path: '/register', as: 'guest' },
   { path: '/forgot-password', as: 'guest' },
@@ -51,6 +52,8 @@ export const PAGES = [
   { path: '/admin/feedback', as: 'admin' },
   { path: '/admin/reports', as: 'admin' },
   { path: '/admin/harvest-forecast', as: 'admin' },
+  { path: '/admin/jobs', as: 'admin' },
+  { path: '/admin/security', as: 'admin' },
 ];
 
 export const pageKey = (p) => `${p.as} ${p.path}`;

@@ -15,6 +15,7 @@ from app.core.limiter import limiter
 from app.core.security import hash_password, needs_rehash, verify_password
 from app.main import app
 from app.models.user import User, UserRole
+from tests.auth_helpers import refresh
 from tests.db import TestingSessionLocal
 
 OLD_PASSWORD = "Old-throwaway-pass-1"  # allow-secret
@@ -132,4 +133,4 @@ def test_token_signed_by_python_jose_still_decodes():
 
 
 def test_a_garbage_refresh_token_is_401():
-    assert client.post("/auth/refresh", json={"refresh_token": "not.a.token"}).status_code == 401
+    assert refresh(client, "not.a.token").status_code == 401

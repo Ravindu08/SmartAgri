@@ -1,7 +1,7 @@
 // Guest: home, language and theme switching (state must survive the switch),
 // the marketplace filters, then signing in through the real login form.
 import { test, expect } from '@playwright/test';
-import { openAs, readRun, settle } from '../helpers.js';
+import { openAs, readRun, settle, signInThroughForm } from '../helpers.js';
 
 test('guest: language switch keeps the theme and typed filters, then signs in', async ({
   browser,
@@ -11,7 +11,7 @@ test('guest: language switch keeps the theme and typed filters, then signs in', 
 
   await page.goto('/');
   await settle(page);
-  await expect(page.locator('h1').first()).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
   // Dark theme, then Sinhala: the theme must stay dark.
   await page.getByRole('button', { name: 'Switch to dark mode' }).first().click();
@@ -34,9 +34,7 @@ test('guest: language switch keeps the theme and typed filters, then signs in', 
   // Sign in through the form as the land owner.
   await page.goto('/login');
   await settle(page);
-  await page.locator('input[name="email"]').fill(run.owner.email);
-  await page.locator('input[type="password"]').fill(run.owner.password);
-  await page.locator('button[type="submit"]').click();
+  await signInThroughForm(page, run.owner.email, run.owner.password);
   await expect(page).toHaveURL(/\/landowner\/dashboard/);
   await settle(page);
 

@@ -1,6 +1,6 @@
 # SmartAgri — Complete Project Documentation
 
-**ML Service v9.0 · Main API v10.0** | AI-Powered Agribusiness Platform for Sri Lanka
+**Version 3.0.0** | AI-Powered Agribusiness Platform for Sri Lanka
 
 ---
 
@@ -61,6 +61,9 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **pwdlib** | 0.4.2 | Password hashing (Argon2) |
 | **pydantic-settings** | ≥2.4.0 | Settings management |
 | **email-validator** | 2.3.0 | Email field validation in Pydantic schemas |
+| **Celery** and **Redis** | see `uv.lock` | Optional job queue, scheduled jobs, caches, rate limits and live-update signals |
+| **pyotp** and **cryptography** | see `uv.lock` | Admin authenticator-app codes, with the secret stored encrypted |
+| **sentry-sdk** and **prometheus-fastapi-instrumentator** | see `uv.lock` | Optional error tracking and metrics (both services) |
 
 ### Backend — Dev & Training Only (`pyproject.toml`, group `dev`)
 
@@ -68,6 +71,8 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 |---|---|
 | **pandas** | Reads the training CSV and does feature engineering — only used in training scripts |
 | **pytest** | Test runner for `backend/tests/` |
+| **ruff**, **import-linter** | Lint, format and layer rules |
+| **Locust** | Load test (`backend/loadtest/`) |
 
 ### Frontend
 
@@ -78,6 +83,8 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **React Router** | 7.18.4 | Client-side routing — 30+ routes across public, auth, ML-tool, landowner, trader, and admin pages |
 | **SWR** | ≥2.4.1 | Data-fetching hooks used in selected components |
 | **lucide-react** | ≥1.21.0 | Icon library |
+| **TypeScript** | 5.9.3 | Services, utilities and context, with API types generated from the backend |
+| **Playwright**, **Vitest** | see `package-lock.json` | Browser tests and unit tests |
 | **Vite** | 8.3.2 | Build tool and dev server — proxies `/auth`, `/api` to port 8000 and ML routes to port 8001 |
 
 **Notable: no external UI component library, no state management library.** All components are hand-written. Tailwind CSS is installed as a dev dependency but styles are primarily plain CSS with variables in `globals.css`.
@@ -93,15 +100,19 @@ SmartAgri/
 ├── DOCS.md
 ├── start-services.bat                  # One-click launcher — starts all 3 services
 ├── stop-services.bat                   # Kills all 3 service processes
+├── setup.bat                           # Installs both sets of packages and the commit checks
+├── docker-compose.yml                  # The server's stack
+├── docker-compose.dev-db.yml           # Local PostgreSQL, Redis and worker
+├── monitoring/                         # Grafana Alloy settings and dashboard
+├── scripts/                            # Commit checks and OpenAPI export
 ├── _run_backend.bat                    # Starts main API (port 8000) only
 ├── _run_frontend.bat                   # Starts frontend only
 ├── _run_ml.bat                         # Starts ML service (port 8001) only
 │
 ├── docs/                               # Project reference documents
-│   ├── Client Approval Letter.pdf
-│   ├── Proposal_Report_CST_Group_07.pdf
-│   ├── SmartAgri Presentation.pdf
-│   └── Zone.txt
+│   ├── adr/                            # Decision records
+│   ├── audit.md, baseline.md, glossary.md
+│   └── Zone.txt                        # Agro-zone for each district
 │
 ├── backend/
 │   ├── pyproject.toml                  # Dependencies (both services, plus the dev group)
@@ -111,7 +122,7 @@ SmartAgri/
 │   ├── alembic.ini                     # Alembic configuration
 │   │
 │   ├── alembic/
-│   │   └── versions/                   # 19 migration files (applied automatically on startup)
+│   │   └── versions/                   # Migrations (applied automatically on startup)
 │   │
 │   ├── datasets/
 │   │   ├── merged_all_crops_clean.csv  # Training dataset: 17,768 rows, 34 crops
@@ -141,7 +152,7 @@ SmartAgri/
 │   ├── app/                            # Main FastAPI app (port 8000)
 │   │   ├── main.py                     # App factory, CORS, lifespan, router registration
 │   │   ├── api/
-│   │   │   └── auth.py                 # /auth/* endpoints (register, verify, login, refresh, me, password, delete)
+│   │   │   └── auth.py                 # /auth/* endpoints (register, sign-in, MFA, refresh, me, export, delete)
 │   │   ├── routers/
 │   │   │   ├── farm.py                 # /api/farms/* endpoints
 │   │   │   ├── crop.py                 # /api/* crop endpoints
@@ -149,7 +160,8 @@ SmartAgri/
 │   │   │   ├── notifications.py        # /api/notifications/* endpoints
 │   │   │   ├── ratings.py              # /api/ratings/* endpoints
 │   │   │   ├── payments.py             # Simulated checkout endpoint (no real gateway)
-│   │   │   └── admin.py                # /api/admin/* endpoints (23 endpoints)
+│   │   │   └── admin.py                # /api/admin/* endpoints
+│   │   │                               # also contact.py, live.py (/ws), csp.py, error_reports.py
 │   │   ├── models/
 │   │   │   ├── user.py                 # User (roles JSON, is_suspended, is_verified, email tokens)
 │   │   │   ├── farm.py                 # Farm
@@ -160,6 +172,7 @@ SmartAgri/
 │   │   │   ├── rating.py               # Rating
 │   │   │   ├── payment.py              # Payment (simulated checkout attempts)
 │   │   │   └── activity.py             # UserActivity, Feedback
+│   │   │                               # also refresh_token.py, admin_mfa.py, alert.py, job_run.py
 │   │   ├── schemas/
 │   │   │   ├── auth.py                 # UserRegister, UserLogin, AuthResponse
 │   │   │   ├── user.py                 # UserRead, UserUpdate, PasswordChange
@@ -175,18 +188,20 @@ SmartAgri/
 │   │   │   ├── notification_service.py # create_notification
 │   │   │   ├── email.py                # SMTP sending (console fallback in dev)
 │   │   │   └── payment_service.py      # simulate_payment() — no real gateway wired up
+│   │   │                               # also refresh_tokens, mfa, account_deletion, data_export,
+│   │   │                               # alerts, cleanup, jobs, email_queue, live_events
+│   │   ├── tasks/                      # Celery tasks (e-mail, order expiry, clean-up, alerts)
 │   │   ├── core/
 │   │   │   ├── security.py             # JWT creation/verification, password hashing
 │   │   │   ├── deps.py                 # get_db, get_current_user, get_current_land_owner, get_current_trader
 │   │   │   └── limiter.py              # slowapi rate limiter instance
+│   │   │                               # also celery_app, cors, live, metrics, observability
 │   │   └── db/
 │   │       └── database.py             # SQLAlchemy engine, SessionLocal, Base
 │   │
-│   └── tests/
-│       ├── test_main_api.py            # Main API tests (pytest) — run in CI
-│       ├── test_payments.py            # Payment-gate + simulated-checkout tests — run in CI
-│       ├── test_ml_endpoints.py        # ML guidance/cultivation/weather tests (no model needed, Open-Meteo mocked) — run in CI
-│       └── test_api.py                 # ML API tests (pytest) — requires loaded ML models, not run in CI
+│   ├── loadtest/                       # Locust load test
+│   ├── scripts/                        # reset_admin_mfa.py, move_photos_to_files.py
+│   └── tests/                          # pytest, all run in CI (test_api.py needs the model files)
 │
 └── frontend/
     ├── index.html
@@ -261,6 +276,7 @@ SmartAgri/
         │   │   ├── TraderHistory.jsx   # Completed/cancelled/rejected orders
         │   │   ├── TraderSettings.jsx  # Wraps AccountSettings
         │   │   └── TraderHelp.jsx      # FAQ accordion + Trader-specific help
+        │   ├── ChangePasswordPage.jsx, PrivacyPage.jsx, PublicHelpPage.jsx
         │   └── admin/
         │       ├── AdminDashboard.jsx
         │       ├── AdminUsers.jsx      # User list, suspend/unsuspend/delete
@@ -272,14 +288,18 @@ SmartAgri/
         │       ├── AdminActivity.jsx
         │       ├── AdminFeedback.jsx   # View, reply, resolve feedback tickets
         │       ├── AdminReports.jsx    # Stats charts + Export CSV
+        │       ├── AdminJobs.jsx       # Last run of each scheduled job
+        │       ├── AdminSecurity.jsx   # Authenticator app for admins
         │       └── AdminHarvestForecast.jsx  # Upcoming harvests across all farms, by district
         │
         ├── services/
-        │   └── api.js                  # fetch wrapper, auth session helpers, getActiveRole(), request()
+        │   └── api.ts, live.ts         # fetch wrapper and session helpers; the live-updates socket
         │
         ├── utils/
-        │   ├── cultivationApi.js       # /cultivation/* calls (ML service, port 8001)
-        │   └── userId.js               # Derives a stable user_id for ML cultivation sessions
+        │   ├── cultivationApi.ts       # /cultivation/* calls (ML service, port 8001)
+        │   └── labels.ts, ...          # Date, label and report helpers
+        │
+        ├── types/                      # API types generated by `npm run gen:api`
         │
         ├── data/
         │   ├── translations.js         # All UI strings in EN / SI / TA (all pages + admin)
@@ -318,7 +338,7 @@ PROJECT_NAME=Smart Agribusiness Decision Support System
 DATABASE_URL=postgresql://user:password@localhost:5432/smartagri
 SECRET_KEY=your-secret-key-here
 ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
+ACCESS_TOKEN_EXPIRE_MINUTES=15
 SMARTAGRI_CORS_ORIGINS=http://localhost:5173
 
 # Admin account, created on first startup (both are required; there is no default)
@@ -336,6 +356,96 @@ VITE_API_URL=
 # Set only for production deployments
 # VITE_API_URL=https://api.yourdomain.com
 ```
+
+### Redis: job queue, caches and rate limits (optional)
+
+Without `REDIS_URL` the backend sends e-mail itself, after the response, keeps its caches and rate-limit counts in
+memory, and cancels week-old Pending orders when someone lists their orders. With it:
+
+- mail goes through Redis to a Celery worker that retries failures;
+- the same worker runs the scheduled jobs (`-B`): `orders.expire_stale` every hour and `accounts.cleanup` every night
+  at 02:30 Sri Lanka time, and the alert jobs below. Run only one worker with `-B`;
+- predictions (24 hours) and weather (10 minutes) are cached in Redis, and rate limits survive a restart.
+
+If Redis is down the backend sends mail directly and both services fall back to memory. Celery does not run on
+Windows, so locally add `REDIS_URL=redis://127.0.0.1:6381/0` to `backend/.env`, run `setup.bat` once (it builds the
+worker image) and start as usual. The worker's output: `docker compose -f docker-compose.dev-db.yml logs worker`.
+
+The alert jobs (`backend/app/services/alerts.py`, times in Sri Lanka). Each message is recorded in `alert_log`, so a
+job that runs twice sends nothing twice. Weather comes from Open-Meteo, one request per district that has farms.
+
+| Job | When | Tells |
+|---|---|---|
+| `alerts.weather` | 05:30 | farm owners: heavy rain tomorrow (bell and e-mail), heat, dry spell, blight risk (bell) |
+| `alerts.storm` | hourly | farm owners: 20 mm of rain within 3 hours, looking 6 hours ahead (bell) |
+| `alerts.expiring_orders` | every 15 minutes | whoever must answer a Pending order in its last day (bell and e-mail) |
+| `alerts.task_reminders` | 18:00 | land owners with tasks tomorrow (e-mail) |
+| `alerts.trader_digest` | Monday 07:00 | traders: new listings in categories they have ordered from (bell and e-mail) |
+
+`users.email_alerts` (the Settings switch) stops the e-mails in this table only.
+
+Admin > Scheduled jobs shows the last run of every job on the timetable (`job_runs`, one row per job, written by
+`app/tasks/job_log.py`) and the next time it is due. It keeps counts and an error's class name, not messages; the
+worker's log has the details. Without a worker every job shows "Not run yet".
+
+On a server the `worker` service always runs, so the hourly expiry starts with the first deploy of this code. If a
+server's `docker-compose.override.yml` passes settings to `backend`, give `worker` the same ones (database, SMTP,
+`FRONTEND_URL`). It also needs the `uploads` volume (in the Compose file) to remove deleted accounts' photos; it
+does not need `SECRET_KEY`. Mail, caches and rate limits stay off Redis by default: after the worker has those settings, set
+`SMARTAGRI_REDIS_URL=redis://redis:6379/0` in the root `.env`. In the other order, mail is only printed to the
+worker's log.
+
+### Live updates
+
+`POST /api/ws-ticket` (signed in) returns a ticket that works once, within a minute. The browser opens `/ws`, sends
+`{"ticket": ...}` as its first message and then only listens. Messages are `{"type": ...}`: `notification.created`,
+`order.created`, `order.status_changed`, `negotiation.message`, `listing.updated` (the owner and people with an open
+order on it), `job.finished` (admins), `resync` after a lost connection, and `ping` every 30 seconds.
+
+- **Nothing to call:** session hooks (`app/services/live_events.py`) signal whatever the ORM saves, after the commit.
+  A bulk `update()` or `delete()` statement is not seen.
+- **Redis:** with `REDIS_URL` signals go through pub/sub, so the worker's reach the browser. Without it they stay in
+  the backend process, and what the worker changes shows at the next poll (once a minute while connected). On the
+  live server this needs `SMARTAGRI_REDIS_URL`.
+- **Access:** the socket closes (code 4401) when the account is suspended, deleted or has its password changed, and is
+  checked again every 30 seconds. Signing out closes it from the browser. Another site's page is refused by `Origin`.
+
+### Health, error tracking, logs and metrics
+
+None of this needs an account to run the app. What is switched on, and where:
+
+| Part | How it is switched on | What it does |
+|---|---|---|
+| `/health` | always | `200` only when the database answers, otherwise `503`. Redis is not checked |
+| JSON logs | on in Docker (`SMARTAGRI_LOG_FORMAT=json`) | one line per request; nginx, backend and ML share a `request_id`, also returned as `X-Request-ID` |
+| Error tracking | `SENTRY_DSN`, `SENTRY_BROWSER_DSN` | errors from the backend, ML service, worker and browser go to Sentry |
+| Metrics | `SMARTAGRI_METRICS=true`, `COMPOSE_PROFILES=metrics` | request counts and times, predictions, job runs and queue length go to Grafana Cloud |
+
+No codes, tokens, e-mail addresses, phone numbers, form contents or query strings are logged or reported. The one
+exception is development: with `EMAIL_ENABLED=false` the app prints the e-mail it would have sent.
+
+**Turning it on, on the server** (root `.env`, then `sudo docker compose up -d --build`):
+
+```bash
+SMARTAGRI_RELEASE=abc1234          # git rev-parse --short HEAD, at each deploy
+SENTRY_DSN=...                     # Sentry project for Python
+SENTRY_BROWSER_DSN=...             # Sentry project for React
+SMARTAGRI_METRICS=true
+COMPOSE_PROFILES=metrics           # starts the small Grafana Alloy sender
+GRAFANA_PROM_URL=...               # the three values on Grafana Cloud's Prometheus "send metrics" page
+GRAFANA_PROM_USER=...
+GRAFANA_API_KEY=...
+```
+
+- **Sentry:** create the two projects, switch on "Prevent storing of IP addresses" in each, and keep e-mail alerts for
+  new issues. The browser posts its reports to `/api/error-report` on this site, which passes them on.
+- **Grafana:** import `monitoring/grafana-dashboard.json` and pick the Prometheus data source. Add an e-mail alert for
+  `smartagri_job_succeeded == 0` and for `up{job="smartagri"} == 0`.
+- **Outside uptime check:** with any uptime service, check `/health` and `/meta` every few minutes, one uploaded image
+  URL, and the certificate's expiry date, with e-mail alerts. Pause it when the VM is stopped on purpose.
+- **Azure credit:** in Cost Management, add a budget with an e-mail alert.
+
+Metrics are never public: nginx has no route to `/metrics`.
 
 ### First run: database migration
 
@@ -388,6 +498,15 @@ Training takes 3–5 minutes and writes `.pkl` files to `backend/ai_models/train
 ```bash
 python -m pytest backend/tests/ -v
 ```
+
+CI holds coverage at 89% or more for `app` and 84% or more for `ml_service`. Browser tests and the Lighthouse check
+are described in `frontend/e2e/README.md`; the load test and its targets are in the README.
+
+### Security scan
+
+With the Docker stack running, `bash .github/scripts/zap.sh` scans what a visitor gets from nginx with OWASP ZAP (about
+1.2 GB to download the first time, about 2 GB of memory to run). It writes `zap-report/`; verdicts on rules are in
+`.github/zap-rules.conf` and their reasons in `docs/audit.md`. Run it against a throwaway stack: the crawler clicks things.
 
 ### Admin account
 
@@ -516,7 +635,7 @@ One FastAPI app, split by feature into packages. At startup it:
 
 **Inference path (no pandas):** Input dicts are converted directly to NumPy arrays via `_build_full_input()`. One-hot encoding is replicated by building a `{col_val: 1}` dict and reading columns in saved feature order.
 
-**Prediction cache:** Process-local LRU dict (max 500 entries). Identical inputs return immediately without running the model.
+**Prediction cache:** In Redis for 24 hours when `REDIS_URL` is set, otherwise a process-local LRU dict (max 500 entries). Identical inputs return immediately without running the model.
 
 **Outlier detection:** Values more than ±3 standard deviations from training mean trigger a warning in the response.
 
@@ -532,17 +651,18 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 
 | Module | Responsibility |
 |---|---|
-| `api/auth.py` | `/auth/*` — register, login, refresh, `/me` (read/update/password/delete) |
+| `api/auth.py` | `/auth/*` — register, login, admin MFA, refresh, logout, `/me` (read, update, password, export, delete) |
 | `routers/farm.py` | `/api/farms/*` — CRUD, land-owner-only |
 | `routers/crop.py` | `/api/*` crop endpoints — CRUD, land-owner-only |
 | `routers/marketplace.py` | `/api/marketplace/*` — listings, orders, order lifecycle, negotiation |
 | `routers/notifications.py` | `/api/notifications/*` — list, unread count, mark read |
 | `routers/ratings.py` | `/api/ratings/*` — submit/read order ratings, seller aggregate |
 | `routers/payments.py` | Simulated checkout — one endpoint, no real gateway |
-| `routers/admin.py` | `/api/admin/*` — 23 admin endpoints (users, farms, activity, feedback, reports, marketplace, bulk import, harvest forecast, CSV exports) |
+| `routers/admin.py` | `/api/admin/*` — users, farms, activity, feedback, reports, marketplace, bulk import, harvest forecast, scheduled jobs, CSV exports |
 | `models/` | SQLAlchemy ORM models: User, Farm, Crop, CultivationSession, CultivationTask, MarketplaceListing, MarketplaceOrder, MarketplaceNegotiationMessage, Notification, Rating, Payment, UserActivity, Feedback |
 | `schemas/` | Pydantic request/response models |
-| `services/` | Business logic layer (auth, farm, crop, marketplace CRUD; notifications; email; simulated payment logic) |
+| `routers/live.py` | `POST /api/ws-ticket` and the `/ws` socket |
+| `services/`, `tasks/` | Business logic, and the Celery tasks that run it on a timetable |
 | `core/security.py` | JWT creation/verification, password hashing (Argon2; older PBKDF2 hashes are upgraded at login) |
 | `core/deps.py` | FastAPI dependencies: `get_db`, `get_current_user`, `get_current_land_owner`, `get_current_trader` |
 | `core/limiter.py` | slowapi rate limiter, applied per-route via `@limiter.limit(...)` |
@@ -552,7 +672,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 
 | Table | Primary Key | Notes |
 |---|---|---|
-| `users` | `id` (int) | `email` unique; `roles` JSON array; `is_suspended` bool; `is_verified` bool (default false for new accounts); `email_verification_token` varchar(255); `reset_token` varchar(255); `reset_token_expires` timestamptz |
+| `users` | `id` (int) | `email` unique; `roles` JSON array; `is_suspended` bool; `is_verified` bool (default false for new accounts); `email_verification_token` varchar(255); `reset_token` varchar(255); `reset_token_expires` timestamptz; `email_alerts` bool (default true) |
 | `farms` | `id` (UUID) | `owner_id` → users.id |
 | `crops` | `id` (UUID) | `farm_id` → farms.id (CASCADE), `owner_id` → users.id |
 | `cultivation_sessions` | `id` (UUID) | `crop_id` → crops.id (SET NULL), `farm_id` → farms.id (SET NULL) |
@@ -561,16 +681,20 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 | `marketplace_orders` | `id` (UUID) | `listing_id` → listings.id, `buyer_id` / `seller_id` → users.id; status: Pending/Confirmed/Delivered/Completed/Rejected/Cancelled; `proposed_price`, `agreed_price`, `counter_offer_price`, `buyer_note`, `seller_note`, `accepted_at`, `delivered_at`, `completed_at`; `payment_status`: Unpaid/Paid, `paid_at` |
 | `marketplace_negotiation_messages` | `id` (int) | `order_id` → orders.id (CASCADE); `sender_id` → users.id; `message`, `proposed_price`, `created_at` — append-only thread; the "current offer" is snapshotted onto the order's own `buyer_note`/`seller_note`/`counter_offer_price` |
 | `notifications` | `id` (int) | `user_id` → users.id; `type`, `title`, `message`, `is_read` (bool), `created_at` |
+| `alert_log` | `id` (int) | `user_id` → users.id; `key` (unique per user), `day`, `created_at`: marks what the alert jobs already sent |
+| `job_runs` | `job` (varchar) | task name; `started_at`, `finished_at`, `ok`, `counts`, `error`: the last run of each scheduled job |
 | `ratings` | `id` (int) | `order_id` → orders.id (unique); `reviewer_id` / `seller_id` → users.id; `score` (1–5), `comment`, `created_at` |
 | `payments` | `id` (UUID) | `order_id` → orders.id (CASCADE); `amount` (Numeric), `currency` (default `LKR`); `status`: Initiated/Paid/Failed/Cancelled/Chargedback (only `Paid` is actually used — the enum was sized for a real gateway's states); `payhere_payment_id`, `raw_notify_payload` (both unused, vestigial from the removed PayHere integration, left nullable rather than migrating them away); `created_at`, `updated_at`. One row per simulated payment |
 | `user_activity` | `id` (int) | `actor_id` (int, not name), `action`, `target`, `timestamp` |
+| `refresh_tokens` | `id` | one row per issued refresh token, so a reused one can be detected |
+| `admin_mfa`, `admin_recovery_codes` | | an admin's encrypted authenticator secret and single-use recovery codes |
 | `feedback` | `id` (int) | `user_id` → users.id; `type`, `subject`, `message`; `status`: open/resolved; `reply` text |
 
 **Authentication flow:**
 1. Client `POST /auth/register` with `roles: [...]` (array — a user can register as Land Owner, Trader, or both at once) → server creates account (`is_verified=false`), emails a 6-digit verification code
 2. User enters the code → `POST /auth/verify-email {email, code}` → account activated (code expires; `resend-verification` can issue a new one)
-3. Client `POST /auth/login` → server checks `is_verified` and `is_suspended`, then returns `{access_token, refresh_token, redirect_to, user}`
-4. Client stores both tokens in localStorage; attaches the access token as `Authorization: Bearer <token>` on subsequent requests; `POST /auth/refresh` exchanges the refresh token for a new access token when the access token expires (the frontend's `request()` wrapper does this automatically on a 401, then retries once)
+3. Client `POST /auth/login` → server checks `is_verified` and `is_suspended`, then returns `{access_token, redirect_to, user}` and sets the refresh token in an httpOnly cookie (`smartagri_rt`, `Path=/auth`, Secure, SameSite=Lax)
+4. Client keeps the access token (15 minutes) in memory only and the user object in localStorage; it attaches the access token as `Authorization: Bearer <token>` on subsequent requests. `POST /auth/refresh` (cookie plus the `X-Requested-With: smartagri` header) returns a new access token and rotates the cookie when the access token expires or the page is reloaded (the frontend's `request()` wrapper does this automatically on a 401, then retries once; `restoreSession()` does it before the first render). A refresh token used a second time after a 10-second overlap ends every session of that user. `POST /auth/logout` ends this sign-in. See `docs/adr/0003`
 5. `get_current_user` dependency decodes the token on every protected route
 6. An account created by a CSV import has `must_change_password` set: login redirects it to `/change-password`, and every protected route answers `403 PASSWORD_CHANGE_REQUIRED` except `GET /auth/me` and `PUT /auth/me/password`. Changing or resetting the password clears it
 
@@ -578,6 +702,8 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 1. Client `POST /auth/forgot-password` → server emails a reset link (token valid 1 hour)
 2. User clicks link → `POST /auth/reset-password` with new password
 3. Server validates token expiry, updates password, clears reset fields
+
+**Roles and sessions:**
 5. `get_current_land_owner` / `get_current_trader` additionally check the `roles` array
 6. Multi-role users choose their active role on `/role-select`; active role stored in `localStorage('sa-active-role')`
 7. 401 responses cause the frontend to clear the session and redirect to `/login`
@@ -608,6 +734,8 @@ All routes are defined in `App.jsx` using React Router v7:
 | `/yield-price` | `YieldPrice` | No |
 | `/about` | `About` | No |
 | `/contact` | `ContactPage` | No |
+| `/privacy` | `PrivacyPage` | No |
+| `/help` | `PublicHelpPage` | No |
 | `/dashboard/admin` | → redirect to `/admin/dashboard` | — |
 | `/dashboard/trader` | → redirect to `/trader/dashboard` | — |
 | `/landowner/dashboard` | `LandOwnerDashboard` | Land Owner JWT |
@@ -637,6 +765,8 @@ All routes are defined in `App.jsx` using React Router v7:
 | `/admin/activity` | `AdminActivity` | Admin JWT |
 | `/admin/feedback` | `AdminFeedback` | Admin JWT |
 | `/admin/reports` | `AdminReports` | Admin JWT |
+| `/admin/jobs` | `AdminJobs` | Admin JWT |
+| `/admin/security` | `AdminSecurity` | Admin JWT — authenticator app |
 | `/admin/harvest-forecast` | `AdminHarvestForecast` | Admin JWT — upcoming harvests across all farms |
 
 ### Layouts
@@ -660,7 +790,7 @@ All routes are defined in `App.jsx` using React Router v7:
 
 ### Auth Session & Multi-Role — `services/api.ts`
 
-JWT token and user object are stored in localStorage (`smartagri_token`, `smartagri_user`). The `request()` wrapper attaches the token as a Bearer header on every call. A 401 response clears the session and redirects to `/login`.
+The access token is kept in a variable inside `services/api.ts` (never in storage); the user object is in localStorage (`smartagri_user`); the refresh token is an httpOnly cookie that scripts cannot read. `restoreSession()` runs in `main.jsx` before the app renders and gets a new access token with the cookie. The `request()` wrapper attaches the token as a Bearer header on every call, refreshes once on a 401, and if that fails clears the session and redirects to `/login`. `logout()` clears the session and calls `POST /auth/logout`.
 
 Multi-role helpers also live in `services/api.ts`:
 - `getActiveRole()` — reads `localStorage('sa-active-role')`; falls back to the first role in `user.roles`
@@ -683,7 +813,6 @@ Note: `/weather` has an HTML bypass so browser navigation to `/weather` serves t
 
 | Store | Key | Contents |
 |---|---|---|
-| localStorage | `smartagri_token` | JWT access token |
 | localStorage | `smartagri_user` | Serialised user object |
 | localStorage | `smartagri_lang` | Active language: `"en"`, `"si"`, or `"ta"` |
 | localStorage | `sa-active-role` | Active role for multi-role users: `"Land Owner"` or `"Trader"` |
@@ -823,19 +952,27 @@ Marks the account `is_verified=true` and clears the code. Returns `200 { message
 { "email": "sunil@example.com", "password": "<password>" }
 ```
 
-Returns `AuthResponse { access_token, refresh_token, token_type, redirect_to, user }`.
+Returns `AuthResponse { access_token, token_type, redirect_to, user }` and sets the `smartagri_rt` refresh cookie (httpOnly, Secure, SameSite=Lax, `Path=/auth`).
 - `403 { detail: "EMAIL_NOT_VERIFIED" }` — account not yet verified
 - `403 { detail: "ACCOUNT_SUSPENDED" }` — account suspended by admin
 - `401` — wrong credentials
 - Rate-limited; repeated failed attempts from the same client eventually get `429`
 
+#### Auth — admin authenticator app
+
+`POST /auth/login` for an admin who has turned the authenticator app on returns `{ mfa_required: true, mfa_token }` with no access token and no cookie. `POST /auth/login/mfa` with `{ mfa_token, code }` (a 6-digit code or a recovery code) then returns the normal `AuthResponse` and sets the cookie; `401` for a wrong code or an expired token, and five wrong codes lock the step for five minutes. Admin only, signed in: `GET /auth/mfa` (`{ enabled, recovery_codes_left }`), `POST /auth/mfa/setup` (`{ secret, otpauth_uri }`, not yet on), `POST /auth/mfa/enable` with `{ code }` (returns `{ recovery_codes }`, shown once), `POST /auth/mfa/disable` with `{ password, code }` (`204`). See `docs/adr/0004`. A lost phone: `python scripts/reset_admin_mfa.py <email>` from `backend`.
+
+#### Auth — `GET /auth/me/export` (download my data)
+
+Signed in, any role; 5 requests a minute. Returns `200` with a JSON attachment (`smartagri-my-data.json`, `Cache-Control: no-store`) holding `profile`, `farms`, `crops`, `cultivations` (with tasks), `listings`, `orders` (each with `messages`, `payments` and the other party's name), `ratings`, `notifications`, `activity` and `feedback`. Photos are listed as `/uploads/...` paths only. Never included: password hash, tokens, verification or reset codes, the authenticator secret and recovery codes, the raw payment payload, and other people's email, phone or account id. `401` when not signed in.
+
 #### Auth — `POST /auth/refresh`
 
-```json
-{ "refresh_token": "<refresh_token>" }
-```
+No body. Reads the `smartagri_rt` cookie and needs the header `X-Requested-With: smartagri` (`403` without it, or when `Origin` is neither in `SMARTAGRI_CORS_ORIGINS` nor the request's own address). Returns `{ access_token, token_type }` and sets the next cookie in the family. `401` (and the cookie is cleared) when the cookie is missing, expired, from a signed-out or suspended user, or a token that was already used more than 10 seconds ago, which also signs out every device of that user. The frontend's `request()` wrapper calls this automatically on a `401` and retries the original request once.
 
-Exchanges a valid refresh token for a new `{access_token, refresh_token}` pair. The frontend's `request()` wrapper calls this automatically on a `401` and retries the original request once.
+#### Auth — `POST /auth/logout`
+
+No body; same cookie and header as refresh. Ends this sign-in's token family and clears the cookie. `204`, also when there is no cookie.
 
 #### Auth — `POST /auth/forgot-password`
 
@@ -871,7 +1008,21 @@ Returns `400` if `current_password` is wrong or the new password is the same. Re
 
 #### Auth — `DELETE /auth/me`
 
-Deletes the authenticated user's account. Returns `204`.
+Asks for the authenticated user's account to be deleted 7 days later. Returns the user with
+`deletion_scheduled_for` set; asking again does not move the date. `409 OPEN_ORDERS` while any of their orders is
+Pending, Confirmed or Delivered; `400` for an admin.
+
+#### Auth — `PUT /auth/me/language`
+
+`{ "language": "en" | "si" | "ta" }`. Saved with the account so e-mails go out in the same language as the screens.
+
+#### Auth — `PUT /auth/me/email-alerts`
+`{ "email_alerts": false }` stops the weather, reminder, expiry-warning and weekly-summary e-mails; codes, password
+resets and order updates are always sent. Returns the user, whose `email_alerts` is `true` by default.
+
+#### Auth — `POST /auth/me/keep`
+
+Cancels a deletion during the 7 days. Returns the user.
 
 ---
 
@@ -992,6 +1143,7 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 | `POST` | `/api/admin/submit-feedback` | Submit feedback (any authenticated user — this is what the "Send Feedback" sidebar button calls) |
 | `GET` | `/api/admin/reports` | Platform stats: `{users:{total,land_owners,traders,suspended}, farms:{total}, marketplace:{total_listings,total_orders}, feedback:{open}}` |
 | `GET` | `/api/admin/harvest-forecast?district=` | Upcoming harvest dates derived from active cultivation sessions, optionally filtered by district |
+| `GET` | `/api/admin/jobs` | Scheduled jobs: last run, result, next run and whether the worker is running |
 | `GET` | `/api/admin/export/users.csv` | Download all users as CSV |
 | `GET` | `/api/admin/export/orders.csv` | Download all orders as CSV |
 | `GET` | `/api/admin/export/activity.csv` | Download activity log as CSV |
@@ -1075,7 +1227,7 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 ### v7.0 — Platform features, notifications, and admin tools
 
 - **Phone number field** added to user profiles; shown on marketplace listings and order detail cards.
-- **In-app notification system:** `notifications` DB table; bell icon with unread badge (polls every 30 seconds); mark-read and mark-all-read. Backend auto-creates notifications on purchase, confirmation, delivery, and completion events.
+- **In-app notification system:** `notifications` DB table; bell icon with unread badge (polled every 30 seconds at the time); mark-read and mark-all-read. Backend auto-creates notifications on purchase, confirmation, delivery, and completion events.
 - **Email notifications via SMTP:** order lifecycle events trigger emails when `EMAIL_ENABLED=true`; falls back to console logging in dev.
 - **Marketplace search & filters:** name search, min/max price, district filter — all applied server-side on the listings endpoint.
 - **PDF export:** `exportSessionPDF()` in `MyCultivations.jsx` uses `jsPDF` to generate a cultivation report for any active session client-side.
@@ -1143,6 +1295,21 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 - Removed two unused imports, stopped tracking the machine-specific `.claude/launch.json`, and corrected the Tailwind design note above.
 - The hosted Azure demo was switched off to save credit; the README notes it is paused.
 
+### v3.0.0 — Upgrade of the same app (2026-11 → 2026-12)
+
+The version numbers above (up to v10.0) were informal. From the upgrade on, releases follow
+[CHANGELOG.md](CHANGELOG.md), which calls the app as it stood before this work 2.0.0.
+
+- **Foundations:** Python 3.13 with uv, lint and layer rules, a start on TypeScript with generated API types, database
+  indexes and fewer queries.
+- **Security and privacy:** refresh token in an httpOnly cookie, Argon2, optional authenticator app for admins,
+  "download my data", account deletion with a 7-day wait, privacy page, report-only Content-Security-Policy.
+- **Jobs and live updates:** Redis and Celery for e-mail and scheduled alerts; a WebSocket instead of waiting for polls.
+- **Observability:** database health check, JSON logs, optional Sentry and Grafana Cloud.
+- **Quality:** browser tests for every role and page, coverage floors, Lighthouse, ZAP and load tests.
+
+Decisions are recorded in [docs/adr/](docs/adr/). The details are in the changelog.
+
 ---
 
 ## 10. Design Decisions
@@ -1155,9 +1322,9 @@ The ML service (`ml_service/app.py`) is stateless — it only needs the trained 
 
 Farms, crops, and cultivation sessions need proper relational integrity (a crop belongs to a farm; cultivation tasks cascade-delete with their session). PostgreSQL with SQLAlchemy and Alembic migrations is the standard choice for this shape of data.
 
-### Why JWT stored in localStorage?
+### Why the refresh token is a cookie and the access token is in memory
 
-Standard choice for a React SPA. The alternative (httpOnly cookies) requires same-origin or careful CORS+cookie configuration. The Vite proxy makes both services appear same-origin in development; for production, a reverse proxy (nginx) achieves the same. If XSS risk is a concern in production, switch to httpOnly cookies.
+A token in localStorage can be read by any script on the page. The long-lived refresh token is therefore an httpOnly cookie, rotated on every use so a copy is noticed, and the short-lived access token exists only in memory. See `docs/adr/0003`.
 
 ### Why no Redux or Zustand?
 

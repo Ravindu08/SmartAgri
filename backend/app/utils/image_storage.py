@@ -27,6 +27,11 @@ class InvalidImageError(ValueError):
     pass
 
 
+def is_stored_path(value: str) -> bool:
+    """A file of ours under /uploads/, not inline data and not a way out of the folder."""
+    return bool(_STORED_PATH_RE.fullmatch(value)) and not value.rsplit("/", 1)[1].startswith(".")
+
+
 def store_image(data_uri: Optional[str]) -> Optional[str]:
     """Persist a base64 image data URI to UPLOAD_DIR and return its /uploads/ URL.
 

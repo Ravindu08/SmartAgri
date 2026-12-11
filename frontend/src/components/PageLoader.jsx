@@ -20,7 +20,6 @@ export default function PageLoader() {
           animation: 'spin 0.7s linear infinite',
         }}
       />
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
     </div>
   );
 }

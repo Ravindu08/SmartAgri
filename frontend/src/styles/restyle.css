@@ -90,17 +90,6 @@
   border: 1px dashed color-mix(in srgb, var(--leaf) 45%, transparent);
 }
 
-@media (min-width: 1500px) {
-  .lo-dash {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    column-gap: 22px;
-    align-items: start;
-  }
-  .lo-dash > * { grid-column: 1 / -1; }
-  .lo-dash > .lo-dash__section--farms { grid-column: 1; }
-  .lo-dash > .lo-dash__section--cults { grid-column: 2; }
-}
 
 /* ── Land-owner list pages: farms, crops, cultivations ───────────────────── */
 .farm-page, .crop-page { padding: 1.1rem var(--page-gutter, 1.25rem) 2rem; }
@@ -116,7 +105,7 @@
 .farm-page .section__copy, .crop-page .section__copy { margin: 0; }
 
 .farm-grid, .crop-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 420px));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 .farm-card, .crop-card {
@@ -134,7 +123,10 @@
   background: color-mix(in srgb, var(--tone) 12%, var(--card));
   border-color: color-mix(in srgb, var(--tone) 35%, var(--border));
 }
-.farm-card__body, .crop-card__body { display: grid; gap: .6rem; }
+/* Cards in a row are equal height: keep the picture and name together, buttons at the bottom. */
+.farm-card, .crop-card { display: flex; flex-direction: column; }
+.farm-card__body, .crop-card__body { display: flex; flex-direction: column; flex: 1; gap: .6rem; }
+.farm-card__body > :last-child, .crop-card__body > :last-child { margin-top: auto; }
 
 .cult-crop-list {
   display: grid;
@@ -156,6 +148,7 @@
 
 /* ── Land-owner detail pages: farm and crop ──────────────────────────────── */
 .farm-detail-page, .crop-detail-page, .farm-form-page, .crop-form-page { padding: 1.1rem var(--page-gutter, 1.25rem) 2rem; }
+.lo-content .farm-detail-page, .lo-content .crop-detail-page { max-width: none; }
 .farm-detail-card, .crop-detail-card { border-top: 5px solid var(--leaf); overflow: hidden; }
 .farm-detail-header, .crop-detail-header {
   background: linear-gradient(120deg, color-mix(in srgb, var(--leaf) 18%, var(--card)), var(--card) 70%);
@@ -274,6 +267,7 @@
 /* ── Public Help page ───────────────────────────────────────────────────── */
 .phelp { max-width: var(--page-w); margin-inline: auto; padding: calc(var(--nav-h) + 1.2rem) var(--page-gutter) 2rem; }
 .phelp__head {
+  margin-bottom: 16px;
   padding: 20px 22px;
   border-radius: var(--radius-lg, 18px);
   border: 1px solid color-mix(in srgb, var(--leaf) 30%, var(--border));
@@ -296,6 +290,13 @@
 .phelp__card small { color: var(--muted); }
 .phelp__icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--leaf-soft); }
 .phelp__mail { overflow-wrap: anywhere; }
+.priv__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.priv__card { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border-radius: var(--radius-md, 14px); background: var(--surface-1); border: 1px solid var(--border); border-left: 4px solid var(--leaf); }
+.priv__card:nth-child(3n+2) { border-left-color: var(--sun); }
+.priv__card:nth-child(3n+3) { border-left-color: var(--water); }
+.priv__card div { min-width: 0; }
+.priv__card h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.priv__card p { margin: 0; color: var(--text); line-height: 1.55; overflow-wrap: anywhere; }
 .phelp__mail a { color: var(--text); font-weight: 700; }
 
 /* ── Room for the Help button, so it never covers the last line ─────────── */
@@ -342,3 +343,182 @@ h1.settings-user-name { margin: 0; line-height: 1.3; }
 .cult-status-badge.cult-status-badge.status-completed { color: var(--ink-blue); }
 .lo-topbar__profile-btn { position: relative; }
 :root:not([data-theme="dark"]) .tu-tag.tu-tone-amber { color: #7c3f00; }
+
+/* Admin Security page (authenticator app) */
+.mfa-page { display: grid; gap: 16px; padding: 28px; }
+.mfa-page__title { margin: 0; }
+.mfa-page__sub { margin: 0; color: var(--muted); }
+.mfa-card { display: grid; gap: 12px; }
+.mfa-card .settings-panel__title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mfa-card--codes { border-left: 4px solid var(--sun, #d97706); }
+.mfa-dot { width: 12px; height: 12px; border-radius: 50%; background: #b91c1c; flex: none; }
+.mfa-dot--on { background: #15803d; }
+.mfa-step { margin: 4px 0 0; font-size: 1.05rem; }
+.mfa-setup { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.mfa-qr { width: 200px; height: 200px; border-radius: 12px; border: 1px solid var(--line, #d1d5db); background: #fff; flex: none; }
+.mfa-key { overflow-wrap: anywhere; font-size: 1.05rem; letter-spacing: 0.08em; padding: 8px 12px; border-radius: 8px; background: var(--card-tint, rgba(0, 0, 0, 0.05)); min-width: 0; }
+.mfa-codes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.mfa-codes li { padding: 8px 12px; border-radius: 8px; background: var(--card-tint, rgba(0, 0, 0, 0.05)); }
+.mfa-codes code { font-size: 1.05rem; letter-spacing: 0.06em; }
+
+/* Account deletion waiting out its 7 days. */
+.deletion-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; padding: 12px 16px; border: 2px solid #d97706; border-radius: 12px; background: var(--card); color: var(--text); }
+.deletion-banner p { margin: 0; flex: 1 1 240px; min-width: 0; }
+/* The public header is fixed over the top of the page, so clear it. */
+main > .deletion-banner { max-width: var(--page-w); margin: calc(var(--nav-h) + 16px) auto 16px; width: calc(100% - 32px); }
+.lo-content > .deletion-banner { margin: 0 0 16px; max-width: none; width: auto; }
+
+/* The ghost button is made for dark backgrounds; dialogs are light in the light theme. */
+.modal-panel .button--ghost { color: var(--text); border-color: var(--muted); }
+/* Long Tamil dialog text must stay reachable on short phones. */
+.modal-panel { max-height: calc(100dvh - 24px); overflow-y: auto; }
+
+/* Settings uses the whole page: card and tabs on the left, the open tab beside them. */
+.settings-page { max-width: var(--page-w); width: 100%; margin-inline: auto; }
+@media (min-width: 1200px) {
+  .settings-page { display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .settings-page .settings-user-card { grid-column: 1; grid-row: 1; flex-direction: column; text-align: center; padding: 28px 20px; }
+  .settings-page .settings-user-card > div { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .settings-page .settings-tabs { grid-column: 1; grid-row: 2; flex-direction: column; }
+  .settings-page .settings-tab { text-align: left; padding: 12px 14px; }
+  .settings-page .settings-panel { grid-column: 2; grid-row: 1 / span 3; }
+  .settings-page .settings-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+  .settings-page .settings-panel:has(.settings-danger-zone) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start; }
+  .settings-page .settings-panel:has(.settings-danger-zone) > * { grid-column: 1 / -1; }
+  .settings-page .settings-panel:has(.settings-danger-zone) > .settings-info-block { grid-column: 1; display: flex; flex-direction: column; margin-bottom: 16px; }
+  .settings-page .settings-panel:has(.settings-danger-zone) > .settings-data-box { grid-column: 2; }
+  .settings-page .settings-info-block > .settings-info-row { flex: 1; }
+}
+@media (min-width: 1200px) {
+  .settings-page .settings-form:has(#current_password) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+}
+
+/* Trader history: five columns on wide screens, a small card per order on phones. */
+.th-row { display: grid; grid-template-columns: 2fr repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center; padding: 14px 20px; }
+.th-row > * { min-width: 0; overflow-wrap: break-word; }
+.th-row--head { padding-block: 12px; background: var(--surface-1); color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+@media (max-width: 700px) {
+  .th-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; padding: 14px; }
+  .th-row--head { display: none; }
+  .th-row__name { grid-column: 1 / -1; }
+  .th-row > [data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-weight: 400; font-size: 13px; }
+}
+
+/* Admin Add User: two columns of fields on wide screens. */
+.adm-create { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px 24px; align-items: start; }
+.adm-create__wide, .adm-create__actions { grid-column: 1 / -1; }
+.adm-create__actions { display: flex; gap: 10px; margin-top: 8px; }
+
+/* Admin CSV import: the three steps side by side, preview and result below them. */
+.adm-import { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 20px; align-content: start; padding: 28px; }
+@media (min-width: 1100px) { .adm-import { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.adm-import > button:first-child, .adm-import > h1 { grid-column: 1 / -1; justify-self: start; }
+.adm-import > .adm-import-rejected, .adm-import > .adm-import__preview { grid-column: 1 / -1; order: 1; }
+.adm-import > .adm-import__result { grid-column: 1 / -1; order: 2; }
+
+/* Admin dashboard: eight counts in two full rows, two per row on phones. */
+.adm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .adm-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .adm-stats { gap: 10px; }
+  .adm-stats > * { min-width: 0; gap: 8px !important; padding: 12px !important; }
+}
+/* Tamil words do not fit two to a row on a narrow phone. */
+@media (max-width: 479px) { .adm-stats:lang(ta) { grid-template-columns: minmax(0, 1fr); } }
+
+/* Admin Security: text beside the button, and the two set-up steps side by side. */
+@media (min-width: 1000px) {
+  .mfa-card > .settings-panel__sub + .settings-actions { justify-self: start; }
+  .mfa-columns.settings-form { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; align-items: start; }
+}
+.mfa-column { display: grid; gap: 12px; align-content: start; min-width: 0; }
+
+/* Marketplace orders: as many cards across as fit. */
+.mkt-orders { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 12px; }
+
+/* Farm and crop forms: three fields across, so their text is not cut off. */
+.farm-form__grid, .crop-form__grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.crop-picker__list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+@media (max-width: 480px) {
+  .crop-picker__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .crop-picker__item-name { white-space: normal; overflow-wrap: anywhere; }
+  .crop-picker__item.crop-picker__item { gap: 4px; padding: 8px 6px; font-size: 0.8rem; }
+}
+
+/* About: five modules as three and then two, with no card left alone. */
+@media (min-width: 1100px) {
+  .about-page .about-modules { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .about-page .about-module-card { grid-column: span 2; }
+  .about-page .about-module-card:nth-last-child(-n+2) { grid-column: span 3; }
+}
+
+/* The status pill is made for card pictures; in the page heading it sits beside the name. */
+.crop-detail-header .crop-card__status-badge { position: static; align-self: flex-start; }
+@media (max-width: 640px) {
+  .farm-detail-header, .crop-detail-header { align-items: flex-start; }
+}
+.phelp__grid + p { margin-top: 14px; }
+
+/* Long Sinhala and Tamil words: top bar, listing button, admin tables, phone placeholders */
+.lo-topbar { column-gap: 10px; }
+.lo-topbar__title { min-width: 0; }
+button.market-ask { justify-content: center; padding-inline: 8px; line-height: 1.3; text-align: center; }
+button.market-ask svg { flex-shrink: 0; }
+@media (min-width: 901px) and (max-width: 1535px) {
+  .lo-shell--admin table :is(th, td) { padding-inline: 8px !important; font-size: 14px !important; white-space: normal !important; }
+  .lo-shell--admin table th { letter-spacing: 0 !important; }
+  .lo-shell--admin table td div { flex-wrap: wrap; }
+  .lo-shell--admin table td.adm-date { white-space: nowrap !important; }
+}
+@media (max-width: 480px) {
+  /* The labels above already say what these two fields are for */
+  .change-pw input[name='current']::placeholder,
+  .change-pw input[name='confirm']::placeholder { color: transparent; }
+  .change-pw input[name='password']::placeholder { font-size: 14px; }
+}
+
+/* Settings: the e-mail switch. The input rules above are for text boxes. */
+.settings-field label.settings-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.settings-field label.settings-switch input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+/* Admin: scheduled jobs. A table on wide screens, one card per job on phones. */
+.adm-jobs { padding: 28px; }
+.adm-jobs__title { margin: 0 0 6px; font-size: 24px; color: var(--text); }
+.adm-jobs__sub { margin: 0 0 14px; color: var(--muted); }
+.adm-jobs__error { color: var(--muted); }
+.adm-jobs__worker { margin: 0 0 18px; font-weight: 600; }
+.adm-jobs__worker--on { color: var(--ink-green); }
+.adm-jobs__worker--off { color: var(--ink-red); }
+.adm-jobs__card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 6px 16px; }
+.adm-jobs__table { width: 100%; border-collapse: collapse; }
+.adm-jobs__table :is(th, td) { padding: 14px 12px; text-align: left; vertical-align: top; color: var(--text); }
+.adm-jobs__table tbody tr { border-top: 1px solid var(--border); }
+.adm-jobs__name, .adm-jobs__about, .adm-jobs__count { display: block; }
+.adm-jobs__name { font-weight: 700; }
+.adm-jobs__about, .adm-jobs__count { margin-top: 4px; font-size: 14px; font-weight: 400; color: var(--muted); }
+.adm-jobs__badge { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; background: var(--border); color: var(--text); }
+.adm-jobs__badge--ok { background: #2d6a4f18; color: var(--ink-green); }
+.adm-jobs__badge--failed, .adm-jobs__badge--unfinished { background: #e5393518; color: var(--ink-red); }
+.adm-jobs__badge--running { background: #f57c0018; color: var(--ink-amber); }
+@media (max-width: 760px) {
+  .adm-jobs { padding: 16px; }
+  .adm-jobs__table, .adm-jobs__table tbody, .adm-jobs__table tr, .adm-jobs__table tbody :is(th, td) { display: block; }
+  .adm-jobs__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .adm-jobs__table tbody tr { padding: 12px 0; }
+  .adm-jobs__table tbody tr:first-child { border-top: 0; }
+  .adm-jobs__table tbody :is(th, td) { padding: 4px 0 !important; overflow-wrap: anywhere; }
+  .adm-jobs__table td::before { content: attr(data-label) ': '; color: var(--muted); }
+}

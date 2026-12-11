@@ -1,3 +1,4 @@
+import DeletionBanner from './DeletionBanner';
 import { useEffect, useRef, useState } from 'react';
 import useDialogDismiss from '../hooks/useDialogDismiss';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
@@ -7,7 +8,7 @@ import ErrorBoundary from './ErrorBoundary';
 import { useApp } from '../context/AppContext';
 import {
   getAuthSession,
-  clearAuthSession,
+  logout,
   getActiveRole,
   isDualRole,
   submitFeedback,
@@ -16,7 +17,10 @@ import {
   markAllNotificationsRead,
 } from '../services/api';
 import { relativeTime } from '../utils/relativeTime';
-import { notificationTitle, notificationBody, uiWord } from '../utils/labels';
+import { alertIcon, notificationTitle, notificationBody, uiWord } from '../utils/labels';
+import { useLiveEvents, useLivePoll } from '../hooks/useLive';
+import { ORDER_EVENTS } from '../services/live';
+import { mutate } from 'swr';
 
 const TR_LAYOUT_T = {
   en: {
@@ -314,6 +318,10 @@ export default function TraderLayout() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
+  const loadNotifsRef = useRef(null);
+  const notifPollMs = useLivePoll(30000);
+  useLiveEvents(['notification.created'], () => loadNotifsRef.current?.(), Boolean(user?.id));
+
   useEffect(() => {
     if (!user?.id) return;
     const load = () => {
@@ -333,7 +341,7 @@ export default function TraderLayout() {
                         ? '🚚'
                         : n.type === 'order_completed'
                           ? '🎉'
-                          : '🔔',
+                          : alertIcon(n.type),
                 title: n.title,
                 body: n.body || '',
                 link: n.link || null,
@@ -346,10 +354,14 @@ export default function TraderLayout() {
         })
         .catch(() => {});
     };
+    loadNotifsRef.current = load;
     load();
-    const iv = setInterval(load, 30000);
+    const iv = setInterval(load, notifPollMs);
     return () => clearInterval(iv);
-  }, [user?.id]);
+  }, [user?.id, notifPollMs]);
+
+  // The trader pages share one order list; this keeps it current on all of them.
+  useLiveEvents(ORDER_EVENTS, () => mutate('/api/marketplace/orders'), Boolean(user?.id));
 
   const dismissTraderNotif = (id) => {
     markNotificationRead(id).catch(() => {});
@@ -383,7 +395,7 @@ export default function TraderLayout() {
   if (getActiveRole() !== 'Trader') return <Navigate to="/role-select" replace />;
 
   const handleLogout = () => {
-    clearAuthSession();
+    logout();
     navigate('/login');
   };
 
@@ -691,6 +703,7 @@ export default function TraderLayout() {
           </div>
         </div>
         <main className="lo-content">
+          <DeletionBanner />
           <div key={location.pathname} className="page-transition">
             <ErrorBoundary resetKey={location.pathname}>
               <Outlet />

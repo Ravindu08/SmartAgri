@@ -1,4 +1,5 @@
 import { Component } from 'react';
+import { reportError } from '../services/errorReporting';
 
 // Catches render/lifecycle errors in the page beneath a layout so a bug on
 // one page doesn't take down the sidebar/nav shell around it. Must stay a
@@ -13,6 +14,7 @@ export default class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('Page crashed:', error, info.componentStack);
+    reportError(error);
   }
 
   componentDidUpdate(prevProps) {

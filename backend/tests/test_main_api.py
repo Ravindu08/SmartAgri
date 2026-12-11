@@ -10,6 +10,7 @@ from app.core.deps import get_db
 from app.core.security import create_access_token, hash_password
 from app.main import app
 from app.models.user import User, UserRole
+from tests.auth_helpers import COOKIE, refresh, with_cookie
 from tests.db import TestingSessionLocal
 
 
@@ -88,7 +89,7 @@ def test_register_and_login():
     assert r2.status_code == 200
     body = r2.json()
     assert "access_token" in body
-    assert "refresh_token" in body
+    assert "refresh_token" not in body
     assert body["token_type"] == "bearer"
 
 
@@ -138,13 +139,14 @@ def test_refresh_token():
         },
     )
     assert login.status_code == 200
-    refresh_tok = login.json()["refresh_token"]
+    session = with_cookie(login)
+    assert "refresh_token" not in session  # the refresh token never reaches page scripts
 
-    r = client.post("/auth/refresh", json={"refresh_token": refresh_tok})
+    r = refresh(client, session)
     assert r.status_code == 200
-    body = r.json()
-    assert "access_token" in body
-    assert "refresh_token" in body
+    assert "access_token" in r.json()
+    assert "refresh_token" not in r.json()
+    assert r.cookies.get(COOKIE) not in (None, session["refresh_cookie"])  # rotated
 
 
 def test_rate_limit_login():

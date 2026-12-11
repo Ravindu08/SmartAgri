@@ -13,6 +13,7 @@ from app.core.limiter import limiter
 from app.core.security import hash_password
 from app.main import app
 from app.models.user import User, UserRole
+from tests.auth_helpers import refresh, with_cookie
 from tests.db import TestingSessionLocal
 
 SHARED = "Shared-Import-1!"
@@ -72,7 +73,7 @@ def _user(email: str) -> User:
 def _login(email: str, password: str = SHARED) -> dict:
     r = client.post("/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200, r.text
-    return r.json()
+    return with_cookie(r)
 
 
 @pytest.fixture(scope="module")
@@ -119,10 +120,7 @@ def test_imported_user_is_held_until_the_password_is_changed(admin):
     assert r.status_code == 403
     assert client.get("/auth/me", headers=_h(token)).status_code == 200
     # Refreshing still works, so an expired access token cannot lock them out.
-    assert (
-        client.post("/auth/refresh", json={"refresh_token": session["refresh_token"]}).status_code
-        == 200
-    )
+    assert refresh(client, session).status_code == 200
 
     # The shared password cannot be "changed" to itself.
     r = client.put(

@@ -3,6 +3,7 @@
  * Reads lang/weather from AppContext and passes them as props to Part 1 ML pages
  * via the Outlet context.
  */
+import DeletionBanner from './DeletionBanner';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import Navbar from './Navbar';
 import Footer from './Footer';
@@ -31,6 +32,7 @@ export default function AppLayout() {
     <>
       <Navbar />
       <main>
+        <DeletionBanner />
         <div key={location.pathname} className="page-transition">
           <ErrorBoundary resetKey={location.pathname}>
             <Outlet context={{ lang, setLang, weather, setWeather, setPage }} />

@@ -92,6 +92,16 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
+      # The cache and rate-limit tests need a real Redis.
+      redis:
+        image: redis:8.12.2-alpine3.23
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
       - uses: actions/checkout@v4
@@ -124,9 +134,18 @@ jobs:
         env:
           DATABASE_URL: sqlite:///./test_smartagri.db
           TEST_DATABASE_URL: postgresql://postgres:ci-test-postgres-password@localhost:5432/smartagri_test
+          TEST_REDIS_URL: redis://127.0.0.1:6379/15
           SECRET_KEY: ci-test-secret-key-for-github-actions!!
           EMAIL_ENABLED: "false"
           FAIL_ON_SKIP: "1"
+
+      # A floor for each service, so tests lost in one are not hidden by the other.
+      # Set just under what the tests reached when the gate was added; raise, never lower.
+      - name: Coverage floor
+        run: |
+          uv run --no-sync coverage report --include="app/*" --fail-under=89
+          uv run --no-sync coverage report --include="ml_service/*" --fail-under=84
+        working-directory: backend
 
   frontend-build:
     name: Frontend build (Node)
@@ -172,6 +191,13 @@ jobs:
       - name: Make a throwaway admin password
         run: echo "ADMIN_PASSWORD=ci-$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
+      # The .pkl files are git-ignored; without them the ML image has no model.
+      - name: Download the trained model
+        run: gh release download "$MODEL_RELEASE" --dir backend/ai_models/training/models --pattern "*.pkl" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODEL_RELEASE: model-v1
+
       - name: Build and start the stack
         run: docker compose up -d --build
 
@@ -206,6 +232,33 @@ jobs:
           name: playwright-report
           path: frontend/playwright-report
           retention-days: 7
+
+      # Written by the last browser test; speed scores are only recorded.
+      - name: Lighthouse scores
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-scores
+          path: frontend/test-results/lighthouse/scores.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+      # Passive scan of what a visitor gets from nginx, without signing in.
+      # Rules we have judged are in .github/zap-rules.conf.
+      - name: ZAP baseline scan
+        run: bash .github/scripts/zap.sh
+        timeout-minutes: 20
+
+      - name: ZAP report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-report
+          path: |
+            zap-report/report.html
+            zap-report/report.json
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Container logs
         if: failure()

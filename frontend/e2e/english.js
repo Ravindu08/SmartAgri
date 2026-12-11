@@ -43,7 +43,7 @@ const KEPT = new Set([
   'Open-Meteo',
   'Tailwind CSS',
   'SQLAlchemy',
-  'SmartAgri Web v1.0',
+  'SmartAgri Web v3.0',
   'Open-Meteo (open-meteo.com)',
   'FastAPI + Scikit-learn',
 ]);

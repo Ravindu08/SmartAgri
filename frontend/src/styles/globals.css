@@ -93,7 +93,7 @@
   --grad-primary: linear-gradient(135deg, #073A18 0%, #0F5A2A 50%, #2E7D32 100%);
   --grad-hero:
     linear-gradient(rgba(2, 6, 23, 0.75), rgba(0, 0, 0, 0.75)),
-    url('/src/assets/about-bg.png') center/cover no-repeat;
+    url('/src/assets/about-bg.webp') center/cover no-repeat;
   --grad-farm-hero: linear-gradient(160deg, rgba(7, 58, 24, 0.93) 0%, rgba(15, 90, 42, 0.88) 55%, rgba(25, 77, 41, 0.84) 100%);
   --grad-card: linear-gradient(145deg, #FAF4DE 0%, #F1E8C6 100%);
   --grad-yellow: linear-gradient(135deg, #FBC02D, #F9A825);

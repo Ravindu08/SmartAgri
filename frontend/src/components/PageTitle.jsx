@@ -20,6 +20,7 @@ const TITLES = [
   ['/yield-price', 'Yield & Price'],
   ['/about', 'About'],
   ['/contact', 'Contact'],
+  ['/privacy', 'Privacy'],
   ['/landowner/dashboard', 'Dashboard'],
   ['/landowner/farms/add', 'Add Farm'],
   ['/landowner/farms/edit', 'Edit Farm'],
@@ -46,6 +47,8 @@ const TITLES = [
   ['/admin/feedback', 'Feedback'],
   ['/admin/reports', 'Reports'],
   ['/admin/harvest-forecast', 'Harvest Forecast'],
+  ['/admin/jobs', 'Scheduled Jobs'],
+  ['/admin/security', 'Security'],
 ].sort((a, b) => b[0].length - a[0].length);
 
 export function titleFor(pathname) {

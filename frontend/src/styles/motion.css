@@ -174,6 +174,11 @@ html {
   translate: 4px 0;
 }
 
+/* the 4 px nudge must not give the sidebar a sideways scrollbar */
+.lo-sidebar {
+  overflow-x: hidden;
+}
+
 .lo-sidebar__link-icon {
   display: inline-block;
   transition: scale 0.25s var(--fx-ease-spring), rotate 0.25s var(--fx-ease-spring);

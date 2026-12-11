@@ -62,6 +62,27 @@ def get_listing_for_owner(
     ).scalar_one_or_none()
 
 
+def visible_listings():
+    """What the marketplace offers: active listings of sellers who can answer."""
+    # A suspended seller cannot answer requests, so their listings are not offered.
+    return (
+        select(MarketplaceListing)
+        .join(User, User.id == MarketplaceListing.owner_id)
+        .where(
+            MarketplaceListing.status == MarketplaceListingStatus.ACTIVE,
+            User.is_suspended.is_(False),
+            User.deletion_requested_at.is_(None),
+        )
+    )
+
+
+def orders_link(order: MarketplaceOrder, user_id: int) -> str:
+    """Where a notification about this order should take the given party."""
+    if user_id == order.buyer_id:
+        return "/trader/orders" if order.listing_type == "crop" else "/marketplace?tab=purchases"
+    return "/marketplace?tab=incoming"
+
+
 def list_active_listings(
     db: Session,
     *,
@@ -71,15 +92,7 @@ def list_active_listings(
     max_price: Optional[float] = None,
     district: Optional[str] = None,
 ) -> list[MarketplaceListing]:
-    # A suspended seller cannot answer requests, so their listings are not offered.
-    q = (
-        select(MarketplaceListing)
-        .join(User, User.id == MarketplaceListing.owner_id)
-        .where(
-            MarketplaceListing.status == MarketplaceListingStatus.ACTIVE,
-            User.is_suspended.is_(False),
-        )
-    )
+    q = visible_listings()
     if search:
         q = q.where(MarketplaceListing.crop_name.ilike(f"%{search}%"))
     if crop_type:
@@ -153,6 +166,23 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         listing.owner is not None and listing.owner.is_suspended
     ):
         raise ValueError("Listing is not available")
+    # Shared lock on both accounts: a deletion being asked for or carried out at
+    # this moment finishes first, and is seen here.
+    parties = {
+        user.id: user
+        for user in db.execute(
+            select(User)
+            .where(User.id.in_([buyer_id, listing.owner_id]))
+            .order_by(User.id)
+            .with_for_update(read=True)
+            .execution_options(populate_existing=True)
+        ).scalars()
+    }
+    buyer, seller = parties.get(buyer_id), parties.get(listing.owner_id)
+    if seller is None or seller.deletion_requested_at or seller.deleted_at:
+        raise ValueError("Listing is not available")
+    if buyer is None or buyer.deletion_requested_at or buyer.deleted_at:
+        raise ValueError("You cannot order while your account is set to be deleted")
     if order_in.requested_quantity > listing.quantity:
         raise ValueError(
             f"Requested quantity exceeds available stock ({listing.quantity} {listing.unit} left)"
@@ -210,6 +240,10 @@ def restore_order_stock(db: Session, order: MarketplaceOrder) -> None:
     listing = order.listing
     if listing is None:
         return
+    # Re-read under a row lock: a new order may have changed the quantity since
+    # the listing was loaded. The flush keeps changes this transaction has made.
+    db.flush()
+    db.refresh(listing, with_for_update={"of": MarketplaceListing})
     listing.quantity += order.requested_quantity
     if listing.status == MarketplaceListingStatus.SOLD:
         listing.status = MarketplaceListingStatus.ACTIVE
@@ -219,32 +253,39 @@ def restore_order_stock(db: Session, order: MarketplaceOrder) -> None:
 PENDING_ORDER_MAX_AGE_DAYS = 7
 
 
-def expire_stale_pending_orders(db: Session) -> None:
-    """A Pending order left untouched for too long locks the seller's stock
-    indefinitely if the buyer never follows up. Rather than running a
-    scheduler, lazily auto-cancel stale ones (restoring stock) whenever
-    orders are listed - cheap and self-healing since it runs on every read."""
+def expire_stale_pending_orders(db: Session) -> int:
+    """Cancel Pending orders nobody has touched for a week, and free their stock.
+
+    Runs hourly in the worker (app/tasks/orders.py) and, for servers without one,
+    whenever a user lists their orders. Each order is locked and checked again
+    before it is cancelled, so two runs at once cannot restore stock twice, and
+    an order the seller is confirming right now is left alone. Returns how many
+    were cancelled.
+    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=PENDING_ORDER_MAX_AGE_DAYS)
     stale = (
-        db.execute(
-            select(MarketplaceOrder).where(
-                MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
-                MarketplaceOrder.created_at < cutoff,
-            )
-        )
-        .scalars()
-        .all()
+        MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
+        MarketplaceOrder.created_at < cutoff,
     )
-    if not stale:
-        return
-    for order in stale:
+    stale_ids = db.execute(select(MarketplaceOrder.id).where(*stale)).scalars().all()
+    expired = 0
+    for order_id in stale_ids:
+        order = db.execute(
+            select(MarketplaceOrder)
+            .where(MarketplaceOrder.id == order_id, *stale)
+            .with_for_update(of=MarketplaceOrder, skip_locked=True)
+            .execution_options(populate_existing=True)
+        ).scalar_one_or_none()
+        if order is None:  # someone else is changing it, or already has
+            continue
         order.status = MarketplaceOrderStatus.CANCELLED
         order.seller_note = (
             (order.seller_note + " ") if order.seller_note else ""
         ) + f"[Auto-cancelled: no response within {PENDING_ORDER_MAX_AGE_DAYS} days]"
         restore_order_stock(db, order)
-        db.add(order)
-    db.commit()
+        db.commit()  # one order at a time: short locks, and one failure stops only itself
+        expired += 1
+    return expired
 
 
 def list_orders_for_user(db: Session, user_id: int) -> list[MarketplaceOrder]:
