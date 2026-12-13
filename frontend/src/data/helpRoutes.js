@@ -52,7 +52,6 @@ export const HELP_ROUTES = {
   '/admin/reports': 'none',
   '/admin/harvest-forecast': 'none',
   '/admin/jobs': 'none',
-  '/admin/security': 'none',
 };
 
 export const HELP_LABEL = { en: 'Need Help', si: 'උදව් අවශ්‍යද?', ta: 'உதவி வேண்டுமா?' };

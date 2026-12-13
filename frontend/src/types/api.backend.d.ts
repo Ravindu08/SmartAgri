@@ -818,26 +818,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/login/mfa": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Login With Code
-         * @description Step two for an admin with an authenticator app: a 6-digit code or a recovery code.
-         */
-        post: operations["login_with_code_auth_login_mfa_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/auth/logout": {
         parameters: {
             query?: never;
@@ -965,74 +945,6 @@ export interface paths {
         /** Change Password */
         put: operations["change_password_auth_me_password_put"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/mfa": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Mfa Status */
-        get: operations["mfa_status_auth_mfa_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/mfa/disable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mfa Disable */
-        post: operations["mfa_disable_auth_mfa_disable_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/mfa/enable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mfa Enable */
-        post: operations["mfa_enable_auth_mfa_enable_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/mfa/setup": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mfa Setup */
-        post: operations["mfa_setup_auth_mfa_setup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1810,58 +1722,6 @@ export interface components {
             /** Seller Note */
             seller_note?: string | null;
             status: components["schemas"]["MarketplaceOrderStatus"];
-        };
-        /**
-         * MfaChallenge
-         * @description Login step one for an admin with an authenticator app: the password was right,
-         *     now a code is needed. No access token and no cookie are issued yet.
-         */
-        MfaChallenge: {
-            /**
-             * Mfa Required
-             * @default true
-             */
-            mfa_required: boolean;
-            /** Mfa Token */
-            mfa_token: string;
-        };
-        /** MfaCode */
-        MfaCode: {
-            /** Code */
-            code: string;
-        };
-        /** MfaDisable */
-        MfaDisable: {
-            /** Code */
-            code: string;
-            /** Password */
-            password: string;
-        };
-        /** MfaEnabled */
-        MfaEnabled: {
-            /** Recovery Codes */
-            recovery_codes: string[];
-        };
-        /** MfaLoginRequest */
-        MfaLoginRequest: {
-            /** Code */
-            code: string;
-            /** Mfa Token */
-            mfa_token: string;
-        };
-        /** MfaSetup */
-        MfaSetup: {
-            /** Otpauth Uri */
-            otpauth_uri: string;
-            /** Secret */
-            secret: string;
-        };
-        /** MfaStatus */
-        MfaStatus: {
-            /** Enabled */
-            enabled: boolean;
-            /** Recovery Codes Left */
-            recovery_codes_left: number;
         };
         /** NegotiationMessageRead */
         NegotiationMessageRead: {
@@ -3960,39 +3820,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AuthResponse"] | components["schemas"]["MfaChallenge"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    login_with_code_auth_login_mfa_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaLoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
                     "application/json": components["schemas"]["AuthResponse"];
                 };
             };
@@ -4233,110 +4060,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mfa_status_auth_mfa_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MfaStatus"];
-                };
-            };
-        };
-    };
-    mfa_disable_auth_mfa_disable_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaDisable"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mfa_enable_auth_mfa_enable_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MfaCode"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MfaEnabled"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    mfa_setup_auth_mfa_setup_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MfaSetup"];
                 };
             };
         };

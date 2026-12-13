@@ -1,6 +1,6 @@
 # 0004 Authenticator app (TOTP) for admin accounts
 
-- **Status:** accepted
+- **Status:** superseded by [0007](0007-no-second-sign-in-step.md)
 - **Date:** 2026-12-09
 - **Phase:** 1b
 

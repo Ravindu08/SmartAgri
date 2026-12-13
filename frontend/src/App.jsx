@@ -77,7 +77,6 @@ const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'));
 const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
 const AdminReports = lazy(() => import('./pages/admin/AdminReports'));
 const AdminHarvestForecast = lazy(() => import('./pages/admin/AdminHarvestForecast'));
-const AdminSecurity = lazy(() => import('./pages/admin/AdminSecurity'));
 const AdminJobs = lazy(() => import('./pages/admin/AdminJobs'));
 
 import LanguageSync from './components/LanguageSync';
@@ -364,7 +363,6 @@ function AppRoutes() {
         <Route path="reports" element={<AdminReports />} />
         <Route path="harvest-forecast" element={<AdminHarvestForecast />} />
         <Route path="jobs" element={<AdminJobs />} />
-        <Route path="security" element={<AdminSecurity />} />
       </Route>
     </Routes>
   );

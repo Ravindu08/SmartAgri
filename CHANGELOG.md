@@ -4,6 +4,10 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Removed
+- The admin authenticator-app sign-in built earlier in this version (`docs/adr/0007`). Admins sign in with the
+  password alone. Migration `y5z6a7b8c9d0` drops its two tables; `pyotp`, `cryptography` and `qrcode` are gone.
+
 ### Documentation
 - The team's approval letter, proposal and presentation are no longer part of the repository.
 - README: architecture diagram and sections on background jobs, live updates, monitoring and infrastructure; DOCS.md
@@ -94,11 +98,6 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
   on `localhost`, not `127.0.0.1`.
 
 ### Added
-- Admin authenticator app (`docs/adr/0004`): an admin can turn on a 6-digit code from an authenticator app under
-  Admin > Security, with ten single-use recovery codes. Sign-in then takes two steps (`POST /auth/login` returns
-  `mfa_required`, `POST /auth/login/mfa` finishes it). It is opt-in per admin, so nothing changes until an admin enrols.
-  New tables `admin_mfa` and `admin_recovery_codes` (migration `t0u1v2w3x4y5`), new packages `pyotp` and
-  `cryptography`, and `qrcode` in the frontend. A lost phone: `python scripts/reset_admin_mfa.py <email>` in `backend`.
 - Database fixes: indexes on the four foreign keys that had none (migration `r8s9t0u1v2w3`), explicit connection-pool
   settings (`DB_POOL_*` env vars), gzip for text responses in nginx, and `scripts/move_photos_to_files.py` (dry run by
   default) to move old base64 photos into `/uploads` files.

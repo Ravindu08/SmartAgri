@@ -9,9 +9,6 @@ type Schemas = components['schemas'];
 export type User = Schemas['UserRead'];
 export type UserRole = Schemas['UserRole'];
 export type AuthResponse = Schemas['AuthResponse'];
-export type MfaChallenge = Schemas['MfaChallenge'];
-export type MfaStatus = Schemas['MfaStatus'];
-export type MfaSetup = Schemas['MfaSetup'];
 export type RegisterResponse = Schemas['RegisterResponse'];
 export type PasswordChangeResponse = Schemas['PasswordChangeResponse'];
 export type Notification = Schemas['NotificationRead'];
@@ -304,43 +301,10 @@ export function registerUser(payload: UserRegisterPayload) {
   });
 }
 
-// An admin with an authenticator app gets a challenge first (no token, no cookie yet) and
-// finishes with loginWithCode().
 export function loginUser(payload: UserLoginPayload) {
-  return request<AuthResponse | MfaChallenge>('/auth/login', {
+  return request<AuthResponse>('/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
-  });
-}
-
-export function isMfaChallenge(response: AuthResponse | MfaChallenge): response is MfaChallenge {
-  return 'mfa_required' in response && response.mfa_required === true;
-}
-
-export function loginWithCode(mfa_token: string, code: string) {
-  return request<AuthResponse>('/auth/login/mfa', {
-    method: 'POST',
-    body: JSON.stringify({ mfa_token, code }),
-  });
-}
-
-// ── Admin authenticator app ──
-export function fetchMfaStatus() {
-  return request<MfaStatus>('/auth/mfa');
-}
-export function startMfaSetup() {
-  return request<MfaSetup>('/auth/mfa/setup', { method: 'POST' });
-}
-export function enableMfa(code: string) {
-  return request<{ recovery_codes: string[] }>('/auth/mfa/enable', {
-    method: 'POST',
-    body: JSON.stringify({ code }),
-  });
-}
-export function disableMfa(password: string, code: string) {
-  return request<EmptyResponse>('/auth/mfa/disable', {
-    method: 'POST',
-    body: JSON.stringify({ password, code }),
   });
 }
 

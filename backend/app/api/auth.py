@@ -10,7 +10,6 @@ from app.core.deps import (
     get_authenticated_user,
     get_current_user,
     get_db,
-    require_admin,
     require_csrf,
 )
 from app.core.limiter import limiter, scaled
@@ -18,13 +17,6 @@ from app.core.security import hash_password, new_access_token, verify_password
 from app.models.user import User, UserRole
 from app.schemas.auth import (
     AuthResponse,
-    MfaChallenge,
-    MfaCode,
-    MfaDisable,
-    MfaEnabled,
-    MfaLoginRequest,
-    MfaSetup,
-    MfaStatus,
     UserLogin,
     UserRegister,
 )
@@ -35,7 +27,7 @@ from app.schemas.user import (
     UserRead,
     UserUpdate,
 )
-from app.services import account_deletion, data_export, mfa, refresh_tokens
+from app.services import account_deletion, data_export, refresh_tokens
 from app.services.auth import (
     authenticate_user,
     create_user,
@@ -210,11 +202,11 @@ def _finish_login(db: Session, response: Response, user: User) -> AuthResponse:
     )
 
 
-@router.post("/login", response_model=AuthResponse | MfaChallenge)
+@router.post("/login", response_model=AuthResponse)
 @limiter.limit(scaled("10/minute"))
 def login_user(
     request: Request, response: Response, payload: UserLogin, db: Session = Depends(get_db)
-) -> AuthResponse | MfaChallenge:
+) -> AuthResponse:
     account_deletion.purge_if_no_worker(db)
     user = authenticate_user(db, payload.email, payload.password)
     if user is None:
@@ -236,77 +228,7 @@ def login_user(
             detail="Your account has been suspended. Please contact support.",
         )
 
-    if mfa.is_enabled(db, user.id):
-        return MfaChallenge(mfa_token=mfa.create_pending_token(user))
     return _finish_login(db, response, user)
-
-
-@router.post("/login/mfa", response_model=AuthResponse)
-@limiter.limit(scaled("10/minute"))
-def login_with_code(
-    request: Request, response: Response, payload: MfaLoginRequest, db: Session = Depends(get_db)
-) -> AuthResponse:
-    """Step two for an admin with an authenticator app: a 6-digit code or a recovery code."""
-    try:
-        user = mfa.user_from_pending_token(db, payload.mfa_token)
-        mfa.verify_sign_in(db, user, payload.code)
-    except mfa.MfaError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid code or expired sign-in"
-        ) from exc
-    return _finish_login(db, response, user)
-
-
-# ── Admin authenticator app (TOTP) ───────────────────────────────────────────
-
-
-@router.get("/mfa", response_model=MfaStatus)
-def mfa_status(admin: User = Depends(require_admin), db: Session = Depends(get_db)) -> MfaStatus:
-    return MfaStatus(
-        enabled=mfa.is_enabled(db, admin.id),
-        recovery_codes_left=mfa.recovery_codes_left(db, admin.id),
-    )
-
-
-@router.post("/mfa/setup", response_model=MfaSetup)
-@limiter.limit(scaled("10/minute"))
-def mfa_setup(
-    request: Request, admin: User = Depends(require_admin), db: Session = Depends(get_db)
-) -> MfaSetup:
-    if mfa.is_enabled(db, admin.id):
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Already enabled")
-    secret, uri = mfa.begin_setup(db, admin)
-    return MfaSetup(secret=secret, otpauth_uri=uri)
-
-
-@router.post("/mfa/enable", response_model=MfaEnabled)
-@limiter.limit(scaled("10/minute"))
-def mfa_enable(
-    request: Request,
-    payload: MfaCode,
-    admin: User = Depends(require_admin),
-    db: Session = Depends(get_db),
-) -> MfaEnabled:
-    try:
-        return MfaEnabled(recovery_codes=mfa.finish_setup(db, admin, payload.code))
-    except mfa.MfaError as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid code") from exc
-
-
-@router.post("/mfa/disable", status_code=status.HTTP_204_NO_CONTENT)
-@limiter.limit(scaled("10/minute"))
-def mfa_disable(
-    request: Request,
-    payload: MfaDisable,
-    admin: User = Depends(require_admin),
-    db: Session = Depends(get_db),
-) -> None:
-    try:
-        mfa.disable(db, admin, payload.password, payload.code)
-    except mfa.MfaError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid password or code"
-        ) from exc
 
 
 # ── Token refresh ────────────────────────────────────────────────────────────

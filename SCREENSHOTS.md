@@ -278,6 +278,3 @@ Every page of the platform, taken with made-up demo data by a script (see [front
 
 ![Scheduled jobs](screenshots/admin-jobs.jpg)
 
-**Security - authenticator app**
-
-![Security - authenticator app](screenshots/admin-security.jpg)

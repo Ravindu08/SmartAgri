@@ -36,13 +36,11 @@ export default defineConfig({
     { name: 'journeys', testMatch: 'journeys/*.spec.js' },
     { name: 'sweep', testMatch: 'sweep.spec.js' },
     { name: 'help', testMatch: 'help.spec.js' },
-    // Enrols the run's admin in an authenticator app for a moment, so it goes last.
+    // Measures speed too, so it runs when nothing else is loading the machine.
     {
-      name: 'mfa',
-      testMatch: 'mfa.spec.js',
+      name: 'lighthouse',
+      testMatch: 'lighthouse.spec.js',
       dependencies: ['journeys', 'sweep', 'help'],
     },
-    // Measures speed too, so it runs when nothing else is loading the machine.
-    { name: 'lighthouse', testMatch: 'lighthouse.spec.js', dependencies: ['mfa'] },
   ],
 });

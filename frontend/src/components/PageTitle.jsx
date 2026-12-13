@@ -48,7 +48,6 @@ const TITLES = [
   ['/admin/reports', 'Reports'],
   ['/admin/harvest-forecast', 'Harvest Forecast'],
   ['/admin/jobs', 'Scheduled Jobs'],
-  ['/admin/security', 'Security'],
 ].sort((a, b) => b[0].length - a[0].length);
 
 export function titleFor(pathname) {

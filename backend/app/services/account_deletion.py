@@ -18,7 +18,6 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.models.activity import Feedback, UserActivity
-from app.models.admin_mfa import AdminMfa, AdminRecoveryCode
 from app.models.alert import AlertLog
 from app.models.cultivation import CultivationSession, CultivationTask
 from app.models.farm import Farm
@@ -147,7 +146,7 @@ def delete_account_now(
     db.execute(delete(CultivationTask).where(CultivationTask.session_id.in_(session_ids)))
     db.execute(delete(CultivationSession).where(CultivationSession.user_id == str(user_id)))
     db.execute(delete(Farm).where(Farm.owner_id == user_id))  # crops cascade from farms
-    for model in (Notification, AlertLog, RefreshToken, AdminMfa, AdminRecoveryCode):
+    for model in (Notification, AlertLog, RefreshToken):
         db.execute(delete(model).where(model.user_id == user_id))
 
     # The activity log stays, without the person's address in it.

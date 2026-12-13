@@ -7,7 +7,6 @@ Three parts, all run on a **production build** and on a **copy of the data**, ne
   confirm, rate), a guest getting a crop recommendation, a land owner from a new farm to a tracked cultivation, the admin
   answering feedback and exporting every CSV, dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user), imported account (held until it chooses its own password), live updates (`live.spec.js`: one
   person acts and the other's open page shows it within seconds, also after a dropped connection).
-- **Authenticator app** (`mfa.spec.js`, project `mfa`, runs last): enrols the run's admin on Admin > Security, signs in through the form with a code and with a recovery code, then always switches it off again (`totp.js` makes the codes). If a run dies before that, the admin is stuck behind the code step: run `python scripts/reset_admin_mfa.py <email>` in `backend` for the audit copy.
 - **Sweep** (`sweep.spec.js`): every page in `pages.js`, in English, Sinhala and Tamil, light and dark. Checks sideways
   scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, English left on
   Sinhala and Tamil pages (`english.js`), console errors and

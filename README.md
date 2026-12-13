@@ -309,7 +309,7 @@ Single mode — **Full Analysis**: N, P, K, Temperature, Rainfall, pH, Humidity 
 - Marketplace moderation (archive listings)
 - Platform statistics and reports
 - CSV export for users, orders, activity log, farms and the harvest forecast
-- Scheduled jobs page, and an optional authenticator-app code at admin sign-in
+- Scheduled jobs page
 
 **Auth & Security**
 - Email verification required on registration (token emailed via SMTP)
