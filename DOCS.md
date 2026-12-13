@@ -62,7 +62,6 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 | **pydantic-settings** | ≥2.4.0 | Settings management |
 | **email-validator** | 2.3.0 | Email field validation in Pydantic schemas |
 | **Celery** and **Redis** | see `uv.lock` | Optional job queue, scheduled jobs, caches, rate limits and live-update signals |
-| **pyotp** and **cryptography** | see `uv.lock` | Admin authenticator-app codes, with the secret stored encrypted |
 | **sentry-sdk** and **prometheus-fastapi-instrumentator** | see `uv.lock` | Optional error tracking and metrics (both services) |
 
 ### Backend — Dev & Training Only (`pyproject.toml`, group `dev`)
@@ -152,7 +151,7 @@ SmartAgri/
 │   ├── app/                            # Main FastAPI app (port 8000)
 │   │   ├── main.py                     # App factory, CORS, lifespan, router registration
 │   │   ├── api/
-│   │   │   └── auth.py                 # /auth/* endpoints (register, sign-in, MFA, refresh, me, export, delete)
+│   │   │   └── auth.py                 # /auth/* endpoints (register, sign-in, refresh, me, export, delete)
 │   │   ├── routers/
 │   │   │   ├── farm.py                 # /api/farms/* endpoints
 │   │   │   ├── crop.py                 # /api/* crop endpoints
@@ -172,7 +171,7 @@ SmartAgri/
 │   │   │   ├── rating.py               # Rating
 │   │   │   ├── payment.py              # Payment (simulated checkout attempts)
 │   │   │   └── activity.py             # UserActivity, Feedback
-│   │   │                               # also refresh_token.py, admin_mfa.py, alert.py, job_run.py
+│   │   │                               # also refresh_token.py, alert.py, job_run.py
 │   │   ├── schemas/
 │   │   │   ├── auth.py                 # UserRegister, UserLogin, AuthResponse
 │   │   │   ├── user.py                 # UserRead, UserUpdate, PasswordChange
@@ -188,7 +187,7 @@ SmartAgri/
 │   │   │   ├── notification_service.py # create_notification
 │   │   │   ├── email.py                # SMTP sending (console fallback in dev)
 │   │   │   └── payment_service.py      # simulate_payment() — no real gateway wired up
-│   │   │                               # also refresh_tokens, mfa, account_deletion, data_export,
+│   │   │                               # also refresh_tokens, account_deletion, data_export,
 │   │   │                               # alerts, cleanup, jobs, email_queue, live_events
 │   │   ├── tasks/                      # Celery tasks (e-mail, order expiry, clean-up, alerts)
 │   │   ├── core/
@@ -200,7 +199,7 @@ SmartAgri/
 │   │       └── database.py             # SQLAlchemy engine, SessionLocal, Base
 │   │
 │   ├── loadtest/                       # Locust load test
-│   ├── scripts/                        # reset_admin_mfa.py, move_photos_to_files.py
+│   ├── scripts/                        # move_photos_to_files.py
 │   └── tests/                          # pytest, all run in CI (test_api.py needs the model files)
 │
 └── frontend/
@@ -289,7 +288,6 @@ SmartAgri/
         │       ├── AdminFeedback.jsx   # View, reply, resolve feedback tickets
         │       ├── AdminReports.jsx    # Stats charts + Export CSV
         │       ├── AdminJobs.jsx       # Last run of each scheduled job
-        │       ├── AdminSecurity.jsx   # Authenticator app for admins
         │       └── AdminHarvestForecast.jsx  # Upcoming harvests across all farms, by district
         │
         ├── services/
@@ -651,7 +649,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 
 | Module | Responsibility |
 |---|---|
-| `api/auth.py` | `/auth/*` — register, login, admin MFA, refresh, logout, `/me` (read, update, password, export, delete) |
+| `api/auth.py` | `/auth/*` — register, login, refresh, logout, `/me` (read, update, password, export, delete) |
 | `routers/farm.py` | `/api/farms/*` — CRUD, land-owner-only |
 | `routers/crop.py` | `/api/*` crop endpoints — CRUD, land-owner-only |
 | `routers/marketplace.py` | `/api/marketplace/*` — listings, orders, order lifecycle, negotiation |
@@ -687,7 +685,6 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 | `payments` | `id` (UUID) | `order_id` → orders.id (CASCADE); `amount` (Numeric), `currency` (default `LKR`); `status`: Initiated/Paid/Failed/Cancelled/Chargedback (only `Paid` is actually used — the enum was sized for a real gateway's states); `payhere_payment_id`, `raw_notify_payload` (both unused, vestigial from the removed PayHere integration, left nullable rather than migrating them away); `created_at`, `updated_at`. One row per simulated payment |
 | `user_activity` | `id` (int) | `actor_id` (int, not name), `action`, `target`, `timestamp` |
 | `refresh_tokens` | `id` | one row per issued refresh token, so a reused one can be detected |
-| `admin_mfa`, `admin_recovery_codes` | | an admin's encrypted authenticator secret and single-use recovery codes |
 | `feedback` | `id` (int) | `user_id` → users.id; `type`, `subject`, `message`; `status`: open/resolved; `reply` text |
 
 **Authentication flow:**
@@ -766,7 +763,6 @@ All routes are defined in `App.jsx` using React Router v7:
 | `/admin/feedback` | `AdminFeedback` | Admin JWT |
 | `/admin/reports` | `AdminReports` | Admin JWT |
 | `/admin/jobs` | `AdminJobs` | Admin JWT |
-| `/admin/security` | `AdminSecurity` | Admin JWT — authenticator app |
 | `/admin/harvest-forecast` | `AdminHarvestForecast` | Admin JWT — upcoming harvests across all farms |
 
 ### Layouts
@@ -958,13 +954,9 @@ Returns `AuthResponse { access_token, token_type, redirect_to, user }` and sets 
 - `401` — wrong credentials
 - Rate-limited; repeated failed attempts from the same client eventually get `429`
 
-#### Auth — admin authenticator app
-
-`POST /auth/login` for an admin who has turned the authenticator app on returns `{ mfa_required: true, mfa_token }` with no access token and no cookie. `POST /auth/login/mfa` with `{ mfa_token, code }` (a 6-digit code or a recovery code) then returns the normal `AuthResponse` and sets the cookie; `401` for a wrong code or an expired token, and five wrong codes lock the step for five minutes. Admin only, signed in: `GET /auth/mfa` (`{ enabled, recovery_codes_left }`), `POST /auth/mfa/setup` (`{ secret, otpauth_uri }`, not yet on), `POST /auth/mfa/enable` with `{ code }` (returns `{ recovery_codes }`, shown once), `POST /auth/mfa/disable` with `{ password, code }` (`204`). See `docs/adr/0004`. A lost phone: `python scripts/reset_admin_mfa.py <email>` from `backend`.
-
 #### Auth — `GET /auth/me/export` (download my data)
 
-Signed in, any role; 5 requests a minute. Returns `200` with a JSON attachment (`smartagri-my-data.json`, `Cache-Control: no-store`) holding `profile`, `farms`, `crops`, `cultivations` (with tasks), `listings`, `orders` (each with `messages`, `payments` and the other party's name), `ratings`, `notifications`, `activity` and `feedback`. Photos are listed as `/uploads/...` paths only. Never included: password hash, tokens, verification or reset codes, the authenticator secret and recovery codes, the raw payment payload, and other people's email, phone or account id. `401` when not signed in.
+Signed in, any role; 5 requests a minute. Returns `200` with a JSON attachment (`smartagri-my-data.json`, `Cache-Control: no-store`) holding `profile`, `farms`, `crops`, `cultivations` (with tasks), `listings`, `orders` (each with `messages`, `payments` and the other party's name), `ratings`, `notifications`, `activity` and `feedback`. Photos are listed as `/uploads/...` paths only. Never included: password hash, tokens, verification or reset codes, the raw payment payload, and other people's email, phone or account id. `401` when not signed in.
 
 #### Auth — `POST /auth/refresh`
 
@@ -1302,7 +1294,7 @@ The version numbers above (up to v10.0) were informal. From the upgrade on, rele
 
 - **Foundations:** Python 3.13 with uv, lint and layer rules, a start on TypeScript with generated API types, database
   indexes and fewer queries.
-- **Security and privacy:** refresh token in an httpOnly cookie, Argon2, optional authenticator app for admins,
+- **Security and privacy:** refresh token in an httpOnly cookie, Argon2,
   "download my data", account deletion with a 7-day wait, privacy page, report-only Content-Security-Policy.
 - **Jobs and live updates:** Redis and Celery for e-mail and scheduled alerts; a WebSocket instead of waiting for polls.
 - **Observability:** database health check, JSON logs, optional Sentry and Grafana Cloud.

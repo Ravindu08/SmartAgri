@@ -18,7 +18,6 @@ const ADMIN_T = {
     reports: 'Reports',
     harvestForecast: 'Harvest Forecast',
     jobs: 'Scheduled jobs',
-    security: 'Security',
     admin: 'Admin',
     profileSettings: 'Profile Settings',
     logout: 'Log Out',
@@ -35,7 +34,6 @@ const ADMIN_T = {
     reports: 'වාර්තා',
     harvestForecast: 'අස්වනු අනාවැකිය',
     jobs: 'ස්වයංක්‍රීය කාර්ය',
-    security: 'ආරක්ෂාව',
     admin: 'පරිපාලක',
     profileSettings: 'පැතිකඩ සැකසීම්',
     logout: 'පිටවන්න',
@@ -52,7 +50,6 @@ const ADMIN_T = {
     reports: 'அறிக்கைகள்',
     harvestForecast: 'அறுவடை முன்னறிவிப்பு',
     jobs: 'தானியங்கி பணிகள்',
-    security: 'பாதுகாப்பு',
     admin: 'நிர்வாகி',
     profileSettings: 'சுயவிவர அமைப்புகள்',
     logout: 'வெளியேறவும்',
@@ -96,7 +93,6 @@ export default function AdminLayout() {
     { to: '/admin/reports', icon: '📈', label: t.reports, tour: 'admin-nav-reports' },
     { to: '/admin/harvest-forecast', icon: '🗓️', label: t.harvestForecast },
     { to: '/admin/jobs', icon: '⏱️', label: t.jobs },
-    { to: '/admin/security', icon: '🔐', label: t.security },
   ];
 
   const initials = user?.full_name

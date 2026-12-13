@@ -7,7 +7,6 @@ full schema — without these imports it would see no tables and emit DROPs.
 """
 
 from app.models.activity import Feedback, UserActivity
-from app.models.admin_mfa import AdminMfa, AdminRecoveryCode
 from app.models.alert import AlertLog
 from app.models.crop import Crop
 from app.models.cultivation import CultivationSession, CultivationTask
@@ -25,8 +24,6 @@ from app.models.refresh_token import RefreshToken
 from app.models.user import User, UserRole
 
 __all__ = [
-    "AdminMfa",
-    "AdminRecoveryCode",
     "AlertLog",
     "Crop",
     "CultivationSession",

@@ -5,8 +5,7 @@ listed is never exported, so a new column holding something private stays out
 until someone decides otherwise. Other people appear by display name only: no
 email address, phone number or account id.
 
-Never exported: password hash, tokens, verification and reset codes, the
-authenticator secret and recovery codes, the raw payment-gateway payload.
+Never exported: password hash, tokens, verification and reset codes, the raw payment-gateway payload.
 """
 
 from datetime import date, datetime, timezone

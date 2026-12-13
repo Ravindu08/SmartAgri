@@ -210,7 +210,6 @@ const SHOTS = [
   ['admin-reports', 'admin', '/admin/reports'],
   ['admin-harvest-forecast', 'admin', '/admin/harvest-forecast'],
   ['admin-jobs', 'admin', '/admin/jobs'],
-  ['admin-security', 'admin', '/admin/security'],
 ];
 
 for (const [name, as, url, { theme = 'dark', lang = 'en', act } = {}] of SHOTS) {

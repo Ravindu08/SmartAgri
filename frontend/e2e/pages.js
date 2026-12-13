@@ -53,7 +53,6 @@ export const PAGES = [
   { path: '/admin/reports', as: 'admin' },
   { path: '/admin/harvest-forecast', as: 'admin' },
   { path: '/admin/jobs', as: 'admin' },
-  { path: '/admin/security', as: 'admin' },
 ];
 
 export const pageKey = (p) => `${p.as} ${p.path}`;
