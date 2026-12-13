@@ -4,6 +4,9 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Fixed
+- Browser tab titles follow the chosen language (English, Sinhala, Tamil).
+
 ### Removed
 - The admin authenticator-app sign-in built earlier in this version (`docs/adr/0007`). Admins sign in with the
   password alone. Migration `y5z6a7b8c9d0` drops its two tables; `pyotp`, `cryptography` and `qrcode` are gone.
