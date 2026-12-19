@@ -42,6 +42,7 @@ from app.routers.payments import router as payments_router
 from app.routers.ratings import router as ratings_router
 from app.services import (
     account_deletion,
+    job_health,
     live_events,  # noqa: F401 — switches on the live-update hooks
 )
 from app.services.auth import ensure_admin_user
@@ -183,4 +184,20 @@ async def health_check():
     except Exception as exc:
         logger.warning("Health check: no database (%s)", type(exc).__name__)
         return JSONResponse(status_code=503, content={"status": "unavailable"})
+    return {"status": "ok"}
+
+
+@app.get("/health/jobs", response_model=dict[str, str])
+async def health_jobs():
+    """200 while the hourly job keeps starting, 503 when the scheduler has stopped.
+    For an outside uptime check, apart from /health: a stopped scheduler does not
+    take the site down, so it must not make /health fail."""
+    check = asyncio.get_running_loop().run_in_executor(_health_pool, job_health.check)
+    try:
+        fresh = await asyncio.wait_for(check, HEALTH_TIMEOUT_SECONDS)
+    except Exception as exc:
+        logger.warning("Jobs health: cannot tell (%s)", type(exc).__name__)
+        return JSONResponse(status_code=503, content={"status": "unavailable"})
+    if not fresh:
+        return JSONResponse(status_code=503, content={"status": "stale"})
     return {"status": "ok"}

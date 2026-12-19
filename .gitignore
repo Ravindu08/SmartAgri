@@ -20,6 +20,9 @@ backend/ai_models/training/models/backup_*/
 backend/ai_models/training/models/*.png
 backend/ai_models/training/models/*.csv
 
+# Database dumps hold real user data
+/backups/
+
 # Environment variables (never commit secrets)
 backend/.env
 .env.devdb
@@ -42,6 +45,7 @@ docs/*
 !docs/baseline.md
 !docs/audit.md
 !docs/glossary.md
+!docs/runbook.md
 !docs/adr/
 !docs/model-card.md
 

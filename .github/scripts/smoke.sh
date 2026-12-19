@@ -147,8 +147,10 @@ sql "DELETE FROM job_runs" >/dev/null || fail "could not clear the job history"
 
 # The scheduled job: send it by hand rather than wait for the hour. It proves the
 # worker reaches the database.
-docker compose logs --no-color worker 2>/dev/null | grep -q "beat: Starting" \
-  || fail "the scheduler is not running in the worker"
+docker compose logs --no-color beat 2>/dev/null | grep -q "beat: Starting" \
+  || fail "the scheduler is not running (the beat service)"
+[ "$(docker compose ps --status running --services | grep -c '^beat$')" = "1" ] \
+  || fail "the beat service is not running"
 docker compose exec -T worker celery -A app.core.celery_app:celery_app call orders.expire_stale >/dev/null \
   || fail "could not queue the order expiry job"
 for i in $(seq 1 30); do
@@ -157,6 +159,9 @@ for i in $(seq 1 30); do
   sleep 2
 done
 echo "ok  order expiry job ran"
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/health/jobs")
+[ "$code" = "200" ] || fail "/health/jobs after a run returned $code (wanted 200)"
+echo "ok  /health/jobs follows the job history"
 
 # The alert jobs load and run in the worker, which has no SECRET_KEY.
 for job in expiring_orders task_reminders trader_digest; do

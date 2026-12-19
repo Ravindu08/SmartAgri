@@ -251,7 +251,7 @@ Notification bells, orders, the order-note dialog and the Scheduled jobs page ch
 
 ## Monitoring
 
-`/health` checks the database, and in Docker every service writes JSON log lines that share a request ID. Error tracking (Sentry) and metrics (Grafana Cloud, with a dashboard in `monitoring/`) are built in but stay off until their settings are filled in, and have not yet been run against real accounts. No tokens, e-mail addresses, phone numbers or form contents are logged or reported (the one exception is development with e-mail off, which prints the message it would have sent). See [DOCS.md](DOCS.md#health-error-tracking-logs-and-metrics) and [ADR 0006](docs/adr/0006-observability-without-private-data.md).
+`/health` checks the database, and in Docker every service writes JSON log lines that share a request ID. Error tracking (Sentry) and metrics (Grafana Cloud, with a dashboard in `monitoring/`) are built in but stay off until their settings are filled in, and have not yet been run against real accounts. No tokens, e-mail addresses, phone numbers or form contents are logged or reported (the one exception is development with e-mail off, which prints the message it would have sent). The scheduler runs as its own `beat` service and `/health/jobs` goes 503 when the hourly job stops. Backups, restore and rollback: [docs/runbook.md](docs/runbook.md). See [DOCS.md](DOCS.md#health-error-tracking-logs-and-metrics) and [ADR 0006](docs/adr/0006-observability-without-private-data.md).
 
 ---
 

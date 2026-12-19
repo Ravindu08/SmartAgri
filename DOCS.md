@@ -412,6 +412,7 @@ None of this needs an account to run the app. What is switched on, and where:
 | Part | How it is switched on | What it does |
 |---|---|---|
 | `/health` | always | `200` only when the database answers, otherwise `503`. Redis is not checked |
+| `/health/jobs` | always | `200` while the hourly job `orders.expire_stale` has started within 2 hours, otherwise `503` (the scheduler, Redis or the worker is down). Does not affect `/health` |
 | JSON logs | on in Docker (`SMARTAGRI_LOG_FORMAT=json`) | one line per request; nginx, backend and ML share a `request_id`, also returned as `X-Request-ID` |
 | Error tracking | `SENTRY_DSN`, `SENTRY_BROWSER_DSN` | errors from the backend, ML service, worker and browser go to Sentry |
 | Metrics | `SMARTAGRI_METRICS=true`, `COMPOSE_PROFILES=metrics` | request counts and times, predictions, job runs and queue length go to Grafana Cloud |
@@ -436,9 +437,11 @@ GRAFANA_API_KEY=...
   new issues. The browser posts its reports to `/api/error-report` on this site, which passes them on.
 - **Grafana:** import `monitoring/grafana-dashboard.json` and pick the Prometheus data source. Add an e-mail alert for
   `smartagri_job_succeeded == 0` and for `up{job="smartagri"} == 0`.
-- **Outside uptime check:** with any uptime service, check `/health` and `/meta` every few minutes, one uploaded image
+- **Outside uptime check:** with any uptime service, check `/health`, `/health/jobs` and `/meta` every few minutes, one uploaded image
   URL, and the certificate's expiry date, with e-mail alerts. Pause it when the VM is stopped on purpose.
 - **Azure credit:** in Cost Management, add a budget with an e-mail alert.
+
+Backups, restore, rollback and the list of which of these alerts really exist: [docs/runbook.md](docs/runbook.md).
 
 Metrics are never public: nginx has no route to `/metrics`.
 
