@@ -2113,7 +2113,7 @@ export const HELP_FAQS = {
         },
         {
           q: 'How do I get crop recommendations?',
-          a: 'Use the Advisories section in the sidebar. Select your district, soil type, and season to receive AI-powered crop recommendations suited to your location and time of year.',
+          a: 'Use the Crop Guidance section in the sidebar. Select your district, soil type, and season to receive AI-powered crop recommendations suited to your location and time of year.',
         },
       ],
     },
@@ -2210,7 +2210,7 @@ export const HELP_FAQS = {
         },
         {
           q: 'බෝග නිර්දේශ ලබාගන්නේ කෙසේද?',
-          a: "පැති තීරුවෙහි 'උපදෙස්' කොටස භාවිත කරන්න. AI බල ගන්නා බෝග නිර්දේශ ලැබීමට ඔබේ දිස්ත්‍රික්කය, පස් වර්ගය සහ කන්නය තෝරන්න.",
+          a: "පැති තීරුවෙහි 'බෝග මාර්ගෝපදේශ' කොටස භාවිත කරන්න. AI බල ගන්නා බෝග නිර්දේශ ලැබීමට ඔබේ දිස්ත්‍රික්කය, පස් වර්ගය සහ කන්නය තෝරන්න.",
         },
       ],
     },
@@ -2307,7 +2307,7 @@ export const HELP_FAQS = {
         },
         {
           q: 'பயிர் பரிந்துரைகளை எவ்வாறு பெறுவது?',
-          a: 'பக்கப்பட்டியில் ஆலோசனைகள் பகுதியைப் பயன்படுத்தவும். AI இயங்கும் பயிர் பரிந்துரைகளைப் பெற உங்கள் மாவட்டம், மண் வகை மற்றும் பருவம் தேர்ந்தெடுக்கவும்.',
+          a: 'பக்கப்பட்டியில் பயிர் வழிகாட்டி பகுதியைப் பயன்படுத்தவும். AI இயங்கும் பயிர் பரிந்துரைகளைப் பெற உங்கள் மாவட்டம், மண் வகை மற்றும் பருவம் தேர்ந்தெடுக்கவும்.',
         },
       ],
     },
@@ -2576,7 +2576,7 @@ export const TRADER_HELP_FAQS = {
       items: [
         {
           q: 'How do I browse available crops?',
-          a: 'Click "Marketplace" in the sidebar to open the AgriMarket. You will see all active crop listings from land owners, including quantity available, price per kg, and location. Use the search bar to filter by crop type or district.',
+          a: 'Click "Marketplace" in the sidebar to open the Marketplace. You will see all active crop listings from land owners, including quantity available, price per kg, and location. Use the search bar to filter by crop type or district.',
         },
         {
           q: 'How do I send a purchase request?',
@@ -2654,7 +2654,7 @@ export const TRADER_HELP_FAQS = {
       items: [
         {
           q: 'තිබෙන බෝග ලැයිස්තු බලන්නේ කෙසේද?',
-          a: "පැති තීරුවෙහි 'වෙළඳසැල' ක්ලික් කර AgriMarket විවෘත කරන්න. ඔබට ඉඩම් හිමිකරුවන්ගේ සක්‍රිය බෝග ලැයිස්තු, ලබා ගත හැකි ප්‍රමාණය, kg ට මිල සහ ස්ථානය දිස් වනු ඇත.",
+          a: "පැති තීරුවෙහි 'වෙළඳසැල' ක්ලික් කර එය විවෘත කරන්න. ඔබට ඉඩම් හිමිකරුවන්ගේ සක්‍රිය බෝග ලැයිස්තු, ලබා ගත හැකි ප්‍රමාණය, kg ට මිල සහ ස්ථානය දිස් වනු ඇත.",
         },
         {
           q: 'මිලදී ගැනීමේ ඉල්ලීමක් යවන්නේ කෙසේද?',
@@ -2729,7 +2729,7 @@ export const TRADER_HELP_FAQS = {
       items: [
         {
           q: 'கிடைக்கும் பயிர்களை எவ்வாறு பார்ப்பது?',
-          a: "பக்கப்பட்டியில் 'சந்தை' என்பதை கிளிக் செய்து AgriMarket ஐ திறக்கவும். நில உரிமையாளர்களின் பயிர் பட்டியல்கள், அளவு, விலை மற்றும் இடம் ஆகியவற்றைக் காணலாம்.",
+          a: "பக்கப்பட்டியில் 'சந்தை' என்பதை கிளிக் செய்து அதைத் திறக்கவும். நில உரிமையாளர்களின் பயிர் பட்டியல்கள், அளவு, விலை மற்றும் இடம் ஆகியவற்றைக் காணலாம்.",
         },
         {
           q: 'கொள்முதல் கோரிக்கையை எவ்வாறு அனுப்புவது?',

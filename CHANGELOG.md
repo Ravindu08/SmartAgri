@@ -4,6 +4,18 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Changed (audit phase 5, admin load errors and polish)
+- A failed load on an admin page (users, marketplace, farms, activity, reports, harvest forecast, dashboard, jobs,
+  feedback) now says so and offers Try again; it used to look like an empty list. One `ErrorState` component.
+- Destructive clicks ask in the page (`ConfirmDialog`, keyboard and screen-reader friendly) instead of a browser dialog.
+- Admin: line icons replace emoji, stat cards and links use the brand green (red only for suspended and open feedback),
+  removed accounts show as "Deleted user" in si/ta, action failures are translated, "Scheduled Jobs" in title case.
+- The admin user list pages and filters by role in SQL and skips (and logs) a row that does not validate; a malformed
+  `ADMIN_EMAIL` now stops start-up instead of creating an account the API cannot read back.
+- Copy: the Home hero no longer shows three made-up live cards; plain headline, login wording ("Log in", "Log out"),
+  one name for the marketplace (Marketplace) and the crop page (Crop Guidance) in en/si/ta; help and the admin tour no
+  longer describe accounts created by an administrator. The API reports version 3.0.0.
+
 ### Added (audit phase 4, operations)
 - A separate `beat` service runs the scheduler (it used to live inside the worker, where its death went unnoticed).
   Its schedule file is on the `beatdata` volume; the worker runs 2 jobs at once.

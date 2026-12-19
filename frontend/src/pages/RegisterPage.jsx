@@ -26,7 +26,7 @@ const REG_T = {
     btnRegister: 'Register →',
     btnLoading: 'Creating account...',
     hasAccount: 'Already have an account?',
-    login: 'Login',
+    login: 'Log in',
     backHome: 'Back to Home',
     pwWeak: 'Weak',
     pwFair: 'Fair',

@@ -225,7 +225,7 @@ const TR_HERO_T = {
   en: {
     tagline: 'Here is where your orders stand today.',
     ring: 'Orders completed',
-    ringSub: (c, n) => `${c} of ${n} so far`,
+    ringSub: (c, n) => `${c} of ${n}`,
     pipeline: 'Order pipeline',
   },
   si: {

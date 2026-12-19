@@ -1,5 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router';
+import {
+  CalendarDays,
+  ChartColumn,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageSquare,
+  ShieldCheck,
+  Sprout,
+  Store,
+  Timer,
+  Users,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getAuthSession, logout } from '../services/api';
 import Navbar from './Navbar';
@@ -17,10 +31,10 @@ const ADMIN_T = {
     feedback: 'Feedback',
     reports: 'Reports',
     harvestForecast: 'Harvest Forecast',
-    jobs: 'Scheduled jobs',
+    jobs: 'Scheduled Jobs',
     admin: 'Admin',
     profileSettings: 'Profile Settings',
-    logout: 'Log Out',
+    logout: 'Log out',
     systemAdmin: 'System Administrator',
   },
   si: {
@@ -84,15 +98,25 @@ export default function AdminLayout() {
   };
 
   const navItems = [
-    { to: '/admin/dashboard', icon: '📊', label: t.dashboard },
-    { to: '/admin/users', icon: '👥', label: t.users, tour: 'admin-nav-users' },
-    { to: '/admin/marketplace', icon: '🏪', label: t.marketplace, tour: 'admin-nav-marketplace' },
-    { to: '/admin/farms', icon: '🌾', label: t.farms },
-    { to: '/admin/activity', icon: '📋', label: t.activity },
-    { to: '/admin/feedback', icon: '💬', label: t.feedback },
-    { to: '/admin/reports', icon: '📈', label: t.reports, tour: 'admin-nav-reports' },
-    { to: '/admin/harvest-forecast', icon: '🗓️', label: t.harvestForecast },
-    { to: '/admin/jobs', icon: '⏱️', label: t.jobs },
+    { to: '/admin/dashboard', icon: <LayoutDashboard size={19} />, label: t.dashboard },
+    { to: '/admin/users', icon: <Users size={19} />, label: t.users, tour: 'admin-nav-users' },
+    {
+      to: '/admin/marketplace',
+      icon: <Store size={19} />,
+      label: t.marketplace,
+      tour: 'admin-nav-marketplace',
+    },
+    { to: '/admin/farms', icon: <Sprout size={19} />, label: t.farms },
+    { to: '/admin/activity', icon: <ClipboardList size={19} />, label: t.activity },
+    { to: '/admin/feedback', icon: <MessageSquare size={19} />, label: t.feedback },
+    {
+      to: '/admin/reports',
+      icon: <ChartColumn size={19} />,
+      label: t.reports,
+      tour: 'admin-nav-reports',
+    },
+    { to: '/admin/harvest-forecast', icon: <CalendarDays size={19} />, label: t.harvestForecast },
+    { to: '/admin/jobs', icon: <Timer size={19} />, label: t.jobs },
   ];
 
   const initials = user?.full_name
@@ -134,7 +158,7 @@ export default function AdminLayout() {
                 fontSize: '19px',
               }}
             >
-              🛡️
+              <ShieldCheck size={20} aria-hidden="true" />
             </div>
             <div>
               <div style={{ fontWeight: 700, fontSize: '16px', color: '#fff' }}>SmartAgri</div>
@@ -161,7 +185,9 @@ export default function AdminLayout() {
                     : {}
                 }
               >
-                <span className="lo-sidebar__link-icon">{icon}</span>
+                <span className="lo-sidebar__link-icon" aria-hidden="true">
+                  {icon}
+                </span>
                 <span>{label}</span>
               </Link>
             ))}
@@ -191,7 +217,7 @@ export default function AdminLayout() {
               onClick={() => setSidebarOpen((o) => !o)}
               aria-label="Menu"
             >
-              ☰
+              <Menu size={20} aria-hidden="true" />
             </button>
             <div id="lo-topbar-title" className="lo-topbar__title">
               {currentLabel}
@@ -253,7 +279,7 @@ export default function AdminLayout() {
                       type="button"
                       onClick={handleLogout}
                     >
-                      🚪 {t.logout}
+                      <LogOut size={16} aria-hidden="true" /> {t.logout}
                     </button>
                   </div>
                 )}

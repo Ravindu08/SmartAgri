@@ -5,8 +5,10 @@ import { downloadFailedText } from '../../utils/labels';
 import { formatDate } from '../../utils/formatDate';
 import { useEffect, useState } from 'react';
 import { adminRequest, downloadAdminCSV } from '../../services/api';
+import { Download, Sprout, Tractor } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import CustomSelect from '../../components/CustomSelect';
+import ErrorState from '../../components/ErrorState';
 
 const SL_DISTRICTS = [
   'Ampara',
@@ -40,7 +42,7 @@ const T = {
   en: {
     title: 'Harvest Forecast',
     allDistricts: 'All Districts',
-    exportCsv: '⬇ Export CSV',
+    exportCsv: 'Export CSV',
     loading: 'Loading forecast…',
     noData: 'No active cultivation sessions found.',
     colFarm: 'Farm',
@@ -57,7 +59,7 @@ const T = {
   si: {
     title: 'අස්වනු අනාවැකිය',
     allDistricts: 'සියලු දිස්ත්‍රික්ක',
-    exportCsv: '⬇ CSV බාගන්න',
+    exportCsv: 'CSV බාගන්න',
     loading: 'අනාවැකිය පූරණය වෙමින්...',
     noData: 'ක්‍රියාකාරී වගා සැසි හමු නොවීය.',
     colFarm: 'ගොවිපළ',
@@ -74,7 +76,7 @@ const T = {
   ta: {
     title: 'அறுவடை முன்னறிவிப்பு',
     allDistricts: 'அனைத்து மாவட்டங்கள்',
-    exportCsv: '⬇ CSV பதிவிறக்கவும்',
+    exportCsv: 'CSV பதிவிறக்கவும்',
     loading: 'முன்னறிவிப்பு ஏற்றுகிறது...',
     noData: 'செயலில் உள்ள சாகுபடி அமர்வுகள் இல்லை.',
     colFarm: 'பண்ணை',
@@ -109,7 +111,7 @@ function HarvestBadge({ dateStr, t }) {
           fontSize: '12.5px',
           padding: '2px 8px',
           borderRadius: '99px',
-          background: '#e5393518',
+          background: 'color-mix(in srgb, var(--ink-red) 14%, transparent)',
           color: 'var(--ink-red)',
           fontWeight: 600,
         }}
@@ -124,7 +126,7 @@ function HarvestBadge({ dateStr, t }) {
           fontSize: '12.5px',
           padding: '2px 8px',
           borderRadius: '99px',
-          background: '#2d6a4f18',
+          background: 'color-mix(in srgb, var(--ink-green) 14%, transparent)',
           color: 'var(--ink-green)',
           fontWeight: 600,
         }}
@@ -139,7 +141,7 @@ function HarvestBadge({ dateStr, t }) {
           fontSize: '12.5px',
           padding: '2px 8px',
           borderRadius: '99px',
-          background: '#2d6a4f18',
+          background: 'color-mix(in srgb, var(--ink-green) 14%, transparent)',
           color: 'var(--ink-green)',
           fontWeight: 600,
         }}
@@ -154,7 +156,7 @@ function HarvestBadge({ dateStr, t }) {
           fontSize: '12.5px',
           padding: '2px 8px',
           borderRadius: '99px',
-          background: '#f57c0018',
+          background: 'color-mix(in srgb, var(--ink-amber) 14%, transparent)',
           color: 'var(--ink-amber)',
           fontWeight: 600,
         }}
@@ -181,9 +183,9 @@ function HarvestBadge({ dateStr, t }) {
 function rowBg(dateStr) {
   const days = daysFrom(dateStr);
   if (days === null) return 'transparent';
-  if (days < 0) return '#e5393506';
-  if (days <= 30) return '#2d6a4f06';
-  if (days <= 60) return '#f57c0006';
+  if (days < 0) return 'color-mix(in srgb, var(--ink-red) 6%, transparent)';
+  if (days <= 30) return 'color-mix(in srgb, var(--ink-green) 6%, transparent)';
+  if (days <= 60) return 'color-mix(in srgb, var(--ink-amber) 6%, transparent)';
   return 'transparent';
 }
 
@@ -193,18 +195,27 @@ export default function AdminHarvestForecast() {
 
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [district, setDistrict] = useState('');
 
-  useEffect(() => {
+  const load = () => {
     setLoading(true);
+    setFailed(false);
     const params = district ? `?district=${encodeURIComponent(district)}` : '';
     adminRequest(`/harvest-forecast${params}`)
       .then((d) => {
         setData(Array.isArray(d) ? d : []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, [district]);
+      .catch(() => {
+        setData([]);
+        setFailed(true);
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    load();
+  }, [district]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const headers = [
     t.colFarm,
@@ -230,7 +241,7 @@ export default function AdminHarvestForecast() {
       >
         <h1 style={{ margin: 0, fontSize: '24px', color: 'var(--text)' }}>
           {t.title}
-          {!loading && (
+          {!loading && !failed && (
             <span
               style={{
                 fontSize: '18px',
@@ -273,7 +284,14 @@ export default function AdminHarvestForecast() {
               whiteSpace: 'nowrap',
             }}
           >
-            {t.exportCsv}
+            <>
+              <Download
+                size={16}
+                aria-hidden="true"
+                style={{ verticalAlign: '-3px', marginRight: '6px' }}
+              />
+              {t.exportCsv}
+            </>
           </button>
         </div>
       </div>
@@ -282,6 +300,8 @@ export default function AdminHarvestForecast() {
         <div style={{ padding: '60px', textAlign: 'center', color: 'var(--muted)' }}>
           {t.loading}
         </div>
+      ) : failed ? (
+        <ErrorState onRetry={load} />
       ) : data.length === 0 ? (
         <div
           className="fx-card"
@@ -294,7 +314,12 @@ export default function AdminHarvestForecast() {
             border: '1px solid var(--border)',
           }}
         >
-          🌱 {t.noData}
+          <Sprout
+            size={18}
+            aria-hidden="true"
+            style={{ verticalAlign: '-3px', marginRight: '6px' }}
+          />
+          {t.noData}
         </div>
       ) : (
         <div
@@ -346,7 +371,12 @@ export default function AdminHarvestForecast() {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      🌾 {r.farm_name}
+                      <Tractor
+                        size={15}
+                        aria-hidden="true"
+                        style={{ verticalAlign: '-2px', marginRight: '5px' }}
+                      />
+                      {r.farm_name}
                     </td>
                     <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>
                       {r.farmer_name}

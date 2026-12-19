@@ -27,23 +27,15 @@ function useCountUp(target, duration = 1800, start = false) {
 
 const HOME_T = {
   en: {
-    badge: 'AI-POWERED AGRICULTURE',
-    titleLine1: 'Empowering Farmers.',
-    titleLine2: 'Enriching ',
-    highlight: 'Future.',
+    badge: 'BUILT FOR SRI LANKA',
+    titleLine1: 'Better decisions.',
+    titleLine2: 'Better ',
+    highlight: 'harvests.',
     desc: 'SmartAgri brings AI and data together to help you make smarter decisions, increase productivity, and grow sustainably.',
     connected: '✅ Platform Ready — all AI tools are live',
     offline: '⚠️ Some features may be temporarily unavailable',
     checking: '⏳ Loading...',
     btnMarket: 'Explore Marketplace →',
-    cardSoilLabel: 'Soil Health Score',
-    cardSoilStatus: '● Healthy',
-    cardWeatherLabel: 'Weather Forecast',
-    cardWeatherVal: '28°C',
-    cardWeatherStatus: 'Partly Cloudy',
-    cardCropLabel: 'Crop Recommendation',
-    cardCropVal: 'High Yield',
-    cardCropStatus: 'Maize',
     aboutLabel: 'ABOUT SMARTAGRI',
     aboutTitle: 'Technology that grows\nwith your farm',
     aboutDesc:
@@ -146,23 +138,15 @@ const HOME_T = {
     ctaBtn1: 'Get Started Free →',
   },
   si: {
-    badge: 'AI මත පදනම් වූ ගොවිතැන',
-    titleLine1: 'ගොවීන් සවිබල ගැන්වීම.',
-    titleLine2: 'අනාගතය ',
-    highlight: 'පොහොසත් කිරීම.',
+    badge: 'ශ්‍රී ලංකාව සඳහා නිර්මිත',
+    titleLine1: 'වඩා හොඳ තීරණ.',
+    titleLine2: 'වඩා හොඳ ',
+    highlight: 'අස්වැන්න.',
     desc: 'SmartAgri AI සහ දත්ත එකතු කරන්නේ ඔබට ස්මාර්ට් තීරණ ගැනීමට, ඵලදායිතාව වැඩි කිරීමට සහ තිරසාරව ගොවිතැන් කිරීමට සහාය වීමටය.',
     connected: '✅ වේදිකාව සූදානම් — සියලු AI මෙවලම් සක්‍රියයි',
     offline: '⚠️ සමහර විශේෂාංග තාවකාලිකව නොමැත',
     checking: '⏳ පූරණය කරමින්...',
     btnMarket: 'වෙළඳසැල ගවේෂණය →',
-    cardSoilLabel: 'පාංශු සෞඛ්‍ය ලකුණු',
-    cardSoilStatus: '● සෞඛ්‍ය සම්පන්නය',
-    cardWeatherLabel: 'කාලගුණ අනාවැකිය',
-    cardWeatherVal: '28°C',
-    cardWeatherStatus: 'අර්ධ වලාකුළු',
-    cardCropLabel: 'බෝග නිර්දේශ',
-    cardCropVal: 'ඉහළ අස්වැන්න',
-    cardCropStatus: 'ඉරිඟු',
     aboutLabel: 'SMARTAGRI ගැන',
     aboutTitle: 'ඔබේ ගොවිපළ සමඟ\nවර්ධනය වන තාක්ෂණය',
     aboutDesc:
@@ -265,23 +249,15 @@ const HOME_T = {
     ctaBtn1: 'නොමිලේ ආරම්භ කරන්න →',
   },
   ta: {
-    badge: 'AI-இயக்கப்படும் வேளாண்மை',
-    titleLine1: 'விவசாயிகளை வலுப்படுத்துவோம்.',
-    titleLine2: 'எதிர்காலத்தை ',
-    highlight: 'வளர்ப்போம்.',
+    badge: 'இலங்கைக்காக உருவாக்கப்பட்டது',
+    titleLine1: 'சிறந்த முடிவுகள்.',
+    titleLine2: 'சிறந்த ',
+    highlight: 'அறுவடை.',
     desc: 'SmartAgri AI மற்றும் தரவை ஒருங்கிணைத்து, சிறந்த முடிவுகள் எடுக்கவும், உற்பத்தித்திறனை அதிகரிக்கவும், நிலையான விவசாயம் செய்யவும் உதவுகிறது.',
     connected: '✅ தளம் தயார் — அனைத்து AI கருவிகளும் இயங்குகின்றன',
     offline: '⚠️ சில அம்சங்கள் தற்காலிகமாக இல்லை',
     checking: '⏳ ஏற்றுகிறது...',
     btnMarket: 'சந்தையை ஆராயுங்கள் →',
-    cardSoilLabel: 'மண் ஆரோக்கிய மதிப்பெண்',
-    cardSoilStatus: '● ஆரோக்கியமானது',
-    cardWeatherLabel: 'வானிலை முன்னறிவிப்பு',
-    cardWeatherVal: '28°C',
-    cardWeatherStatus: 'பகுதியளவு மேகம்',
-    cardCropLabel: 'பயிர் பரிந்துரை',
-    cardCropVal: 'அதிக விளைச்சல்',
-    cardCropStatus: 'மக்காச்சோளம்',
     aboutLabel: 'SMARTAGRI பற்றி',
     aboutTitle: 'உங்கள் பண்ணையுடன்\nவளரும் தொழில்நுட்பம்',
     aboutDesc:
@@ -605,7 +581,6 @@ export default function HomePage() {
   const [statsInView, setStatsInView] = useState(false);
   const statsRef = useRef(null);
   const heroRef = useRef(null);
-  const soilScore = useCountUp(82, 1600, true);
   const line1Words = wordCount(t.titleLine1);
   const line2Words = wordCount(t.titleLine2);
 
@@ -659,33 +634,10 @@ export default function HomePage() {
     };
   }, []);
 
-  // The floating cards lean toward the pointer: --mx/--my run from -1 to 1 across the hero.
-  function onHeroPointerMove(e) {
-    if (e.pointerType && e.pointerType !== 'mouse') return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty(
-      '--mx',
-      (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3),
-    );
-    e.currentTarget.style.setProperty(
-      '--my',
-      (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3),
-    );
-  }
-  function onHeroPointerLeave(e) {
-    e.currentTarget.style.setProperty('--mx', 0);
-    e.currentTarget.style.setProperty('--my', 0);
-  }
-
   return (
     <div className="home-page">
       {/* ── Hero ── */}
-      <section
-        className="home-hero"
-        ref={heroRef}
-        onPointerMove={onHeroPointerMove}
-        onPointerLeave={onHeroPointerLeave}
-      >
+      <section className="home-hero" ref={heroRef}>
         <div className="home-hero__bg" style={{ backgroundImage: `url(${heroBg})` }} />
         <div className="home-hero__overlay" />
         <div className="home-hero__motes" aria-hidden="true">
@@ -694,7 +646,7 @@ export default function HomePage() {
           ))}
         </div>
         <div className="home-hero__content">
-          <div className="home-hero__badge">🤖 {t.badge}</div>
+          <div className="home-hero__badge">{t.badge}</div>
           <h1 className="home-hero__title">
             <SplitWords text={t.titleLine1} />
             <br />
@@ -715,40 +667,6 @@ export default function HomePage() {
             <Link className="home-btn home-btn--primary" to="/marketplace">
               {t.btnMarket}
             </Link>
-          </div>
-        </div>
-        <div className="home-hero__cards">
-          <div className="home-float-card">
-            <div className="home-float-card__icon home-float-card__icon--green">🌱</div>
-            <div>
-              <div className="home-float-card__label">{t.cardSoilLabel}</div>
-              <div className="home-float-card__value">
-                {soilScore}
-                <span>/100</span>
-              </div>
-              <div className="home-float-card__meter" aria-hidden="true">
-                <i />
-              </div>
-              <div className="home-float-card__status">{t.cardSoilStatus}</div>
-            </div>
-          </div>
-          <div className="home-float-card">
-            <div className="home-float-card__icon home-float-card__icon--blue">🌤️</div>
-            <div>
-              <div className="home-float-card__label">{t.cardWeatherLabel}</div>
-              <div className="home-float-card__value">{t.cardWeatherVal}</div>
-              <div className="home-float-card__status home-float-card__status--live">
-                {t.cardWeatherStatus}
-              </div>
-            </div>
-          </div>
-          <div className="home-float-card">
-            <div className="home-float-card__icon home-float-card__icon--yellow">🌾</div>
-            <div>
-              <div className="home-float-card__label">{t.cardCropLabel}</div>
-              <div className="home-float-card__value">{t.cardCropVal}</div>
-              <div className="home-float-card__status">{t.cardCropStatus}</div>
-            </div>
           </div>
         </div>
         <div className="home-hero__scroll" aria-hidden="true" />

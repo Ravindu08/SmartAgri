@@ -5,6 +5,7 @@ import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
 import { useHelpTour } from '../../components/tour/HelpProvider';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { formatDate } from '../../utils/formatDate';
 import { personName, singularUnit } from '../../utils/labels';
 import { useLivePoll } from '../../hooks/useLive';
@@ -148,10 +149,15 @@ export default function TraderRequests() {
   useHelpTour(trqTourT);
   const [cancelling, setCancelling] = useState(null);
   const [cancelError, setCancelError] = useState('');
+  const [confirm, confirmDialog] = useConfirm();
 
   // A request the seller has not answered yet can be withdrawn; the stock goes back to the listing.
   async function cancelRequest(order) {
-    if (!window.confirm(t.confirmCancel || T.en.confirmCancel)) return;
+    const cancelWord = t.cancelRequest || T.en.cancelRequest;
+    if (
+      !(await confirm({ message: t.confirmCancel || T.en.confirmCancel, confirmLabel: cancelWord }))
+    )
+      return;
     setCancelling(order.id);
     setCancelError('');
     try {
@@ -194,6 +200,7 @@ export default function TraderRequests() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {confirmDialog}
       {/* Header */}
       <div
         style={{

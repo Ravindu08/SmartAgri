@@ -2,6 +2,7 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 
+from pydantic import EmailStr, TypeAdapter, ValidationError
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
@@ -204,6 +205,16 @@ def ensure_admin_user(db: Session) -> User:
             "ADMIN_EMAIL is not set, so the admin account was not checked or "
             "created. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env."
         )
+
+    # The address must be one the API can read back: one the schema refuses (a reserved
+    # .test domain, a typo) would otherwise be saved and then break every user list.
+    try:
+        TypeAdapter(EmailStr).validate_python(admin_email)
+    except ValidationError:
+        raise RuntimeError(
+            "ADMIN_EMAIL is not a valid e-mail address, so the admin account was not "
+            "checked or created. Fix it in backend/.env and restart."
+        ) from None
 
     user = get_user_by_email(db, admin_email)
     if user is not None:
