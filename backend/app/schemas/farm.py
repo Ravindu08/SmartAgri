@@ -1,9 +1,11 @@
 from datetime import datetime
 from enum import Enum
-from typing import Optional
+from typing import Annotated, Optional
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, model_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, PositiveFloat, model_validator
+
+from app.utils.numbers import QUANTITY_PLACES, round_positive
 
 
 class FarmSeason(str, Enum):
@@ -116,11 +118,15 @@ def _validate_farm_size(size: Optional[float], unit: Optional[SizeUnit]) -> None
         )
 
 
+# Stored with 3 decimals; a size that rounds to nothing is refused.
+FarmSize = Annotated[PositiveFloat, AfterValidator(lambda v: round_positive(v, QUANTITY_PLACES))]
+
+
 class FarmBase(BaseModel):
     farm_name: str = Field(min_length=1, max_length=255)
     location: str = Field(min_length=1, max_length=255)
     district: Optional[SriLankaDistrict] = None
-    farm_size: PositiveFloat
+    farm_size: FarmSize
     size_unit: SizeUnit = SizeUnit.ACRES
     soil_type: SoilType
     irrigation_type: Optional[IrrigationType] = None
@@ -142,7 +148,7 @@ class FarmUpdate(BaseModel):
     farm_name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     location: Optional[str] = Field(default=None, min_length=1, max_length=255)
     district: Optional[SriLankaDistrict] = None
-    farm_size: Optional[PositiveFloat] = None
+    farm_size: Optional[FarmSize] = None
     size_unit: Optional[SizeUnit] = None
     soil_type: Optional[SoilType] = None
     irrigation_type: Optional[IrrigationType] = None

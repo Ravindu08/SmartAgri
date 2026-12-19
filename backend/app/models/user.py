@@ -17,7 +17,6 @@ class UserRole(str, Enum):
     ADMIN = "Admin"
     LAND_OWNER = "Land Owner"
     TRADER = "Trader"
-    VISITOR = "Visitor"
 
 
 class User(Base):
@@ -36,7 +35,6 @@ class User(Base):
             values_callable=lambda enum_cls: [member.value for member in enum_cls],
         ),
         nullable=False,
-        default=UserRole.VISITOR,
     )
     roles: Mapped[list | None] = mapped_column(JSON, nullable=True)
     is_suspended: Mapped[bool] = mapped_column(
@@ -49,12 +47,6 @@ class User(Base):
     # invalidates every token issued before it.
     token_version: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default="0"
-    )
-    # Set on accounts imported with a shared password; until the owner chooses
-    # their own, the API refuses everything except reading /auth/me and
-    # changing the password.
-    must_change_password: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default="false"
     )
     email_verification_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     reset_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)

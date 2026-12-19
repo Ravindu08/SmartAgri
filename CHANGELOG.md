@@ -4,6 +4,22 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Changed (audit phase 3, data integrity)
+- Stock, prices and farm size are exact decimals in the database (3 and 2 places) with CHECK rules, so stock that
+  adds up to zero is marked Sold (it stayed on sale with 5e-17 left). Extra decimals are rounded; a value that
+  rounds to zero is refused. Cultivation sessions belong to a real user (foreign key) and use real dates.
+  Migration `c9d0e1f2a3b5` (stops with a message if a live Visitor account or a rule-breaking row exists; deletes
+  and counts cultivation sessions whose owner does not exist).
+- `alembic check` runs in CI, and the model/migration drift (`ix_notifications_is_read`) is fixed.
+- Feedback is sent to `/api/contact/submit-feedback` (was on the admin router).
+
+### Removed
+- The Visitor role: a guest has no account and no role. A deleted account with finished orders stays as a closed
+  shell (role Trader, no roles, cannot sign in).
+- Admins can no longer create accounts, import users or farms from CSV, change roles, rename or change the e-mail of
+  an account: only suspend, unsuspend and delete. With no imports left, the forced "change the shared password"
+  step is gone too (`users.must_change_password` dropped by the same migration).
+
 ### Fixed
 - Browser tab titles follow the chosen language (English, Sinhala, Tamil).
 

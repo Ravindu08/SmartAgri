@@ -268,7 +268,7 @@ Single mode — **Full Analysis**: N, P, K, Temperature, Rainfall, pH, Humidity 
 | **Admin** | Full platform oversight — users, farms, marketplace, reports, activity logs | Auto-created on startup |
 | **Land Owner** | Farm CRUD, crop management, cultivation tracker, marketplace listings | Self-register at `/register` |
 | **Trader** | Trader dashboard, marketplace browse & purchase requests, order tracking | Self-register at `/register` |
-| **Dual role** | Users can hold both Land Owner and Trader roles simultaneously | Admin grants or self-register both |
+| **Dual role** | Users can hold both Land Owner and Trader roles simultaneously | Pick both when registering (an admin cannot change roles) |
 
 ---
 
@@ -302,7 +302,7 @@ Single mode — **Full Analysis**: N, P, K, Temperature, Rainfall, pH, Humidity 
 - Email notifications via SMTP (configurable; disabled in dev — prints to console)
 
 **Admin Dashboard**
-- User management (view, suspend/unsuspend, role assignment, create accounts, delete)
+- User management (view, suspend/unsuspend, rename, resend e-mail verification, delete); admins cannot create accounts or change roles
 - Resend email verification for unverified users
 - Farm and cultivation oversight
 - Activity feed and user feedback review
@@ -317,7 +317,7 @@ Single mode — **Full Analysis**: N, P, K, Temperature, Rainfall, pH, Humidity 
 - JWT authentication: a 15-minute access token in memory and a rotating refresh token in an httpOnly cookie. Open the app on `localhost`, not `127.0.0.1`, so the cookie is sent
 - Multi-role accounts with live role switching
 - Account suspension by admin
-- Passwords hashed with Argon2; imported accounts must set a new password at first sign-in
+- Passwords hashed with Argon2
 - "Download my data", and account deletion with a 7-day wait to change your mind
 - A privacy page in all three languages
 - Dark mode / light mode (persisted in localStorage)

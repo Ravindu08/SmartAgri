@@ -279,10 +279,7 @@ SmartAgri/
         │   └── admin/
         │       ├── AdminDashboard.jsx
         │       ├── AdminUsers.jsx      # User list, suspend/unsuspend/delete
-        │       ├── AdminUserCreate.jsx
-        │       ├── AdminUserImport.jsx # Bulk-create users from CSV
         │       ├── AdminFarms.jsx
-        │       ├── AdminFarmImport.jsx # Bulk-create farms from CSV
         │       ├── AdminMarketplace.jsx
         │       ├── AdminActivity.jsx
         │       ├── AdminFeedback.jsx   # View, reply, resolve feedback tickets
@@ -656,7 +653,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 | `routers/notifications.py` | `/api/notifications/*` — list, unread count, mark read |
 | `routers/ratings.py` | `/api/ratings/*` — submit/read order ratings, seller aggregate |
 | `routers/payments.py` | Simulated checkout — one endpoint, no real gateway |
-| `routers/admin.py` | `/api/admin/*` — users, farms, activity, feedback, reports, marketplace, bulk import, harvest forecast, scheduled jobs, CSV exports |
+| `routers/admin.py` | `/api/admin/*` — users, farms, activity, feedback, reports, marketplace, harvest forecast, scheduled jobs, CSV exports |
 | `models/` | SQLAlchemy ORM models: User, Farm, Crop, CultivationSession, CultivationTask, MarketplaceListing, MarketplaceOrder, MarketplaceNegotiationMessage, Notification, Rating, Payment, UserActivity, Feedback |
 | `schemas/` | Pydantic request/response models |
 | `routers/live.py` | `POST /api/ws-ticket` and the `/ws` socket |
@@ -693,7 +690,6 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 3. Client `POST /auth/login` → server checks `is_verified` and `is_suspended`, then returns `{access_token, redirect_to, user}` and sets the refresh token in an httpOnly cookie (`smartagri_rt`, `Path=/auth`, Secure, SameSite=Lax)
 4. Client keeps the access token (15 minutes) in memory only and the user object in localStorage; it attaches the access token as `Authorization: Bearer <token>` on subsequent requests. `POST /auth/refresh` (cookie plus the `X-Requested-With: smartagri` header) returns a new access token and rotates the cookie when the access token expires or the page is reloaded (the frontend's `request()` wrapper does this automatically on a 401, then retries once; `restoreSession()` does it before the first render). A refresh token used a second time after a 10-second overlap ends every session of that user. `POST /auth/logout` ends this sign-in. See `docs/adr/0003`
 5. `get_current_user` dependency decodes the token on every protected route
-6. An account created by a CSV import has `must_change_password` set: login redirects it to `/change-password`, and every protected route answers `403 PASSWORD_CHANGE_REQUIRED` except `GET /auth/me` and `PUT /auth/me/password`. Changing or resetting the password clears it
 
 **Forgot password flow:**
 1. Client `POST /auth/forgot-password` → server emails a reset link (token valid 1 hour)
@@ -722,7 +718,6 @@ All routes are defined in `App.jsx` using React Router v7:
 | `/forgot-password` | `ForgotPasswordPage` | No — linked from login page |
 | `/reset-password?token=` | `ResetPasswordPage` | No — linked from reset email |
 | `/role-select` | `RoleSelectPage` | JWT (shown after login for dual-role users) |
-| `/change-password` | `ChangePasswordPage` | JWT — first login of an imported account |
 | `/` | `HomePage` | No |
 | `/marketplace` | `MarketplacePage` | No (view switches by active role) |
 | `/crop-recommendation` | `CropRecommendation` | No |
@@ -754,11 +749,8 @@ All routes are defined in `App.jsx` using React Router v7:
 | `/trader/help` | `TraderHelp` | Trader JWT |
 | `/admin/dashboard` | `AdminDashboard` | Admin JWT |
 | `/admin/users` | `AdminUsers` | Admin JWT |
-| `/admin/users/create` | `AdminUserCreate` | Admin JWT |
-| `/admin/users/import` | `AdminUserImport` | Admin JWT — bulk-create users from CSV |
 | `/admin/marketplace` | `AdminMarketplace` | Admin JWT |
 | `/admin/farms` | `AdminFarms` | Admin JWT |
-| `/admin/farms/import` | `AdminFarmImport` | Admin JWT — bulk-create farms from CSV |
 | `/admin/activity` | `AdminActivity` | Admin JWT |
 | `/admin/feedback` | `AdminFeedback` | Admin JWT |
 | `/admin/reports` | `AdminReports` | Admin JWT |
@@ -1118,13 +1110,10 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/api/admin/users` | List all users with `is_verified`, role badges, status |
-| `POST` | `/api/admin/users` | Create a user account |
 | `PATCH` | `/api/admin/users/{id}` | Suspend or unsuspend a user (`{"is_suspended": true/false}`) |
 | `DELETE` | `/api/admin/users/{id}` | Delete a user |
 | `POST` | `/api/admin/users/{id}/resend-verification` | Resend verification code for an unverified user |
-| `POST` | `/api/admin/users/bulk` | Bulk-create users from an uploaded CSV; each must change the password at first login |
 | `GET` | `/api/admin/farms` | List all farms across all users |
-| `POST` | `/api/admin/farms/bulk` | Bulk-create farms from an uploaded CSV; new farmer accounts must change the password at first login |
 | `GET` | `/api/admin/marketplace/listings` | All listings (any status) |
 | `PATCH` | `/api/admin/marketplace/listings/{id}/archive` | Archive a listing |
 | `GET` | `/api/admin/marketplace/orders` | All orders platform-wide |
@@ -1132,7 +1121,7 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 | `GET` | `/api/admin/feedback` | All feedback submissions |
 | `DELETE` | `/api/admin/feedback/{id}` | Delete a feedback submission |
 | `POST` | `/api/admin/feedback/{id}/reply` | Reply to and resolve a feedback ticket |
-| `POST` | `/api/admin/submit-feedback` | Submit feedback (any authenticated user — this is what the "Send Feedback" sidebar button calls) |
+| `POST` | `/api/contact/submit-feedback` | Submit feedback (any authenticated user — this is what the "Send Feedback" sidebar button calls) |
 | `GET` | `/api/admin/reports` | Platform stats: `{users:{total,land_owners,traders,suspended}, farms:{total}, marketplace:{total_listings,total_orders}, feedback:{open}}` |
 | `GET` | `/api/admin/harvest-forecast?district=` | Upcoming harvest dates derived from active cultivation sessions, optionally filtered by district |
 | `GET` | `/api/admin/jobs` | Scheduled jobs: last run, result, next run and whether the worker is running |
@@ -1230,7 +1219,6 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 - **Multi-role accounts:** dual Land Owner + Trader users select active role at login; `Switch Role` button in sidebars for instant switching without re-login.
 - **Email-based registration with a code, not a link:** `POST /auth/verify-email` takes `{email, code}` — a 6-digit code emailed on registration, entered on `VerifyCodePage` — replacing the earlier link/token design.
 - **Marketplace negotiation:** buyers and sellers exchange counter-offers via `POST /api/marketplace/orders/{id}/negotiation`, persisted as an append-only `marketplace_negotiation_messages` thread (separate from the "current offer" snapshot on the order itself).
-- **Admin bulk import:** `AdminUserImport.jsx` / `AdminFarmImport.jsx` + `POST /api/admin/users/bulk` / `/api/admin/farms/bulk` — create many users or farms from an uploaded CSV in one action.
 - **Admin harvest forecast:** `AdminHarvestForecast.jsx` + `GET /api/admin/harvest-forecast` — upcoming harvest dates derived from active cultivation sessions across all farms, filterable by district, exportable as CSV.
 
 ### v8.0 — Payment step added to the order lifecycle (2026-07-13)

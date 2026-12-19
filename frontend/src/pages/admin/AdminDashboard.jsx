@@ -102,7 +102,6 @@ const T = {
     openFeedback: 'Open Feedback',
     needsAttention: 'Needs attention',
     allClear: 'All clear',
-    addUser: '+ Add User',
     viewFeedback: '💬 View Feedback',
     fullReports: '📈 Full Reports',
     recentActivity: 'Recent Activity',
@@ -122,7 +121,6 @@ const T = {
     openFeedback: 'විවෘත ප්‍රතිචාර',
     needsAttention: 'අවධානය අවශ්‍යයි',
     allClear: 'සියල්ල හොඳයි',
-    addUser: '+ පරිශීලකයෙකු එකතු කරන්න',
     viewFeedback: '💬 ප්‍රතිචාර බලන්න',
     fullReports: '📈 සම්පූර්ණ වාර්තා',
     recentActivity: 'මෑත ක්‍රියාකාරකම්',
@@ -142,7 +140,6 @@ const T = {
     openFeedback: 'திறந்த கருத்துக்கள்',
     needsAttention: 'கவனம் தேவை',
     allClear: 'அனைத்தும் சரி',
-    addUser: '+ பயனரைச் சேர்க்கவும்',
     viewFeedback: '💬 கருத்துக்களைக் காண்க',
     fullReports: '📈 முழு அறிக்கைகள்',
     recentActivity: 'சமீபத்திய செயல்பாடு',
@@ -241,7 +238,6 @@ export default function AdminDashboard() {
   if (loading) return <SkeletonStatCards count={8} />;
 
   const quickLinks = [
-    { to: '/admin/users/create', label: t.addUser, color: 'var(--ink-violet)' },
     { to: '/admin/feedback', label: t.viewFeedback, color: 'var(--ink-red)' },
     { to: '/admin/reports', label: t.fullReports, color: 'var(--ink-blue)' },
   ];

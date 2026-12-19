@@ -39,15 +39,11 @@ export const PAGES = [
   // Dual role
   { path: '/role-select', as: 'dual' },
   // Imported account still on its shared password
-  { path: '/change-password', as: 'flagged' },
   // Admin
   { path: '/admin/dashboard', as: 'admin' },
   { path: '/admin/users', as: 'admin' },
-  { path: '/admin/users/create', as: 'admin' },
-  { path: '/admin/users/import', as: 'admin' },
   { path: '/admin/marketplace', as: 'admin' },
   { path: '/admin/farms', as: 'admin' },
-  { path: '/admin/farms/import', as: 'admin' },
   { path: '/admin/activity', as: 'admin' },
   { path: '/admin/feedback', as: 'admin' },
   { path: '/admin/reports', as: 'admin' },

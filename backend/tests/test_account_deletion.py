@@ -6,7 +6,7 @@ ignores the foreign keys this has to respect.
 
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import select
@@ -149,7 +149,7 @@ def test_a_deleted_account_with_orders_stays_readable_to_the_other_side(uploads)
                 image_data=farm_pic,
             )
         )
-        session = CultivationSession(user_id=str(uid), crop="Rice", planting_date="2026-01-01")
+        session = CultivationSession(user_id=uid, crop="Rice", planting_date=date(2026, 1, 1))
         db.add(session)
         db.flush()
         db.add(
@@ -159,7 +159,7 @@ def test_a_deleted_account_with_orders_stays_readable_to_the_other_side(uploads)
                 type="water",
                 title="Water",
                 day=1,
-                scheduled_date="2026-01-02",
+                scheduled_date=date(2026, 1, 2),
                 stage_id="s",
                 stage_name="s",
                 photo=task_pic,

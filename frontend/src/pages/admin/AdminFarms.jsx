@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
 import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
@@ -15,7 +14,6 @@ const T = {
     title: 'All Farms',
     loading: 'Loading…',
     noFarms: 'No farms found',
-    importCsv: 'Import CSV',
     searchPlaceholder: 'Search name or district…',
     colFarmName: 'Farm Name',
     colDistrict: 'District',
@@ -27,7 +25,6 @@ const T = {
     title: 'සියලු ගොවිපළ',
     loading: 'පූරණය වෙමින්...',
     noFarms: 'ගොවිපළ හමු නොවීය',
-    importCsv: 'CSV ආයාත කරන්න',
     searchPlaceholder: 'නම හෝ දිස්ත්‍රික්කය සොයන්න...',
     colFarmName: 'ගොවිපළ නම',
     colDistrict: 'දිස්ත්‍රික්කය',
@@ -39,7 +36,6 @@ const T = {
     title: 'அனைத்துப் பண்ணைகளும்',
     loading: 'ஏற்றுகிறது...',
     noFarms: 'பண்ணைகள் கிடைக்கவில்லை',
-    importCsv: 'CSV இறக்குமதி',
     searchPlaceholder: 'பெயர் அல்லது மாவட்டம் தேடவும்...',
     colFarmName: 'பண்ணை பெயர்',
     colDistrict: 'மாவட்டம்',
@@ -52,7 +48,6 @@ const T = {
 export default function AdminFarms() {
   const { lang } = useApp();
   const t = T[lang] || T.en;
-  const navigate = useNavigate();
 
   const [farms, setFarms] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -105,22 +100,6 @@ export default function AdminFarms() {
           </span>
         </h1>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button
-            type="button"
-            onClick={() => navigate('/admin/farms/import')}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              background: 'var(--card)',
-              border: '1px solid var(--border)',
-              color: 'var(--text)',
-              fontWeight: 600,
-              fontSize: '15px',
-              cursor: 'pointer',
-            }}
-          >
-            📥 {t.importCsv}
-          </button>
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}

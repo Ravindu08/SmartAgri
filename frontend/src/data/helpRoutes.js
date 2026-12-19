@@ -19,7 +19,6 @@ export const HELP_ROUTES = {
   '/forgot-password': 'link',
   '/reset-password': 'link',
   '/role-select': 'link',
-  '/change-password': 'link',
 
   '/landowner/dashboard': 'tour',
   '/landowner/farms': 'tour',
@@ -42,11 +41,8 @@ export const HELP_ROUTES = {
 
   '/admin/dashboard': 'tour',
   '/admin/users': 'none',
-  '/admin/users/create': 'none',
-  '/admin/users/import': 'none',
   '/admin/marketplace': 'none',
   '/admin/farms': 'none',
-  '/admin/farms/import': 'none',
   '/admin/activity': 'none',
   '/admin/feedback': 'none',
   '/admin/reports': 'none',

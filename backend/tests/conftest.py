@@ -37,7 +37,7 @@ import pytest
 
 # The cultivation tracker requires a logged-in user. ML-service tests have no
 # users table, so they run as this fixed id instead of presenting a real token.
-ML_TEST_USER = "test-user-ml"
+ML_TEST_USER = "900001"
 
 
 def pytest_sessionfinish(session, exitstatus):
@@ -68,8 +68,24 @@ def _fresh_database():
     """Give each test module empty tables, so files never see each other's rows."""
     import app.main  # noqa: F401 — registers every model on Base.metadata
     from app.db.database import Base
-    from tests.db import engine
+    from tests.db import TestingSessionLocal, engine
 
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
+    # The fixed user the ML tests run as owns their cultivations, and they now
+    # belong to a real row.
+    from app.models.user import User, UserRole
+
+    with TestingSessionLocal() as db:
+        db.add(
+            User(
+                id=int(ML_TEST_USER),
+                full_name="ML Test User",
+                email="ml-test-user@ml-smartagri.com",
+                hashed_password="!test",  # allow-secret
+                role=UserRole.LAND_OWNER,
+                roles=[UserRole.LAND_OWNER.value],
+            )
+        )
+        db.commit()
     yield

@@ -316,9 +316,9 @@ def test_whoever_must_answer_is_warned_in_the_last_day_only(mails):
 # ── Reminders ───────────────────────────────────────────────────────────────
 
 
-def _tasks(db, user_id: str, *tasks: tuple, crop="Okra", status="active") -> None:
+def _tasks(db, user_id: int, *tasks: tuple, crop="Okra", status="active") -> None:
     session = CultivationSession(
-        user_id=user_id, crop=crop, planting_date="2027-03-01", status=status
+        user_id=user_id, crop=crop, planting_date=date(2027, 3, 1), status=status
     )
     db.add(session)
     db.flush()
@@ -330,7 +330,7 @@ def _tasks(db, user_id: str, *tasks: tuple, crop="Okra", status="active") -> Non
                 type="water",
                 title="Water",
                 day=1,
-                scheduled_date=(TODAY + timedelta(days=days_ahead)).isoformat(),
+                scheduled_date=TODAY + timedelta(days=days_ahead),
                 stage_id="s",
                 stage_name="S",
                 status=state,
@@ -342,15 +342,14 @@ def _tasks(db, user_id: str, *tasks: tuple, crop="Okra", status="active") -> Non
 def test_reminders_count_tomorrows_pending_tasks_by_crop(mails):
     with TestingSessionLocal() as db:
         owner, quiet, idle = _user(db), _user(db, email_alerts=False), _user(db)
-        mine = str(owner.id)
+        mine = owner.id
         _tasks(
             db, mine, (1, "pending"), (1, "pending"), (1, "done"), (0, "pending"), (2, "pending")
         )
         _tasks(db, mine, (1, "pending"), crop="Carrot")
         _tasks(db, mine, (1, "pending"), crop="Maize", status="completed")
-        _tasks(db, str(quiet.id), (1, "pending"))
-        _tasks(db, str(idle.id), (3, "pending"))
-        _tasks(db, "test-user-ml", (1, "pending"))  # an old row that is nobody's number
+        _tasks(db, quiet.id, (1, "pending"))
+        _tasks(db, idle.id, (3, "pending"))
         alerts.send_task_reminders(db, TODAY)
         alerts.send_task_reminders(db, TODAY)
         got = [params for to, _, params, _ in mails if to == owner.email]
@@ -367,7 +366,7 @@ def test_the_summary_has_new_visible_listings_in_categories_bought_before(mails)
     category, now = f"Spices-{tag}", datetime.now(timezone.utc)
     with TestingSessionLocal() as db:
         seller, hidden = _user(db), _user(db, is_suspended=True)
-        trader = _user(db, role=UserRole.VISITOR, roles=["Trader"])
+        trader = _user(db, role=UserRole.LAND_OWNER, roles=["Trader"])
         stranger = _user(db, role=UserRole.TRADER)
         _order(db, seller, trader, 30, category=category)
         _order(db, seller, trader, 30, category="General")

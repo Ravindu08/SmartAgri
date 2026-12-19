@@ -2,32 +2,26 @@ import csv
 import io
 import logging
 from datetime import datetime, timedelta, timezone
-from typing import Literal, Optional
+from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.core.deps import get_current_user, get_db, require_admin
-from app.core.limiter import limiter, scaled, user_or_ip
-from app.core.security import hash_password
+from app.core.deps import get_db, require_admin
 from app.models.activity import Feedback, UserActivity
 from app.models.cultivation import CultivationSession
 from app.models.farm import Farm
 from app.models.marketplace import MarketplaceListing, MarketplaceListingStatus, MarketplaceOrder
 from app.models.user import User, UserRole
-from app.schemas.farm import SriLankaDistrict
 from app.schemas.jobs import JobsRead
 from app.schemas.user import UserRead
 from app.services import account_deletion, jobs
 from app.services.auth import (
-    cancel_email_change,
     generate_verification_token,
-    get_user_by_email,
-    normalize_email,
 )
 from app.services.email import send_feedback_reply_email, send_verification_email
 from app.services.email_queue import queue_email
@@ -44,27 +38,11 @@ MAX_PAGE = 500
 # ── Pydantic schemas (admin-local) ────────────────────────────────────────────
 
 
-class AdminUserCreate(BaseModel):
-    full_name: str = Field(min_length=2, max_length=255)
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=255)
-    role: str = "Land Owner"
-    roles: Optional[list[str]] = None
-
-
 class AdminUserPatch(BaseModel):
-    full_name: Optional[str] = Field(default=None, min_length=2, max_length=255)
-    email: Optional[EmailStr] = None
-    roles: Optional[list[str]] = None
+    # An admin may suspend or unsuspend an account, nothing else: name, e-mail and
+    # roles belong to the person, so any other field is refused.
+    model_config = ConfigDict(extra="forbid")
     is_suspended: Optional[bool] = None
-
-
-class FeedbackCreate(BaseModel):
-    # Spaces alone are not a subject or a message.
-    model_config = ConfigDict(str_strip_whitespace=True)
-    type: Literal["feedback", "complaint", "bug"] = "feedback"
-    subject: str = Field(min_length=1, max_length=255)
-    message: str = Field(min_length=1, max_length=5000)
 
 
 class FeedbackReply(BaseModel):
@@ -101,48 +79,7 @@ class FeedbackRead(BaseModel):
     user_email: Optional[str] = None
 
 
-class BulkUserRow(BaseModel):
-    full_name: str
-    email: EmailStr
-
-
-class BulkUserImport(BaseModel):
-    users: list[BulkUserRow]
-    default_password: str = Field(min_length=8, max_length=255)
-    role: str = "Land Owner"
-
-
-class BulkFarmRow(BaseModel):
-    farmer_name: str
-    email: EmailStr
-    district: str
-    farm_name: str
-    soil_type: str
-    size: float
-    size_unit: str = "acres"
-    irrigation_type: str = "Rain-fed"
-
-
-class BulkFarmImport(BaseModel):
-    farms: list[BulkFarmRow]
-    default_password: str = Field(min_length=8, max_length=255)
-
-
 # ── Helpers ───────────────────────────────────────────────────────────────────
-
-
-def _validated_roles(roles: list[str]) -> list[str]:
-    """Role names as stored, without duplicates; 400 on anything that is not a role."""
-    valid = {r.value for r in UserRole}
-    bad = [r for r in roles if r not in valid]
-    if bad:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {bad[0]}")
-    unique = list(dict.fromkeys(roles))
-    # Admin access is decided by the primary role alone, so an account listed
-    # as "Admin" plus something else would look like an admin without being one.
-    if UserRole.ADMIN.value in unique and len(unique) > 1:
-        raise HTTPException(status_code=400, detail="Admin cannot be combined with another role")
-    return unique
 
 
 def _names_by_id(db: Session, ids) -> dict[int, str]:
@@ -219,46 +156,6 @@ def list_users(
     return JSONResponse(rows)
 
 
-@router.post("/users", response_model=UserRead, status_code=status.HTTP_201_CREATED)
-def admin_create_user(
-    payload: AdminUserCreate,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
-) -> UserRead:
-    if get_user_by_email(db, payload.email):
-        raise HTTPException(status_code=409, detail="Email already registered")
-
-    try:
-        role_enum = UserRole(payload.role)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}") from None
-
-    roles_list = _validated_roles(payload.roles) if payload.roles else [payload.role]
-    # `role` is what the admin check reads, so it must agree with the list.
-    if role_enum.value not in roles_list or UserRole.ADMIN.value in roles_list:
-        role_enum = UserRole(roles_list[0])
-    user = User(
-        full_name=payload.full_name,
-        email=normalize_email(payload.email),
-        hashed_password=hash_password(payload.password),
-        role=role_enum,
-        roles=roles_list,
-        is_verified=True,
-    )
-    db.add(user)
-    db.commit()
-    db.refresh(user)
-    log_activity(
-        db,
-        user_id=user.id,
-        actor_id=admin.id,
-        action="admin_create_user",
-        entity_type="user",
-        details=f"Created {user.email}",
-    )
-    return UserRead.model_validate(user)
-
-
 @router.patch("/users/{user_id}", response_model=UserRead)
 def admin_patch_user(
     user_id: int,
@@ -279,29 +176,6 @@ def admin_patch_user(
         )
 
     changes = []
-    if payload.full_name is not None:
-        user.full_name = payload.full_name
-        changes.append("name")
-    if payload.email is not None:
-        existing = get_user_by_email(db, payload.email)
-        if existing and existing.id != user.id:
-            raise HTTPException(status_code=409, detail="Email already in use")
-        # An address the user was still confirming must not overwrite this one later.
-        cancel_email_change(user)
-        user.email = normalize_email(payload.email)
-        changes.append("email")
-    if payload.roles is not None:
-        roles = _validated_roles(payload.roles)
-        if not roles:
-            raise HTTPException(status_code=400, detail="A user needs at least one role")
-        # Dropping your own Admin role would lock the panel with nobody left to undo it.
-        if user.id == admin.id and UserRole.ADMIN.value not in roles:
-            raise HTTPException(status_code=400, detail="Cannot remove your own Admin role")
-        user.roles = roles
-        # Keep the primary role when it is still held; it decides admin access.
-        if user.role.value not in roles:
-            user.role = UserRole(roles[0])
-        changes.append("roles")
     if payload.is_suspended is not None:
         user.is_suspended = payload.is_suspended
         changes.append("suspended" if payload.is_suspended else "unsuspended")
@@ -594,31 +468,6 @@ def admin_reply_feedback(
     return FeedbackRead.model_validate(fb)
 
 
-# ── Feedback submission (any authenticated user) ──────────────────────────────
-
-
-@router.post("/submit-feedback", status_code=status.HTTP_201_CREATED)
-@limiter.limit(scaled("10/hour"), key_func=user_or_ip)
-def submit_feedback(
-    request: Request,
-    payload: FeedbackCreate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    fb = Feedback(
-        user_id=current_user.id,
-        type=payload.type,
-        subject=payload.subject,
-        message=payload.message,
-        status="open",
-        created_at=datetime.now(timezone.utc),
-    )
-    db.add(fb)
-    db.commit()
-    db.refresh(fb)
-    return {"id": fb.id, "status": "submitted"}
-
-
 # ── Reports ───────────────────────────────────────────────────────────────────
 
 
@@ -798,8 +647,8 @@ def export_orders_csv(db: Session = Depends(get_db), _: User = Depends(require_a
             "listing_name": o.listing_name,
             "buyer": o.buyer_name,
             "seller": o.seller_name,
-            "quantity": o.requested_quantity,
-            "agreed_price": o.agreed_price or o.proposed_price or "",
+            "quantity": float(o.requested_quantity),
+            "agreed_price": float(o.agreed_price or o.proposed_price or 0) or "",
             "status": o.status.value,
             "created_at": o.created_at.isoformat() if o.created_at else "",
             "completed_at": o.completed_at.isoformat() if o.completed_at else "",
@@ -840,146 +689,6 @@ def export_activity_csv(db: Session = Depends(get_db), _: User = Depends(require
         for a in activities
     ]
     return _csv_response(rows, _ACTIVITY_COLUMNS, "smartagri_activity.csv")
-
-
-# ── Bulk user import ──────────────────────────────────────────────────────────
-
-
-@router.post("/users/bulk", status_code=status.HTTP_201_CREATED)
-def admin_bulk_create_users(
-    payload: BulkUserImport,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
-):
-    try:
-        role_enum = UserRole(payload.role)
-    except ValueError:
-        raise HTTPException(status_code=400, detail=f"Invalid role: {payload.role}") from None
-
-    created, skipped, errors = 0, 0, []
-    for row in payload.users:
-        email_str = normalize_email(row.email)
-        if get_user_by_email(db, email_str):
-            skipped += 1
-            continue
-        try:
-            # Savepoint per row: a bad row rolls back alone instead of leaving
-            # the session unusable for every row after it.
-            with db.begin_nested():
-                db.add(
-                    User(
-                        full_name=row.full_name,
-                        email=email_str,
-                        hashed_password=hash_password(payload.default_password),
-                        role=role_enum,
-                        roles=[payload.role],
-                        is_verified=True,
-                        must_change_password=True,
-                    )
-                )
-                db.flush()
-            created += 1
-        except Exception as e:
-            errors.append({"email": email_str, "error": str(e)})
-
-    db.commit()
-    log_activity(
-        db,
-        user_id=None,
-        actor_id=admin.id,
-        action="admin_bulk_import_users",
-        entity_type="user",
-        details=f"created={created} skipped={skipped}",
-    )
-    return {"created": created, "skipped": skipped, "errors": errors}
-
-
-# ── Bulk farm + user import ───────────────────────────────────────────────────
-
-
-@router.post("/farms/bulk", status_code=status.HTTP_201_CREATED)
-def admin_bulk_import_farms(
-    payload: BulkFarmImport,
-    db: Session = Depends(get_db),
-    admin: User = Depends(require_admin),
-):
-    districts = {d.value.lower(): d.value for d in SriLankaDistrict}
-    created_users, created_farms, skipped, errors = 0, 0, 0, []
-    for row in payload.farms:
-        email_str = normalize_email(row.email)
-        # Checked per row, so one bad line is reported and the rest still import.
-        district = districts.get(row.district.strip().lower())
-        problem = (
-            "Farm name is required"
-            if not row.farm_name.strip()
-            else "Farmer name is required"
-            if not row.farmer_name.strip()
-            else f"Unknown district: {row.district}"
-            if district is None
-            else "Farm size must be greater than 0"
-            if not row.size > 0
-            else None
-        )
-        if problem:
-            errors.append({"email": email_str, "error": problem})
-            continue
-        try:
-            # Savepoint per row: a bad row rolls back alone (its new user too)
-            # instead of leaving the session unusable for every row after it.
-            with db.begin_nested():
-                user = get_user_by_email(db, email_str)
-                is_new_user = user is None
-                if is_new_user:
-                    user = User(
-                        full_name=row.farmer_name.strip(),
-                        email=email_str,
-                        hashed_password=hash_password(payload.default_password),
-                        role=UserRole.LAND_OWNER,
-                        roles=["Land Owner"],
-                        is_verified=True,
-                        must_change_password=True,
-                    )
-                    db.add(user)
-                    db.flush()
-
-                db.add(
-                    Farm(
-                        farm_name=row.farm_name.strip(),
-                        district=district,
-                        soil_type=row.soil_type.strip(),
-                        farm_size=row.size,
-                        size_unit=row.size_unit,
-                        irrigation_type=row.irrigation_type,
-                        owner_id=user.id,
-                        location=district,
-                        season="Maha",
-                    )
-                )
-                db.flush()
-            # Counted only once the row's savepoint has been released.
-            if is_new_user:
-                created_users += 1
-            else:
-                skipped += 1
-            created_farms += 1
-        except Exception as e:
-            errors.append({"email": email_str, "error": str(e)})
-
-    db.commit()
-    log_activity(
-        db,
-        user_id=None,
-        actor_id=admin.id,
-        action="admin_bulk_import_farms",
-        entity_type="farm",
-        details=f"users={created_users} farms={created_farms} skipped={skipped}",
-    )
-    return {
-        "created_users": created_users,
-        "created_farms": created_farms,
-        "skipped": skipped,
-        "errors": errors,
-    }
 
 
 # ── Farm data export (for research) ──────────────────────────────────────────
@@ -1030,7 +739,7 @@ def export_farms_csv(db: Session = Depends(get_db), _: User = Depends(require_ad
                         "owner_email": owner.email if owner else "",
                         "crop": s.crop,
                         "cultivation_status": s.status,
-                        "planting_date": s.planting_date or "",
+                        "planting_date": s.planting_date.isoformat(),
                     }
                 )
         else:
@@ -1075,13 +784,7 @@ def admin_harvest_forecast(
         q = q.where(CultivationSession.district == district)
     sessions = db.execute(q).unique().scalars().all()
 
-    def _owner_id(session):
-        try:
-            return int(session.user_id) if session.user_id else None
-        except (ValueError, TypeError):
-            return None
-
-    owner_ids = {oid for oid in map(_owner_id, sessions) if oid is not None}
+    owner_ids = {session.user_id for session in sessions}
     users = (
         {u.id: u for u in db.execute(select(User).where(User.id.in_(owner_ids))).scalars()}
         if owner_ids
@@ -1095,15 +798,10 @@ def admin_harvest_forecast(
             continue
 
         max_day = max((t.day for t in tasks), default=0)
-        try:
-            plant_dt = datetime.strptime(session.planting_date, "%Y-%m-%d").date()
-            harvest_dt = plant_dt + timedelta(days=max_day)
-            harvest_str = harvest_dt.isoformat()
-        except (ValueError, TypeError):
-            harvest_str = None
+        harvest_str = (session.planting_date + timedelta(days=max_day)).isoformat()
 
         farm = session.farm
-        user = users.get(_owner_id(session))
+        user = users.get(session.user_id)
         # A session whose owner no longer exists is left-over data, not a harvest to plan for.
         if user is None:
             continue
@@ -1115,7 +813,7 @@ def admin_harvest_forecast(
                 "district": session.district or (farm.district if farm else "—") or "—",
                 "crop": session.crop,
                 "farmer_name": user.full_name if user else "—",
-                "planting_date": session.planting_date or "",
+                "planting_date": session.planting_date.isoformat(),
                 "estimated_harvest_date": harvest_str,
                 "farm_size": farm.farm_size if farm else None,
                 "size_unit": farm.size_unit if farm else "acres",

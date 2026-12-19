@@ -16,7 +16,7 @@ from app.models.marketplace import (
     MarketplaceOrder,
     MarketplaceOrderStatus,
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.services.marketplace_service import expire_stale_pending_orders, restore_order_stock
 from tests.db import TestingSessionLocal, engine
 
@@ -30,8 +30,11 @@ def _listing_with_orders(*ages_in_days: int) -> tuple:
     with TestingSessionLocal() as db:
         users = [
             User(
-                full_name=n, email=f"{n}-{uuid4().hex}@x.test", hashed_password="x"
-            )  # allow-secret
+                full_name=n,
+                email=f"{n}-{uuid4().hex}@x.test",
+                hashed_password="x",  # allow-secret
+                role=UserRole.TRADER,
+            )
             for n in ("seller", "buyer")
         ]
         db.add_all(users)

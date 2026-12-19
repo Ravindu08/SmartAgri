@@ -564,7 +564,7 @@ def test_token_without_version_claim_still_works_until_password_changes():
     assert client.get("/auth/me", headers=_h(legacy)).status_code == 401
 
 
-# ── Admin: CSV exports, list paging, bulk import ─────────────────────────────
+# ── Admin: CSV exports, list paging ─────────────────────────────
 
 
 def test_csv_export_neutralises_formula_cells():
@@ -623,73 +623,6 @@ def test_admin_user_list_is_paged():
             client.get(f"/api/admin/{path}", headers=_h(admin), params={"limit": 1}).status_code
             == 200
         )
-
-
-def test_bulk_import_keeps_going_after_a_bad_row():
-    # A 300-character name overflows VARCHAR(255) on PostgreSQL. Before the
-    # per-row savepoint that error poisoned the session, so every later row
-    # failed too. (SQLite ignores the length, so there all three are created.)
-    admin = _login_new(UserRole.ADMIN)
-    r = client.post(
-        "/api/admin/users/bulk",
-        headers=_h(admin),
-        json={
-            "default_password": PASSWORD,
-            "role": "Trader",
-            "users": [
-                {"full_name": "Good Before", "email": "bulk-before@fixes-smartagri.com"},
-                {"full_name": "x" * 300, "email": "bulk-bad@fixes-smartagri.com"},
-                {"full_name": "Good After", "email": "bulk-after@fixes-smartagri.com"},
-            ],
-        },
-    )
-    assert r.status_code == 201, r.text
-    body = r.json()
-    assert body["created"] + len(body["errors"]) == 3
-    assert all(e["email"] == "bulk-bad@fixes-smartagri.com" for e in body["errors"])
-
-    for email in ("bulk-before@fixes-smartagri.com", "bulk-after@fixes-smartagri.com"):
-        assert (
-            client.post("/auth/login", json={"email": email, "password": PASSWORD}).status_code
-            == 200
-        )
-
-    r = client.post(
-        "/api/admin/farms/bulk",
-        headers=_h(admin),
-        json={
-            "default_password": PASSWORD,
-            "farms": [
-                {
-                    "farmer_name": "y" * 300,
-                    "email": "farm-bad@fixes-smartagri.com",
-                    "district": "Kandy",
-                    "farm_name": "Bad Farm",
-                    "soil_type": "Loam",
-                    "size": 2,
-                },
-                {
-                    "farmer_name": "Good Farmer",
-                    "email": "farm-good@fixes-smartagri.com",
-                    "district": "Kandy",
-                    "farm_name": "Good Farm",
-                    "soil_type": "Loam",
-                    "size": 2,
-                },
-            ],
-        },
-    )
-    assert r.status_code == 201, r.text
-    body = r.json()
-    assert body["created_farms"] + len(body["errors"]) == 2
-    assert body["created_farms"] >= 1
-    assert all(e["email"] == "farm-bad@fixes-smartagri.com" for e in body["errors"])
-    assert (
-        client.post(
-            "/auth/login", json={"email": "farm-good@fixes-smartagri.com", "password": PASSWORD}
-        ).status_code
-        == 200
-    )
 
 
 # ── Cultivation tracker (ML service) requires the owner's token ───────────────
@@ -836,32 +769,6 @@ def test_review_and_activity_limits_are_validated():
     assert client.get("/api/ratings/users/1/reviews?limit=-1").status_code == 422
     assert client.get("/api/ratings/users/1/reviews?limit=5").status_code == 200
     assert client.get("/api/admin/activity?limit=-1", headers=_h(admin)).status_code == 422
-
-
-def test_admin_cannot_assign_an_unknown_role_or_drop_own_admin_role():
-    admin, user = _login_new(UserRole.ADMIN), _login_new(UserRole.TRADER)
-    uid, aid = user["user"]["id"], admin["user"]["id"]
-    assert (
-        client.patch(
-            f"/api/admin/users/{uid}", headers=_h(admin), json={"roles": ["Superuser"]}
-        ).status_code
-        == 400
-    )
-    assert (
-        client.patch(f"/api/admin/users/{uid}", headers=_h(admin), json={"roles": []}).status_code
-        == 400
-    )
-    assert (
-        client.patch(
-            f"/api/admin/users/{aid}", headers=_h(admin), json={"roles": ["Trader"]}
-        ).status_code
-        == 400
-    )
-    r = client.patch(
-        f"/api/admin/users/{uid}", headers=_h(admin), json={"roles": ["Trader", "Land Owner"]}
-    )
-    assert r.status_code == 200, r.text
-    assert (r.json()["role"], r.json()["roles"]) == ("Trader", ["Trader", "Land Owner"])
 
 
 def test_admin_account_cannot_delete_itself():
@@ -1066,11 +973,11 @@ def test_suspended_sellers_listings_are_taken_off_the_market():
 def test_feedback_needs_real_text_and_lists_its_sender():
     admin, user = _login_new(UserRole.ADMIN), _login_new(UserRole.TRADER)
     blank = client.post(
-        "/api/admin/submit-feedback", headers=_h(user), json={"subject": "   ", "message": "  "}
+        "/api/contact/submit-feedback", headers=_h(user), json={"subject": "   ", "message": "  "}
     )
     assert blank.status_code == 422
     ok = client.post(
-        "/api/admin/submit-feedback",
+        "/api/contact/submit-feedback",
         headers=_h(user),
         json={"type": "bug", "subject": " Button ", "message": "It does nothing"},
     )
@@ -1094,41 +1001,6 @@ def test_new_password_must_differ_from_the_current_one():
     assert r.status_code == 400
 
 
-def test_bulk_farm_import_reports_bad_rows_and_keeps_good_ones():
-    admin = _login_new(UserRole.ADMIN)
-    row = {
-        "farmer_name": "Bulk Farmer",
-        "email": "bulk-farmer@fixes-smartagri.com",
-        "farm_name": "Good Farm",
-        "soil_type": "Loam",
-        "district": "kandy",
-        "size": 2,
-    }
-    r = client.post(
-        "/api/admin/farms/bulk",
-        headers=_h(admin),
-        json={
-            "default_password": PASSWORD,
-            "farms": [
-                row,
-                {**row, "farm_name": "Negative", "size": -4},
-                {**row, "farm_name": "Nowhere", "district": "Atlantis"},
-            ],
-        },
-    )
-    assert r.status_code == 201, r.text
-    body = r.json()
-    assert (body["created_farms"], body["created_users"]) == (1, 1)
-    assert [e["error"] for e in body["errors"]] == [
-        "Farm size must be greater than 0",
-        "Unknown district: Atlantis",
-    ]
-    farms = client.get("/api/admin/farms", headers=_h(admin)).json()
-    assert [(f["name"], f["district"]) for f in farms if f["owner_name"] == "Bulk Farmer"] == [
-        ("Good Farm", "Kandy")
-    ]
-
-
 def test_admins_may_remove_each_other_but_never_the_main_admin(monkeypatch):
     main, other, third = (_login_new(UserRole.ADMIN) for _ in range(3))
     monkeypatch.setenv("ADMIN_EMAIL", main["user"]["email"].upper())
@@ -1137,8 +1009,7 @@ def test_admins_may_remove_each_other_but_never_the_main_admin(monkeypatch):
     assert client.delete(main_url, headers=_h(other)).status_code == 403
     for change in (
         {"is_suspended": True},
-        {"email": "taken@fixes-smartagri.com"},
-        {"roles": ["Trader"]},
+        {"is_suspended": False},
     ):
         assert client.patch(main_url, json=change, headers=_h(other)).status_code == 403, change
 

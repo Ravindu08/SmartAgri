@@ -124,7 +124,7 @@ def delete_account_now(
     photos = [user.profile_image]
     photos += [listing.image for listing in listings]
     photos += db.execute(select(Farm.image_data).where(Farm.owner_id == user_id)).scalars().all()
-    session_ids = select(CultivationSession.id).where(CultivationSession.user_id == str(user_id))
+    session_ids = select(CultivationSession.id).where(CultivationSession.user_id == user_id)
     photos += (
         db.execute(select(CultivationTask.photo).where(CultivationTask.session_id.in_(session_ids)))
         .scalars()
@@ -142,9 +142,8 @@ def delete_account_now(
             db.delete(listing)
     db.flush()
 
-    # CultivationSession.user_id is a plain string column, so nothing cascades to it.
     db.execute(delete(CultivationTask).where(CultivationTask.session_id.in_(session_ids)))
-    db.execute(delete(CultivationSession).where(CultivationSession.user_id == str(user_id)))
+    db.execute(delete(CultivationSession).where(CultivationSession.user_id == user_id))
     db.execute(delete(Farm).where(Farm.owner_id == user_id))  # crops cascade from farms
     for model in (Notification, AlertLog, RefreshToken):
         db.execute(delete(model).where(model.user_id == user_id))
@@ -175,15 +174,17 @@ def _anonymise(user: User) -> None:
     user.email = f"deleted-{user.id}@deleted.invalid"
     # Not a hash of any scheme, so no password can match it.
     user.hashed_password = "!deleted"  # allow-secret
-    user.role = UserRole.VISITOR
-    user.roles = [UserRole.VISITOR.value]
+    # Whoever asked to be deleted is a guest again. The row only stays so the other side
+    # of a finished order keeps its history: it cannot sign in (deleted_at, suspended,
+    # no password), and the role column needs some value.
+    user.role = UserRole.TRADER
+    user.roles = []
     user.phone_number = user.profile_image = None
     user.pending_email = None
     user.email_verification_token = user.email_code_expires = None
     user.reset_token = user.reset_token_expires = None
     user.is_verified = False
     user.is_suspended = True
-    user.must_change_password = False
     user.token_version += 1
     user.deletion_requested_at = None
     user.deleted_at = datetime.now(timezone.utc)

@@ -1,8 +1,8 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -16,7 +16,9 @@ class CultivationSession(Base):
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True), primary_key=True, default=uuid4, nullable=False
     )
-    user_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
     crop: Mapped[str] = mapped_column(String(255), nullable=False)
     crop_id: Mapped[Optional[UUID]] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -30,7 +32,7 @@ class CultivationSession(Base):
         nullable=True,
         index=True,
     )
-    planting_date: Mapped[str] = mapped_column(String(16), nullable=False)
+    planting_date: Mapped[date] = mapped_column(Date, nullable=False)
     district: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
     created_at: Mapped[datetime] = mapped_column(
@@ -63,7 +65,7 @@ class CultivationTask(Base):
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     why: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     day: Mapped[int] = mapped_column(Integer, nullable=False)
-    scheduled_date: Mapped[str] = mapped_column(String(16), nullable=False)
+    scheduled_date: Mapped[date] = mapped_column(Date, nullable=False)
     stage_id: Mapped[str] = mapped_column(String(64), nullable=False)
     stage_name: Mapped[str] = mapped_column(String(128), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")

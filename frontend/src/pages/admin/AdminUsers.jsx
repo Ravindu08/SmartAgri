@@ -1,6 +1,5 @@
 import { downloadFailedText } from '../../utils/labels';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
 import { adminRequest, downloadAdminCSV, getAuthSession } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import CustomSelect from '../../components/CustomSelect';
@@ -15,8 +14,6 @@ const T = {
   en: {
     title: 'Users',
     loading: 'Loading…',
-    addUser: '+ Add User',
-    importCsv: 'Import CSV',
     exportCsv: '⬇ Export CSV',
     searchPlaceholder: 'Search name or email…',
     allRoles: 'All roles',
@@ -43,8 +40,6 @@ const T = {
   si: {
     title: 'පරිශීලකයන්',
     loading: 'පූරණය වෙමින්...',
-    addUser: '+ පරිශීලකයෙකු එකතු කරන්න',
-    importCsv: 'CSV ආයාත කරන්න',
     searchPlaceholder: 'නම හෝ ඊමේල් සොයන්න...',
     exportCsv: '⬇ CSV බාගන්න',
     allRoles: 'සියලු භූමිකා',
@@ -71,8 +66,6 @@ const T = {
   ta: {
     title: 'பயனர்கள்',
     loading: 'ஏற்றுகிறது...',
-    addUser: '+ பயனரைச் சேர்க்கவும்',
-    importCsv: 'CSV இறக்குமதி',
     searchPlaceholder: 'பெயர் அல்லது மின்னஞ்சல் தேடவும்...',
     exportCsv: '⬇ CSV பதிவிறக்கவும்',
     allRoles: 'அனைத்துப் பாத்திரங்களும்',
@@ -102,13 +95,11 @@ const ROLE_COLOR = {
   'Land Owner': 'var(--ink-green)',
   Trader: 'var(--ink-blue)',
   Admin: 'var(--ink-violet)',
-  Visitor: 'var(--ink-grey)',
 };
 
 export default function AdminUsers() {
   const { lang } = useApp();
   const t = T[lang] || T.en;
-  const navigate = useNavigate();
 
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -235,36 +226,6 @@ export default function AdminUsers() {
           >
             {t.exportCsv}
           </button>
-          <button
-            type="button"
-            onClick={() => navigate('/admin/users/import')}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              background: 'var(--card)',
-              border: '1px solid var(--border)',
-              color: 'var(--text)',
-              fontWeight: 600,
-              fontSize: '15px',
-              cursor: 'pointer',
-            }}
-          >
-            📥 {t.importCsv}
-          </button>
-          <Link
-            to="/admin/users/create"
-            style={{
-              padding: '8px 18px',
-              borderRadius: '8px',
-              background: '#7c3aed',
-              color: '#fff',
-              fontWeight: 600,
-              fontSize: '15px',
-              textDecoration: 'none',
-            }}
-          >
-            {t.addUser}
-          </Link>
         </div>
       </div>
 

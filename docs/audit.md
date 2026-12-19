@@ -28,7 +28,7 @@ All of these were done end to end and worked:
   delivered, confirm receipt, rate the seller. A dual-role user browsing as a trader sees their own listing without an
   order button, and the server refuses such an order. *(Corrected 2026-12-06: first written as "does not see their own
   listing".)*
-- **Admin:** create, suspend (login refused), unsuspend and delete users; archive a listing; user and farm CSV import;
+- **Admin:** suspend (login refused), unsuspend and delete users; archive a listing;
   reply to, resolve and delete feedback; CSV exports.
 - **Tools:** crop recommendation (live weather fill, top three with reasons), crop guidance, yield and price (the sums
   are right), weather (7-day forecast, advice, season rainfall).

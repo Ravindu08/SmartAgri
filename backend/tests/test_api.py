@@ -181,7 +181,7 @@ def test_meta_ranges_match_validator():
 
 # ── Cultivation input validation ─────────────────────────────────────────────
 
-VALID_CULTIVATION = {"user_id": "test-user-ml", "crop": "Tomato", "planting_date": "2026-10-01"}
+VALID_CULTIVATION = {"user_id": "900001", "crop": "Tomato", "planting_date": "2026-10-01"}
 
 
 @pytest.mark.parametrize(
