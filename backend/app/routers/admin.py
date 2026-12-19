@@ -7,8 +7,8 @@ from uuid import UUID
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy import func, select
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from sqlalchemy import String, cast, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.deps import get_db, require_admin
@@ -138,19 +138,23 @@ def list_users(
         q = q.where((User.full_name.ilike(like)) | (User.email.ilike(like)))
     if suspended is not None:
         q = q.where(User.is_suspended == suspended)
-    q = q.order_by(User.created_at.desc())
-    users = db.execute(q).scalars().all()
-
-    # Filter by role: check both the primary role column AND the roles JSON array
-    # so dual-role users are included regardless of which role is their primary.
+    # The primary role column AND the roles list, so a dual-role account shows up
+    # whichever of its roles is the primary one. roles is a JSON array of plain
+    # role names, so a quoted match on its text form finds exactly one name.
     if role_val:
-        users = [u for u in users if role_val in (u.roles or [u.role.value])]
-    # Paged after the role filter, which runs in Python (roles is a JSON column).
-    users = users[offset : offset + limit]
+        q = q.where(
+            (User.role == UserRole(role_val)) | cast(User.roles, String).like(f'%"{role_val}"%')
+        )
+    q = q.order_by(User.created_at.desc(), User.id.desc()).offset(offset).limit(limit)
 
     rows = []
-    for u in users:
-        d = UserRead.model_validate(u).model_dump(mode="json")
+    for u in db.execute(q).scalars():
+        # One row that no longer fits the schema must not take the whole list down.
+        try:
+            d = UserRead.model_validate(u).model_dump(mode="json")
+        except ValidationError:
+            logger.warning("Admin user list skipped user %s: its data does not validate", u.id)
+            continue
         d["is_verified"] = bool(u.is_verified)  # force-include
         rows.append(d)
     return JSONResponse(rows)

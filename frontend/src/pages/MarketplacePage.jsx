@@ -49,6 +49,7 @@ import { useHelpTour } from '../components/tour/HelpProvider';
 import { formatDate, formatDayMonth } from '../utils/formatDate';
 import { personName, singularUnit } from '../utils/labels';
 import { useLiveEvents } from '../hooks/useLive';
+import { useConfirm } from '../components/ConfirmDialog';
 import { ORDER_EVENTS } from '../services/live';
 
 // ── constants ─────────────────────────────────────────────────────────────────
@@ -224,7 +225,7 @@ const M = {
     badge: '🛒 Crop Marketplace',
     title: 'Buying and selling agricultural products',
     sub: 'Connect with farmers and traders. Explore fresh produce, negotiate prices, and manage your orders — all in one place.',
-    headerTitle: 'AgriMarket',
+    headerTitle: 'Marketplace',
     headerSub: 'SmartAgri · Crop Marketplace',
     landOwner: 'Land Owner',
     trader: 'Trader',
@@ -232,7 +233,7 @@ const M = {
     actAs: 'Acting as',
     loggedInRole: 'Logged in to this role.',
     agriProduct: 'Agricultural Product',
-    loginLink: 'Login',
+    loginLink: 'Log in',
     registerLink: 'Register',
     demoWarning: '⚠️ You are browsing as a guest. Log in or register to buy or list products.',
     addListingTitle: 'Add a Crop Listing',
@@ -336,7 +337,7 @@ const M = {
     badge: '🛒 කෘෂි වෙළඳසැල',
     title: 'කෘෂි නිෂ්පාදන මිලදී ගැනීම සහ විකිණීම',
     sub: 'ගොවීන් සහ වෙළෙන්දන් සමඟ සම්බන්ධ වන්න. නැවුම් නිෂ්පාදන පිරික්සන්න, මිල සාකච්ඡා කරන්න, ඔබේ ඇණවුම් එකම තැනකින් කළමනාකරණය කරන්න.',
-    headerTitle: 'AgriMarket',
+    headerTitle: 'වෙළඳසැල',
     headerSub: 'SmartAgri · කෘෂි වෙළඳසැල',
     landOwner: 'ඉඩම් හිමිකරු',
     trader: 'වෙළෙන්දා',
@@ -449,7 +450,7 @@ const M = {
     badge: '🛒 விவசாய சந்தை',
     title: 'விவசாய பொருட்களை வாங்கவும் விற்கவும்',
     sub: 'விவசாயிகள் மற்றும் வணிகர்களுடன் இணையுங்கள். புதிய விளைபொருட்களைப் பாருங்கள், விலை பேசுங்கள், உங்கள் ஆர்டர்களை ஒரே இடத்தில் நிர்வகியுங்கள்.',
-    headerTitle: 'AgriMarket',
+    headerTitle: 'சந்தை',
     headerSub: 'SmartAgri · விவசாய சந்தை',
     landOwner: 'நில உரிமையாளர்',
     trader: 'வணிகர்',
@@ -2301,6 +2302,7 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
   const [ratingOpen, setRatingOpen] = useState(false);
   const [rated, setRated] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   // Briefly ring-flash the status badge when the status actually changes
   const [statusFlash, setStatusFlash] = useState(false);
@@ -2320,7 +2322,14 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
   async function updateStatus(newStatus, extra) {
     // Both end the order for good, so one stray click should not be enough.
     const question = { Cancelled: m.confirmCancelOrder, Rejected: m.confirmRejectOrder }[newStatus];
-    if (question && !window.confirm(question)) return;
+    if (
+      question &&
+      !(await confirm({
+        message: question,
+        confirmLabel: newStatus === 'Cancelled' ? m.cancel : m.reject,
+      }))
+    )
+      return;
     setBusy(true);
     try {
       await apiPost(
@@ -2345,6 +2354,7 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
 
   return (
     <Card>
+      {confirmDialog}
       <div className="p-4 grid gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>

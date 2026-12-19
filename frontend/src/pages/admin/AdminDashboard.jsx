@@ -1,8 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+import {
+  Ban,
+  ChartColumn,
+  ClipboardList,
+  MessageSquare,
+  Package,
+  ShoppingCart,
+  Sprout,
+  Store,
+  Tractor,
+  Users,
+} from 'lucide-react';
 import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonStatCards } from '../../components/Skeleton';
+import ErrorState from '../../components/ErrorState';
 import { useCountUp } from '../../hooks/useCountUp';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { BarList, DashHero, ProgressRing } from '../../components/dash/DashWidgets';
@@ -20,7 +33,7 @@ const ADMIN_TOUR_T = {
       {
         target: 'admin-dash-quicklinks',
         title: 'Quick actions',
-        body: 'Add a user, jump to feedback, or open the full reports page.',
+        body: 'Jump to feedback or open the full reports page.',
       },
       {
         target: 'admin-dash-activity',
@@ -45,7 +58,7 @@ const ADMIN_TOUR_T = {
       {
         target: 'admin-dash-quicklinks',
         title: 'ඉක්මන් ක්‍රියා',
-        body: 'පරිශීලකයෙකු එකතු කරන්න, ප්‍රතිචාර වෙත යන්න, හෝ සම්පූර්ණ වාර්තා පිටුව විවෘත කරන්න.',
+        body: 'ප්‍රතිචාර වෙත යන්න, හෝ සම්පූර්ණ වාර්තා පිටුව විවෘත කරන්න.',
       },
       {
         target: 'admin-dash-activity',
@@ -70,7 +83,7 @@ const ADMIN_TOUR_T = {
       {
         target: 'admin-dash-quicklinks',
         title: 'விரைவு செயல்கள்',
-        body: 'ஒரு பயனரைச் சேர்க்கவும், கருத்துக்களுக்குச் செல்லவும், அல்லது முழு அறிக்கைகள் பக்கத்தைத் திறக்கவும்.',
+        body: 'கருத்துக்களுக்குச் செல்லவும், அல்லது முழு அறிக்கைகள் பக்கத்தைத் திறக்கவும்.',
       },
       {
         target: 'admin-dash-activity',
@@ -102,8 +115,8 @@ const T = {
     openFeedback: 'Open Feedback',
     needsAttention: 'Needs attention',
     allClear: 'All clear',
-    viewFeedback: '💬 View Feedback',
-    fullReports: '📈 Full Reports',
+    viewFeedback: 'View Feedback',
+    fullReports: 'Full Reports',
     recentActivity: 'Recent Activity',
     viewAll: 'View all →',
   },
@@ -121,8 +134,8 @@ const T = {
     openFeedback: 'විවෘත ප්‍රතිචාර',
     needsAttention: 'අවධානය අවශ්‍යයි',
     allClear: 'සියල්ල හොඳයි',
-    viewFeedback: '💬 ප්‍රතිචාර බලන්න',
-    fullReports: '📈 සම්පූර්ණ වාර්තා',
+    viewFeedback: 'ප්‍රතිචාර බලන්න',
+    fullReports: 'සම්පූර්ණ වාර්තා',
     recentActivity: 'මෑත ක්‍රියාකාරකම්',
     viewAll: 'සියල්ල බලන්න →',
   },
@@ -140,8 +153,8 @@ const T = {
     openFeedback: 'திறந்த கருத்துக்கள்',
     needsAttention: 'கவனம் தேவை',
     allClear: 'அனைத்தும் சரி',
-    viewFeedback: '💬 கருத்துக்களைக் காண்க',
-    fullReports: '📈 முழு அறிக்கைகள்',
+    viewFeedback: 'கருத்துக்களைக் காண்க',
+    fullReports: 'முழு அறிக்கைகள்',
     recentActivity: 'சமீபத்திய செயல்பாடு',
     viewAll: 'அனைத்தையும் காண்க →',
   },
@@ -168,7 +181,7 @@ const ADMIN_HERO_T = {
   },
 };
 
-function StatCard({ icon, label, value, color = '#7c3aed', sub }) {
+function StatCard({ icon, label, value, color = 'var(--ink-green)', sub }) {
   const displayValue = useCountUp(value ?? 0);
   return (
     <div
@@ -188,7 +201,7 @@ function StatCard({ icon, label, value, color = '#7c3aed', sub }) {
       <div
         className="dash-tile__icon"
         style={{
-          fontSize: '32px',
+          color,
           width: '52px',
           height: '52px',
           borderRadius: '12px',
@@ -221,25 +234,44 @@ export default function AdminDashboard() {
   const [reports, setReports] = useState(null);
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const adminTourT = ADMIN_TOUR_T[lang] || ADMIN_TOUR_T.en;
   useHelpTour(adminTourT);
 
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
+    Promise.all([adminRequest('/reports'), adminRequest('/activity?limit=8')])
+      .then(([r, a]) => {
+        setReports(r);
+        setActivity(Array.isArray(a) ? a : []);
+        setLoading(false);
+      })
+      .catch(() => {
+        setFailed(true);
+        setLoading(false);
+      });
+  };
   useEffect(() => {
-    Promise.all([
-      adminRequest('/reports').catch(() => null),
-      adminRequest('/activity?limit=8').catch(() => []),
-    ]).then(([r, a]) => {
-      setReports(r);
-      setActivity(Array.isArray(a) ? a : []);
-      setLoading(false);
-    });
-  }, []);
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) return <SkeletonStatCards count={8} />;
+  if (failed) return <ErrorState onRetry={load} />;
 
   const quickLinks = [
-    { to: '/admin/feedback', label: t.viewFeedback, color: 'var(--ink-red)' },
-    { to: '/admin/reports', label: t.fullReports, color: 'var(--ink-blue)' },
+    {
+      to: '/admin/feedback',
+      label: t.viewFeedback,
+      color: 'var(--ink-green)',
+      icon: <MessageSquare size={16} />,
+    },
+    {
+      to: '/admin/reports',
+      label: t.fullReports,
+      color: 'var(--ink-green)',
+      icon: <ChartColumn size={16} />,
+    },
   ];
 
   const heroT = ADMIN_HERO_T[lang] || ADMIN_HERO_T.en;
@@ -250,21 +282,41 @@ export default function AdminDashboard() {
     : 0;
   const glanceRows = [
     {
-      icon: '🌾',
+      icon: <Tractor size={16} />,
       label: t.landOwners,
       value: reports?.users?.land_owners,
       color: 'var(--ink-green)',
     },
-    { icon: '🏪', label: t.traders, value: reports?.users?.traders, color: 'var(--ink-blue)' },
-    { icon: '🌱', label: t.totalFarms, value: reports?.farms?.total, color: 'var(--ink-amber)' },
     {
-      icon: '📦',
+      icon: <Store size={16} />,
+      label: t.traders,
+      value: reports?.users?.traders,
+      color: 'var(--ink-green)',
+    },
+    {
+      icon: <Sprout size={16} />,
+      label: t.totalFarms,
+      value: reports?.farms?.total,
+      color: 'var(--ink-green)',
+    },
+    {
+      icon: <Package size={16} />,
       label: t.listings,
       value: reports?.marketplace?.total_listings,
-      color: '#0097a7',
+      color: 'var(--ink-green)',
     },
-    { icon: '🛒', label: t.orders, value: reports?.marketplace?.total_orders, color: '#00897b' },
-    { icon: '💬', label: t.openFeedback, value: reports?.feedback?.open, color: 'var(--ink-red)' },
+    {
+      icon: <ShoppingCart size={16} />,
+      label: t.orders,
+      value: reports?.marketplace?.total_orders,
+      color: 'var(--ink-green)',
+    },
+    {
+      icon: <MessageSquare size={16} />,
+      label: t.openFeedback,
+      value: reports?.feedback?.open,
+      color: 'var(--ink-red)',
+    },
   ];
 
   return (
@@ -277,7 +329,7 @@ export default function AdminDashboard() {
         gap: '24px',
       }}
     >
-      <DashHero lang={lang} tagline={heroT.tagline} tone="purple">
+      <DashHero lang={lang} tagline={heroT.tagline}>
         {totalUsers > 0 && (
           <ProgressRing pct={activePct} label={heroT.ring} sub={heroT.ringSub(suspended)} />
         )}
@@ -285,33 +337,35 @@ export default function AdminDashboard() {
 
       {/* Stats grid */}
       <div className="adm-stats" data-tour="admin-dash-stats">
-        <StatCard icon="👥" label={t.totalUsers} value={reports?.users?.total} color="#7c3aed" />
+        <StatCard icon={<Users size={26} />} label={t.totalUsers} value={reports?.users?.total} />
         <StatCard
-          icon="🌾"
+          icon={<Tractor size={26} />}
           label={t.landOwners}
           value={reports?.users?.land_owners}
-          color="#2d6a4f"
         />
-        <StatCard icon="🏪" label={t.traders} value={reports?.users?.traders} color="#1565c0" />
-        <StatCard icon="🚫" label={t.suspended} value={reports?.users?.suspended} color="#e53935" />
-        <StatCard icon="🌱" label={t.totalFarms} value={reports?.farms?.total} color="#f57c00" />
+        <StatCard icon={<Store size={26} />} label={t.traders} value={reports?.users?.traders} />
         <StatCard
-          icon="📦"
+          icon={<Ban size={26} />}
+          label={t.suspended}
+          value={reports?.users?.suspended}
+          color="var(--ink-red)"
+        />
+        <StatCard icon={<Sprout size={26} />} label={t.totalFarms} value={reports?.farms?.total} />
+        <StatCard
+          icon={<Package size={26} />}
           label={t.listings}
           value={reports?.marketplace?.total_listings}
-          color="#0097a7"
         />
         <StatCard
-          icon="🛒"
+          icon={<ShoppingCart size={26} />}
           label={t.orders}
           value={reports?.marketplace?.total_orders}
-          color="#00897b"
         />
         <StatCard
-          icon="💬"
+          icon={<MessageSquare size={26} />}
           label={t.openFeedback}
           value={reports?.feedback?.open}
-          color="#c62828"
+          color={reports?.feedback?.open > 0 ? 'var(--ink-red)' : 'var(--ink-green)'}
           sub={reports?.feedback?.open > 0 ? t.needsAttention : t.allClear}
         />
       </div>
@@ -323,7 +377,7 @@ export default function AdminDashboard() {
         style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}
         data-tour="admin-dash-quicklinks"
       >
-        {quickLinks.map(({ to, label, color }) => (
+        {quickLinks.map(({ to, label, color, icon }) => (
           <Link
             key={to}
             to={to}
@@ -337,8 +391,12 @@ export default function AdminDashboard() {
               fontWeight: 600,
               fontSize: '15px',
               textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
             }}
           >
+            {icon}
             {label}
           </Link>
         ))}
@@ -364,7 +422,7 @@ export default function AdminDashboard() {
           }}
         >
           <span style={{ fontWeight: 600, color: 'var(--text)' }}>{t.recentActivity}</span>
-          <Link to="/admin/activity" style={{ fontSize: '15px', color: 'var(--ink-violet)' }}>
+          <Link to="/admin/activity" style={{ fontSize: '15px', color: 'var(--ink-green)' }}>
             {t.viewAll}
           </Link>
         </div>
@@ -387,7 +445,11 @@ export default function AdminDashboard() {
                 alignItems: 'flex-start',
               }}
             >
-              <span style={{ fontSize: '21px' }}>📋</span>
+              <ClipboardList
+                size={20}
+                aria-hidden="true"
+                style={{ flex: 'none', color: 'var(--ink-green)' }}
+              />
               <div style={{ flex: '1 1 220px', minWidth: 0, overflowWrap: 'anywhere' }}>
                 <div style={{ fontWeight: 600, fontSize: '16px', color: 'var(--text)' }}>
                   {activityText(a, lang)}

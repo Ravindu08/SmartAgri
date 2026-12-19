@@ -2,7 +2,9 @@ import { showToast } from '../../components/Toast';
 import { downloadFailedText } from '../../utils/labels';
 import { useEffect, useState } from 'react';
 import { adminRequest, downloadAdminCSV } from '../../services/api';
+import { Download } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import ErrorState from '../../components/ErrorState';
 import { SkeletonStatCards } from '../../components/Skeleton';
 
 const T = {
@@ -10,12 +12,12 @@ const T = {
     title: 'Reports',
     loading: 'Loading…',
     failedLoad: 'Failed to load reports',
-    exportCsv: '⬇ Export CSV',
-    exportFarms: '⬇ Farm Data CSV',
-    exportHarvest: '⬇ Harvest CSV',
-    exportStats: '⬇ Stats CSV',
-    exportOrders: '⬇ Orders CSV',
-    exportActivity: '⬇ Activity CSV',
+    exportCsv: 'Export CSV',
+    exportFarms: 'Farm Data CSV',
+    exportHarvest: 'Harvest CSV',
+    exportStats: 'Stats CSV',
+    exportOrders: 'Orders CSV',
+    exportActivity: 'Activity CSV',
     userDist: 'User Distribution',
     landOwners: 'Land Owners',
     traders: 'Traders',
@@ -34,12 +36,12 @@ const T = {
     title: 'වාර්තා',
     loading: 'පූරණය වෙමින්...',
     failedLoad: 'වාර්තා පූරණය කිරීමට අසමත් විය',
-    exportCsv: '⬇ CSV ලෙස බාගන්න',
-    exportFarms: '⬇ ගොවිපළ CSV',
-    exportHarvest: '⬇ අස්වනු CSV',
-    exportStats: '⬇ සංඛ්‍යාලේඛන CSV',
-    exportOrders: '⬇ ඇණවුම් CSV',
-    exportActivity: '⬇ ක්‍රියාකාරකම් CSV',
+    exportCsv: 'CSV ලෙස බාගන්න',
+    exportFarms: 'ගොවිපළ CSV',
+    exportHarvest: 'අස්වනු CSV',
+    exportStats: 'සංඛ්‍යාලේඛන CSV',
+    exportOrders: 'ඇණවුම් CSV',
+    exportActivity: 'ක්‍රියාකාරකම් CSV',
     userDist: 'පරිශීලක බෙදාහැරීම',
     landOwners: 'ඉඩම් හිමිකරුවන්',
     traders: 'වෙළෙන්දන්',
@@ -58,12 +60,12 @@ const T = {
     title: 'அறிக்கைகள்',
     loading: 'ஏற்றுகிறது...',
     failedLoad: 'அறிக்கைகளை ஏற்ற முடியவில்லை',
-    exportCsv: '⬇ CSV ஆகப் பதிவிறக்கவும்',
-    exportFarms: '⬇ பண்ணை CSV',
-    exportHarvest: '⬇ அறுவடை CSV',
-    exportStats: '⬇ புள்ளிவிவர CSV',
-    exportOrders: '⬇ ஆர்டர் CSV',
-    exportActivity: '⬇ செயல்பாடு CSV',
+    exportCsv: 'CSV ஆகப் பதிவிறக்கவும்',
+    exportFarms: 'பண்ணை CSV',
+    exportHarvest: 'அறுவடை CSV',
+    exportStats: 'புள்ளிவிவர CSV',
+    exportOrders: 'ஆர்டர் CSV',
+    exportActivity: 'செயல்பாடு CSV',
     userDist: 'பயனர் விநியோகம்',
     landOwners: 'நில உரிமையாளர்கள்',
     traders: 'வணிகர்கள்',
@@ -136,15 +138,24 @@ export default function AdminReports() {
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
     adminRequest('/reports')
       .then((d) => {
         setData(d);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => {
+        setFailed(true);
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleExportCSV = () => {
     if (!data) return;
@@ -170,12 +181,7 @@ export default function AdminReports() {
   };
 
   if (loading) return <SkeletonStatCards count={4} />;
-  if (!data)
-    return (
-      <div style={{ padding: '40px', textAlign: 'center', color: 'var(--muted)' }}>
-        {t.failedLoad}
-      </div>
-    );
+  if (failed || !data) return <ErrorState title={t.failedLoad} onRetry={load} />;
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
@@ -196,15 +202,22 @@ export default function AdminReports() {
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
-              border: '1px solid #7c3aed',
+              border: '1px solid var(--accent)',
               background: 'none',
-              color: 'var(--ink-violet)',
+              color: 'var(--ink-green)',
               fontWeight: 600,
               fontSize: '14px',
               cursor: 'pointer',
             }}
           >
-            {t.exportStats}
+            <>
+              <Download
+                size={16}
+                aria-hidden="true"
+                style={{ verticalAlign: '-3px', marginRight: '6px' }}
+              />
+              {t.exportStats}
+            </>
           </button>
           <button
             onClick={() =>
@@ -221,7 +234,14 @@ export default function AdminReports() {
               cursor: 'pointer',
             }}
           >
-            {t.exportOrders}
+            <>
+              <Download
+                size={16}
+                aria-hidden="true"
+                style={{ verticalAlign: '-3px', marginRight: '6px' }}
+              />
+              {t.exportOrders}
+            </>
           </button>
           <button
             onClick={() =>
@@ -238,7 +258,14 @@ export default function AdminReports() {
               cursor: 'pointer',
             }}
           >
-            {t.exportActivity}
+            <>
+              <Download
+                size={16}
+                aria-hidden="true"
+                style={{ verticalAlign: '-3px', marginRight: '6px' }}
+              />
+              {t.exportActivity}
+            </>
           </button>
           <button
             onClick={() =>
@@ -255,7 +282,14 @@ export default function AdminReports() {
               cursor: 'pointer',
             }}
           >
-            {t.exportFarms}
+            <>
+              <Download
+                size={16}
+                aria-hidden="true"
+                style={{ verticalAlign: '-3px', marginRight: '6px' }}
+              />
+              {t.exportFarms}
+            </>
           </button>
           <button
             onClick={() =>
@@ -272,7 +306,14 @@ export default function AdminReports() {
               cursor: 'pointer',
             }}
           >
-            {t.exportHarvest}
+            <>
+              <Download
+                size={16}
+                aria-hidden="true"
+                style={{ verticalAlign: '-3px', marginRight: '6px' }}
+              />
+              {t.exportHarvest}
+            </>
           </button>
         </div>
       </div>
@@ -282,14 +323,19 @@ export default function AdminReports() {
           label={t.landOwners}
           value={data.users.land_owners}
           max={data.users.total}
-          color="#2d6a4f"
+          color="var(--ink-green)"
         />
-        <Bar label={t.traders} value={data.users.traders} max={data.users.total} color="#1565c0" />
+        <Bar
+          label={t.traders}
+          value={data.users.traders}
+          max={data.users.total}
+          color="var(--ink-green)"
+        />
         <Bar
           label={t.suspended}
           value={data.users.suspended}
           max={data.users.total}
-          color="#e53935"
+          color="var(--ink-red)"
         />
         <div
           style={{
@@ -327,13 +373,13 @@ export default function AdminReports() {
         </Section>
         <Section title={t.marketplace}>
           <div style={{ marginBottom: '12px' }}>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: '#0097a7' }}>
+            <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink-green)' }}>
               {data.marketplace.total_listings}
             </div>
             <div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.listings}</div>
           </div>
           <div>
-            <div style={{ fontSize: '28px', fontWeight: 700, color: '#00897b' }}>
+            <div style={{ fontSize: '28px', fontWeight: 700, color: 'var(--ink-green)' }}>
               {data.marketplace.total_orders}
             </div>
             <div style={{ fontSize: '14px', color: 'var(--muted)' }}>{t.orders}</div>

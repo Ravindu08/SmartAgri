@@ -20,7 +20,6 @@ const KEPT = new Set([
   'Smart',
   'Agri',
   'SmartAgri',
-  'AgriMarket',
   'GitHub',
   'LinkedIn',
   'Twitter',

@@ -360,6 +360,15 @@ const DOWNLOAD_FAILED = {
 };
 export const downloadFailedText = (lang: Lang) => pick(DOWNLOAD_FAILED, lang);
 
+// Said when a change the person asked for did not go through. The server's own message
+// is English only, so it is not shown.
+const ACTION_FAILED = {
+  en: 'That did not work. Try again.',
+  si: 'එය සාර්ථක නොවීය. නැවත උත්සාහ කරන්න.',
+  ta: 'அது செயல்படவில்லை. மீண்டும் முயற்சிக்கவும்.',
+};
+export const actionFailedText = (lang: Lang) => pick(ACTION_FAILED, lang);
+
 const UI_WORDS = {
   en: { profile: 'Profile', dismiss: 'Dismiss' },
   si: { profile: 'පැතිකඩ', dismiss: 'ඉවත් කරන්න' },

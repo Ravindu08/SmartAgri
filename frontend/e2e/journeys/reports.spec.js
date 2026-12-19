@@ -57,6 +57,7 @@ test("admin answers a land owner's feedback and exports the data", async ({ brow
   const remove = page.getByRole('button', { name: 'Delete', exact: true });
   const done = page.locator('div').filter({ hasText: subject }).filter({ has: remove }).last();
   await done.getByRole('button', { name: 'Delete', exact: true }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(page.getByText(subject)).toHaveCount(0);
 
   await page.goto('/admin/reports');

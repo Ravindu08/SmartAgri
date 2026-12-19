@@ -70,4 +70,4 @@ cd .. && docker compose down -v
 ```
 
 `SHOT_PHOTOS` may name a folder of crop photos (`tomato.jpg`, `onion.jpg`, `farm.jpg`, …) and `SHOT_OUT` another
-output folder. The Scheduled jobs page shows "Not run yet" until the worker's jobs have run once.
+output folder. The Scheduled Jobs page shows "Not run yet" until the worker's jobs have run once.

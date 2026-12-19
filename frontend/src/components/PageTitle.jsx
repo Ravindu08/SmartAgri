@@ -8,7 +8,7 @@ const SITE = 'SmartAgri';
 const NAMES = {
   en: {
     home: 'Intelligent Farming for Sri Lanka',
-    login: 'Log In',
+    login: 'Log in',
     register: 'Register',
     verify: 'Verify Email',
     forgot: 'Forgot Password',

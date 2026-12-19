@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { adminRequest } from '../../services/api';
+import { Tractor } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
+import ErrorState from '../../components/ErrorState';
 import { formatDate } from '../../utils/formatDate';
 import { DISTRICT_LABELS } from '../../data/translations';
 import { sizeUnitLabel } from '../../data/farmOptions';
@@ -51,17 +53,26 @@ export default function AdminFarms() {
 
   const [farms, setFarms] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
     adminRequest('/farms')
       .then((data) => {
         setFarms(Array.isArray(data) ? data : []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => {
+        setFailed(true);
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtered = farms.filter(
     (f) =>
@@ -78,6 +89,7 @@ export default function AdminFarms() {
   const pageFarms = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   if (loading) return <SkeletonTable rows={6} cols={4} />;
+  if (failed) return <ErrorState onRetry={load} />;
 
   const headers = [t.colFarmName, t.colDistrict, t.colSize, t.colOwner, t.colCreated];
 
@@ -157,7 +169,12 @@ export default function AdminFarms() {
                     color: 'var(--text)',
                   }}
                 >
-                  🌾 {f.name}
+                  <Tractor
+                    size={15}
+                    aria-hidden="true"
+                    style={{ verticalAlign: '-2px', marginRight: '5px' }}
+                  />
+                  {f.name}
                 </td>
                 <td style={{ padding: '12px 16px', fontSize: '15px', color: 'var(--muted)' }}>
                   {DISTRICT_LABELS[lang]?.[f.district] || f.district}

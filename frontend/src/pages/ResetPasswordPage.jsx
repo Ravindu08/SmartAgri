@@ -20,7 +20,7 @@ const T = {
     btnLoading: 'Resetting…',
     successTitle: 'Password reset!',
     successSub: 'Your password has been updated. You can now log in.',
-    btnLogin: 'Go to Login',
+    btnLogin: 'Go to log in',
     noToken: 'No reset token found in the URL. Please request a new link.',
     requestNew: 'Request new link',
   },

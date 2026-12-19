@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { adminRequest } from '../../services/api';
+import { ClipboardList, KeyRound, Package, Pencil, Plus, Trash2, UserRound } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
+import ErrorState from '../../components/ErrorState';
 import { formatDateTime } from '../../utils/formatDate';
 import { activityText } from '../../utils/labels';
 
@@ -36,12 +38,12 @@ const T = {
 };
 
 const ACTION_ICON = {
-  admin_create_user: '➕',
-  admin_edit_user: '✏️',
-  admin_delete_user: '🗑️',
-  admin_archive_listing: '📦',
-  login: '🔑',
-  register: '👤',
+  admin_create_user: Plus,
+  admin_edit_user: Pencil,
+  admin_delete_user: Trash2,
+  admin_archive_listing: Package,
+  login: KeyRound,
+  register: UserRound,
 };
 
 export default function AdminActivity() {
@@ -50,17 +52,26 @@ export default function AdminActivity() {
 
   const [activity, setActivity] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
     adminRequest('/activity?limit=200')
       .then((data) => {
         setActivity(data);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
-  }, []);
+      .catch(() => {
+        setFailed(true);
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setPage(1);
@@ -83,6 +94,7 @@ export default function AdminActivity() {
   const pageActivity = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   if (loading) return <SkeletonTable rows={8} cols={3} />;
+  if (failed) return <ErrorState onRetry={load} />;
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
@@ -129,7 +141,7 @@ export default function AdminActivity() {
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  background: '#7c3aed18',
+                  background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -137,7 +149,12 @@ export default function AdminActivity() {
                   flexShrink: 0,
                 }}
               >
-                {ACTION_ICON[a.action] || '📋'}
+                {(() => {
+                  const Icon = ACTION_ICON[a.action] || ClipboardList;
+                  return (
+                    <Icon size={18} aria-hidden="true" style={{ color: 'var(--ink-green)' }} />
+                  );
+                })()}
               </div>
               <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                 <div

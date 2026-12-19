@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchJobs } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
+import ErrorState from '../../components/ErrorState';
 import { formatDateTime } from '../../utils/formatDate';
 import { useLiveEvents } from '../../hooks/useLive';
 
@@ -120,21 +121,18 @@ export default function AdminJobs() {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
 
-  const load = () =>
+  const load = () => {
+    setFailed(false);
     fetchJobs()
       .then(setData)
       .catch(() => setFailed(true));
+  };
   useEffect(() => {
     load();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useLiveEvents(['job.finished'], load);
 
-  if (failed)
-    return (
-      <p className="adm-jobs adm-jobs__error" role="alert">
-        {t.failedLoad}
-      </p>
-    );
+  if (failed) return <ErrorState title={t.failedLoad} onRetry={load} />;
   if (!data) return <SkeletonTable rows={7} cols={4} />;
 
   return (

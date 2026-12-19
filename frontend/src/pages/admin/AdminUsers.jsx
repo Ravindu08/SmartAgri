@@ -1,8 +1,12 @@
-import { downloadFailedText } from '../../utils/labels';
+import { actionFailedText, downloadFailedText } from '../../utils/labels';
 import { useEffect, useRef, useState } from 'react';
+import { Download, MailCheck } from 'lucide-react';
 import { adminRequest, downloadAdminCSV, getAuthSession } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import CustomSelect from '../../components/CustomSelect';
+import ErrorState from '../../components/ErrorState';
+import Toast from '../../components/Toast';
+import { useConfirm } from '../../components/ConfirmDialog';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
 import { formatDate } from '../../utils/formatDate';
@@ -14,7 +18,7 @@ const T = {
   en: {
     title: 'Users',
     loading: 'Loading…',
-    exportCsv: '⬇ Export CSV',
+    exportCsv: 'Export CSV',
     searchPlaceholder: 'Search name or email…',
     allRoles: 'All roles',
     roleLandOwner: 'Land Owner',
@@ -32,6 +36,9 @@ const T = {
     unsuspend: 'Unsuspend',
     delete: 'Delete',
     noUsers: 'No users found',
+    resend: 'Resend',
+    resendTitle: 'Resend verification email',
+    toastResent: 'Verification email sent',
     confirmDelete: (name) => `Delete ${name}? This cannot be undone.`,
     toastSuspended: (name) => `${name} suspended`,
     toastUnsuspended: (name) => `${name} unsuspended`,
@@ -41,7 +48,7 @@ const T = {
     title: 'පරිශීලකයන්',
     loading: 'පූරණය වෙමින්...',
     searchPlaceholder: 'නම හෝ ඊමේල් සොයන්න...',
-    exportCsv: '⬇ CSV බාගන්න',
+    exportCsv: 'CSV බාගන්න',
     allRoles: 'සියලු භූමිකා',
     roleLandOwner: 'ඉඩම් හිමිකරු',
     roleTrader: 'වෙළෙන්දා',
@@ -58,6 +65,9 @@ const T = {
     unsuspend: 'නැවත සක්‍රිය කරන්න',
     delete: 'මකන්න',
     noUsers: 'පරිශීලකයන් හමු නොවීය',
+    resend: 'නැවත යවන්න',
+    resendTitle: 'සත්‍යාපන ඊමේල් නැවත යවන්න',
+    toastResent: 'සත්‍යාපන ඊමේල් යවන ලදී',
     confirmDelete: (name) => `${name} මකන්නද? මෙය ආපසු හැරවිය නොහැක.`,
     toastSuspended: (name) => `${name} අත්හිටුවා ඇත`,
     toastUnsuspended: (name) => `${name} නැවත සක්‍රිය කරන ලදී`,
@@ -67,7 +77,7 @@ const T = {
     title: 'பயனர்கள்',
     loading: 'ஏற்றுகிறது...',
     searchPlaceholder: 'பெயர் அல்லது மின்னஞ்சல் தேடவும்...',
-    exportCsv: '⬇ CSV பதிவிறக்கவும்',
+    exportCsv: 'CSV பதிவிறக்கவும்',
     allRoles: 'அனைத்துப் பாத்திரங்களும்',
     roleLandOwner: 'நில உரிமையாளர்',
     roleTrader: 'வணிகர்',
@@ -84,6 +94,9 @@ const T = {
     unsuspend: 'மீண்டும் செயல்படுத்தவும்',
     delete: 'நீக்கவும்',
     noUsers: 'பயனர்கள் கிடைக்கவில்லை',
+    resend: 'மீண்டும் அனுப்பு',
+    resendTitle: 'சரிபார்ப்பு மின்னஞ்சலை மீண்டும் அனுப்பு',
+    toastResent: 'சரிபார்ப்பு மின்னஞ்சல் அனுப்பப்பட்டது',
     confirmDelete: (name) => `${name} ஐ நீக்கவா? இதைத் திரும்பப் பெற முடியாது.`,
     toastSuspended: (name) => `${name} இடைநிறுத்தப்பட்டது`,
     toastUnsuspended: (name) => `${name} மீண்டும் செயல்படுத்தப்பட்டது`,
@@ -94,7 +107,7 @@ const T = {
 const ROLE_COLOR = {
   'Land Owner': 'var(--ink-green)',
   Trader: 'var(--ink-blue)',
-  Admin: 'var(--ink-violet)',
+  Admin: 'var(--ink-green)',
 };
 
 export default function AdminUsers() {
@@ -105,8 +118,10 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
-  const [toast, setToast] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [toast, setToast] = useState(null);
   const [page, setPage] = useState(1);
+  const [confirm, confirmDialog] = useConfirm();
 
   // Bumped on every request so a slow earlier response can never overwrite a
   // newer one — without this, typing in the search box could leave the list
@@ -116,6 +131,7 @@ export default function AdminUsers() {
   const loadUsers = () => {
     const seq = ++reqSeq.current;
     setLoading(true);
+    setFailed(false);
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (roleFilter) params.set('role', roleFilter);
@@ -127,7 +143,10 @@ export default function AdminUsers() {
         }
       })
       .catch(() => {
-        if (seq === reqSeq.current) setLoading(false);
+        if (seq !== reqSeq.current) return;
+        setUsers([]);
+        setFailed(true);
+        setLoading(false);
       });
   };
 
@@ -143,10 +162,7 @@ export default function AdminUsers() {
   const totalPages = Math.max(1, Math.ceil(users.length / PAGE_SIZE));
   const pageUsers = users.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 2500);
-  };
+  const showToast = (message, type = 'success') => setToast({ message, type });
 
   const myId = getAuthSession()?.user?.id;
   const canRemove = (u) => u.id !== myId && !u.is_main_admin;
@@ -160,18 +176,18 @@ export default function AdminUsers() {
       showToast(u.is_suspended ? t.toastUnsuspended(u.full_name) : t.toastSuspended(u.full_name));
       loadUsers();
     } catch (err) {
-      showToast(`Error: ${err.message}`);
+      showToast(actionFailedText(lang), 'error');
     }
   };
 
   const handleDelete = async (u) => {
-    if (!window.confirm(t.confirmDelete(u.full_name))) return;
+    if (!(await confirm({ message: t.confirmDelete(u.full_name), confirmLabel: t.delete }))) return;
     try {
       await adminRequest(`/users/${u.id}`, { method: 'DELETE' });
       showToast(t.toastDeleted(u.full_name));
       loadUsers();
     } catch (err) {
-      showToast(`Error: ${err.message}`);
+      showToast(actionFailedText(lang), 'error');
     }
   };
 
@@ -179,22 +195,8 @@ export default function AdminUsers() {
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
-      {toast && (
-        <div
-          style={{
-            position: 'fixed',
-            top: '20px',
-            right: '20px',
-            background: '#333',
-            color: '#fff',
-            padding: '10px 18px',
-            borderRadius: '8px',
-            zIndex: 999,
-          }}
-        >
-          {toast}
-        </div>
-      )}
+      <Toast type={toast?.type} message={toast?.message} onClose={() => setToast(null)} />
+      {confirmDialog}
 
       <div
         style={{
@@ -222,8 +224,12 @@ export default function AdminUsers() {
               fontWeight: 600,
               fontSize: '15px',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
             }}
           >
+            <Download size={16} aria-hidden="true" />
             {t.exportCsv}
           </button>
         </div>
@@ -262,6 +268,8 @@ export default function AdminUsers() {
 
       {loading ? (
         <SkeletonTable rows={6} cols={5} />
+      ) : failed ? (
+        <ErrorState onRetry={loadUsers} />
       ) : (
         <div
           className="fx-card"
@@ -333,7 +341,7 @@ export default function AdminUsers() {
                         padding: '3px 10px',
                         borderRadius: '99px',
                         fontWeight: 600,
-                        background: u.is_suspended ? '#e5393518' : '#2d6a4f18',
+                        background: `color-mix(in srgb, ${u.is_suspended ? 'var(--ink-red)' : 'var(--ink-green)'} 14%, transparent)`,
                         color: u.is_suspended ? 'var(--ink-red)' : 'var(--ink-green)',
                       }}
                     >
@@ -366,23 +374,27 @@ export default function AdminUsers() {
                               await adminRequest(`/users/${u.id}/resend-verification`, {
                                 method: 'POST',
                               });
-                              setToast('Verification email resent ✓');
-                            } catch (err) {
-                              setToast(err.message);
+                              showToast(t.toastResent);
+                            } catch {
+                              showToast(actionFailedText(lang), 'error');
                             }
                           }}
                           style={{
                             fontSize: '14px',
                             padding: '4px 10px',
                             borderRadius: '6px',
-                            border: '1px solid #1a7a4a',
+                            border: '1px solid var(--ink-green)',
                             background: 'none',
                             cursor: 'pointer',
-                            color: '#1a7a4a',
+                            color: 'var(--ink-green)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
                           }}
-                          title="Resend verification email"
+                          title={t.resendTitle}
                         >
-                          ✉ Resend
+                          <MailCheck size={14} aria-hidden="true" />
+                          {t.resend}
                         </button>
                       )}
                       {canRemove(u) && (
@@ -392,7 +404,7 @@ export default function AdminUsers() {
                             fontSize: '14px',
                             padding: '4px 10px',
                             borderRadius: '6px',
-                            border: '1px solid #e53935',
+                            border: '1px solid var(--ink-red)',
                             background: 'none',
                             cursor: 'pointer',
                             color: 'var(--ink-red)',

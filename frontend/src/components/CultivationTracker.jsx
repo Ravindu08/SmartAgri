@@ -1,6 +1,7 @@
 import { showToast } from './Toast';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import useDialogDismiss from '../hooks/useDialogDismiss';
+import { useConfirm } from './ConfirmDialog';
 import { ML_BASE_URL } from '../services/api';
 import * as API from '../utils/cultivationApi';
 import { celebrate } from '../utils/celebrate';
@@ -431,6 +432,7 @@ function WeeklyCalendar({ session, t, lang, onTaskClick }) {
 // ── CultivationDashboard ──────────────────────────────────────────────────────
 function CultivationDashboard({ session, guidanceData, t, onBack, onUpdateTask, onAbandon, lang }) {
   const [activeTask, setActiveTask] = useState(null);
+  const [confirm, confirmDialog] = useConfirm();
   const elapsed = daysSince(session.planting_date);
   const progress = sessionProgress(session);
   const stages = guidanceData?.stages || [];
@@ -442,6 +444,7 @@ function CultivationDashboard({ session, guidanceData, t, onBack, onUpdateTask, 
 
   return (
     <div className="cult-dashboard">
+      {confirmDialog}
       {activeTask && (
         <TaskModal
           task={activeTask}
@@ -474,8 +477,9 @@ function CultivationDashboard({ session, guidanceData, t, onBack, onUpdateTask, 
           </div>
           <button
             className="cult-btn cult-btn-abandon"
-            onClick={() => {
-              if (window.confirm(t.confirmAbandon)) onAbandon(session.id);
+            onClick={async () => {
+              if (await confirm({ message: t.confirmAbandon, confirmLabel: t.abandonSession }))
+                onAbandon(session.id);
             }}
           >
             {t.abandonSession}
@@ -510,6 +514,7 @@ function CultivationDashboard({ session, guidanceData, t, onBack, onUpdateTask, 
 
 // ── SessionCard ───────────────────────────────────────────────────────────────
 function SessionCard({ session, t, onOpen, onAbandon, lang }) {
+  const [confirm, confirmDialog] = useConfirm();
   const progress = sessionProgress(session);
   const elapsed = daysSince(session.planting_date);
   const tasks = Object.values(session.tasks);
@@ -519,6 +524,7 @@ function SessionCard({ session, t, onOpen, onAbandon, lang }) {
 
   return (
     <div className={`cult-session-card${session.status === 'abandoned' ? ' abandoned' : ''}`}>
+      {confirmDialog}
       <div className="cult-card-top">
         <div>
           <div className="cult-card-crop">{getCropLabel(session.crop, lang)}</div>
@@ -561,8 +567,9 @@ function SessionCard({ session, t, onOpen, onAbandon, lang }) {
           {session.status === 'active' && (
             <button
               className="cult-btn cult-btn-abandon"
-              onClick={() => {
-                if (window.confirm(t.confirmAbandon)) onAbandon(session.id);
+              onClick={async () => {
+                if (await confirm({ message: t.confirmAbandon, confirmLabel: t.abandonSession }))
+                  onAbandon(session.id);
               }}
             >
               {t.abandonSession}

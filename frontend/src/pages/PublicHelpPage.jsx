@@ -15,11 +15,9 @@ const T = {
     marketDesc: 'Buy and sell crops and supplies.',
     register: 'Register',
     registerDesc: 'Create a Land Owner or Trader account.',
-    login: 'Login',
+    login: 'Log in',
     loginDesc: 'Your dashboard has its own Help page.',
     contact: 'Contact Us',
-    added:
-      'Did an administrator create your account from a list? Log in with the password you were given, then choose your own before you continue.',
   },
   si: {
     title: 'උදව්',
@@ -33,8 +31,6 @@ const T = {
     login: 'පිවිසෙන්න',
     loginDesc: 'ඔබේ ඩැෂ්බෝඩ් එකේ තමන්ගේම උදව් පිටුවක් ඇත.',
     contact: 'සම්බන්ධ කරගන්න',
-    added:
-      'පරිපාලකයෙකු ලැයිස්තුවකින් ඔබේ ගිණුම සෑදුවාද? ඔබට දුන් මුරපදයෙන් පිවිසෙන්න, ඉන්පසු ඉදිරියට යාමට පෙර ඔබේම මුරපදයක් තෝරන්න.',
   },
   ta: {
     title: 'உதவி',
@@ -48,8 +44,6 @@ const T = {
     login: 'உள்நுழை',
     loginDesc: 'உங்கள் டாஷ்போர்டில் அதற்கான உதவிப் பக்கம் உள்ளது.',
     contact: 'தொடர்பு',
-    added:
-      'நிர்வாகி ஒரு பட்டியலிலிருந்து உங்கள் கணக்கை உருவாக்கினாரா? உங்களுக்குத் தரப்பட்ட கடவுச்சொல்லால் உள்நுழையுங்கள், பிறகு தொடர்வதற்கு முன் உங்கள் சொந்தக் கடவுச்சொல்லைத் தேர்ந்தெடுங்கள்.',
   },
 };
 
@@ -99,7 +93,6 @@ export default function PublicHelpPage() {
         <Card to="/register" Icon={UserPlus} name={t.register} desc={t.registerDesc} />
         <Card to="/login" Icon={LogIn} name={t.login} desc={t.loginDesc} />
       </div>
-      <p className="phelp__mail">{t.added}</p>
       {/* h3: the footer's h4 headings follow, and levels must not be skipped. */}
       <h3>{t.contact}</h3>
       <p className="phelp__mail">

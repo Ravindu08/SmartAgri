@@ -475,7 +475,6 @@ button.market-ask svg { flex-shrink: 0; }
 .adm-jobs { padding: 28px; }
 .adm-jobs__title { margin: 0 0 6px; font-size: 24px; color: var(--text); }
 .adm-jobs__sub { margin: 0 0 14px; color: var(--muted); }
-.adm-jobs__error { color: var(--muted); }
 .adm-jobs__worker { margin: 0 0 18px; font-weight: 600; }
 .adm-jobs__worker--on { color: var(--ink-green); }
 .adm-jobs__worker--off { color: var(--ink-red); }
@@ -499,3 +498,28 @@ button.market-ask svg { flex-shrink: 0; }
   .adm-jobs__table tbody :is(th, td) { padding: 4px 0 !important; overflow-wrap: anywhere; }
   .adm-jobs__table td::before { content: attr(data-label) ': '; color: var(--muted); }
 }
+
+/* A failed load (components/ErrorState.jsx). */
+.err-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; margin: 40px auto; padding: 28px 24px; max-width: 420px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+.err-state__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; color: var(--ink-amber); background: color-mix(in srgb, var(--ink-amber) 14%, transparent); }
+.err-state__title { margin: 8px 0 0; font-size: 18px; font-weight: 700; color: var(--text); }
+.err-state__hint { margin: 0 0 10px; color: var(--muted); }
+.err-state__retry { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border: 0; border-radius: 10px; background: var(--accent); color: var(--accent-text); font: inherit; font-weight: 600; cursor: pointer; }
+.err-state__retry:hover { filter: brightness(1.08); }
+.err-state__retry:focus-visible, .cfm button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* A question asked in the page (components/ConfirmDialog.jsx). */
+.cfm-overlay { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0, 0, 0, 0.5); }
+.cfm { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: 380px; padding: 26px 24px 22px; text-align: center; background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+.cfm__icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--ink-red); background: color-mix(in srgb, var(--ink-red) 14%, transparent); }
+.cfm__message { margin: 8px 0 0; font-size: 17px; font-weight: 700; color: var(--text); overflow-wrap: anywhere; }
+.cfm__detail { margin: 0; color: var(--muted); }
+.cfm__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; width: 100%; }
+.cfm__actions button { flex: 1 1 120px; padding: 10px 16px; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.cfm__back { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.cfm__back:hover { background: var(--surface-hover); }
+.cfm__go { background: #b3261e; color: #fff; border: 1px solid #b3261e; }
+.cfm__go:hover { filter: brightness(1.08); }
+
+/* Admin sidebar icons are line icons now: keep them level with the label. */
+.lo-sidebar .lo-sidebar__link-icon { display: inline-flex; align-items: center; justify-content: center; }

@@ -4,7 +4,15 @@ import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import Pagination from '../../components/Pagination';
 import { formatDate } from '../../utils/formatDate';
-import { listingStatusLabel, categoryLabel } from '../../utils/labels';
+import {
+  actionFailedText,
+  listingStatusLabel,
+  categoryLabel,
+  personName,
+} from '../../utils/labels';
+import ErrorState from '../../components/ErrorState';
+import Toast from '../../components/Toast';
+import { useConfirm } from '../../components/ConfirmDialog';
 
 const PAGE_SIZE = 10;
 
@@ -100,7 +108,7 @@ const STATUS_COLOR = {
   archived: 'var(--ink-grey)',
   Pending: 'var(--ink-amber)',
   Confirmed: 'var(--ink-blue)',
-  Delivered: 'var(--ink-violet)',
+  Delivered: 'var(--ink-green)',
   Completed: 'var(--ink-green)',
   Rejected: 'var(--ink-red)',
   Cancelled: 'var(--ink-grey)',
@@ -114,30 +122,35 @@ export default function AdminMarketplace() {
   const [listings, setListings] = useState([]);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [toast, setToast] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [confirm, confirmDialog] = useConfirm();
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
-  useEffect(() => {
+  const load = () => {
     setLoading(true);
-    Promise.all([
-      adminRequest('/marketplace/listings').catch(() => []),
-      adminRequest('/marketplace/orders').catch(() => []),
-    ]).then(([l, o]) => {
-      setListings(l);
-      setOrders(o);
-      setLoading(false);
-    });
-  }, []);
+    setFailed(false);
+    Promise.all([adminRequest('/marketplace/listings'), adminRequest('/marketplace/orders')])
+      .then(([l, o]) => {
+        setListings(l);
+        setOrders(o);
+        setLoading(false);
+      })
+      .catch(() => {
+        setFailed(true);
+        setLoading(false);
+      });
+  };
+  useEffect(() => {
+    load();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     setPage(1);
   }, [search, tab]);
 
-  const showToast = (msg) => {
-    setToast(msg);
-    setTimeout(() => setToast(''), 2500);
-  };
+  const showToast = (message, type = 'success') => setToast({ message, type });
 
   const filteredListings = listings.filter((l) => {
     if (!search) return true;
@@ -157,17 +170,18 @@ export default function AdminMarketplace() {
   const pageOrders = filteredOrders.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const handleArchive = async (id) => {
-    if (!window.confirm(t.confirmArchive)) return;
+    if (!(await confirm({ message: t.confirmArchive, confirmLabel: t.archive }))) return;
     try {
       await adminRequest(`/marketplace/listings/${id}/archive`, { method: 'PATCH' });
       setListings((ls) => ls.map((l) => (l.id === id ? { ...l, status: 'Archived' } : l)));
       showToast(t.toastArchived);
-    } catch (err) {
-      showToast(`Error: ${err.message}`);
+    } catch {
+      showToast(actionFailedText(lang), 'error');
     }
   };
 
   if (loading) return <SkeletonTable rows={6} cols={4} />;
+  if (failed) return <ErrorState onRetry={load} />;
 
   const listingHeaders = [
     t.colCrop,
@@ -191,22 +205,8 @@ export default function AdminMarketplace() {
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
-      {toast && (
-        <div
-          style={{
-            position: 'fixed',
-            top: '20px',
-            right: '20px',
-            background: '#333',
-            color: '#fff',
-            padding: '10px 18px',
-            borderRadius: '8px',
-            zIndex: 999,
-          }}
-        >
-          {toast}
-        </div>
-      )}
+      <Toast type={toast?.type} message={toast?.message} onClose={() => setToast(null)} />
+      {confirmDialog}
 
       <h1 style={{ margin: '0 0 20px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
 
@@ -223,8 +223,8 @@ export default function AdminMarketplace() {
               fontWeight: 600,
               fontSize: '15px',
               textTransform: 'capitalize',
-              background: tab === key ? '#7c3aed' : 'var(--card)',
-              color: tab === key ? '#fff' : 'var(--muted)',
+              background: tab === key ? 'var(--accent)' : 'var(--card)',
+              color: tab === key ? 'var(--accent-text)' : 'var(--muted)',
             }}
           >
             {key === 'listings' ? t.tabListings : t.tabOrders} (
@@ -294,7 +294,7 @@ export default function AdminMarketplace() {
                     {l.crop_name}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
-                    {l.owner_name || `#${l.owner_id}`}
+                    {personName(l.owner_name, lang) || `#${l.owner_id}`}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px', color: 'var(--muted)' }}>
                     {categoryLabel(l.crop_type, lang)}
@@ -328,7 +328,7 @@ export default function AdminMarketplace() {
                           fontSize: '14px',
                           padding: '4px 10px',
                           borderRadius: '6px',
-                          border: '1px solid #f57c00',
+                          border: '1px solid var(--ink-amber)',
                           background: 'none',
                           cursor: 'pointer',
                           color: 'var(--ink-amber)',
@@ -399,10 +399,10 @@ export default function AdminMarketplace() {
                     </div>
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
-                    {o.buyer_name || `#${o.buyer_id}`}
+                    {personName(o.buyer_name, lang) || `#${o.buyer_id}`}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
-                    {o.seller_name || `#${o.seller_id}`}
+                    {personName(o.seller_name, lang) || `#${o.seller_id}`}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
                     {o.requested_quantity} {o.unit || ''}

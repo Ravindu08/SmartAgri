@@ -2,21 +2,22 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { loginUser, saveAuthSession, resendVerificationEmail } from '../services/api';
 import { useApp } from '../context/AppContext';
+import { Mail } from 'lucide-react';
 import { passwordToggleLabel } from '../utils/labels';
 
 const LOGIN_T = {
   en: {
-    panelTitle: 'Welcome Back!',
-    panelCopy: 'Login to your SmartAgri account and continue your journey towards smarter farming.',
+    panelTitle: 'Welcome back',
+    panelCopy: 'Log in to your SmartAgri account to continue.',
     whoLabel: 'Who can register?',
     whoRoles: 'Traders and Land Owners can create an account.',
-    formTitle: 'Login to SmartAgri',
-    emailLabel: 'Email Address',
+    formTitle: 'Log in to SmartAgri',
+    emailLabel: 'Email',
     emailPlaceholder: 'you@example.com',
     passLabel: 'Password',
     passPlaceholder: 'Your password',
     forgotPassword: 'Forgot password?',
-    btnLogin: 'Login →',
+    btnLogin: 'Log in',
     btnLoading: 'Signing in...',
     noAccount: "Don't have an account?",
     register: 'Register',
@@ -31,17 +32,17 @@ const LOGIN_T = {
     resendOk: 'Verification email resent!',
   },
   si: {
-    panelTitle: 'නැවත සාදරයෙන් පිළිගනිමු!',
-    panelCopy: 'SmartAgri ගිණුමට පිවිසී ස්මාර්ට් ගොවිතැන සඳහා ඔබේ ගමන දිගටම කරගෙන යන්න.',
+    panelTitle: 'නැවත සාදරයෙන් පිළිගනිමු',
+    panelCopy: 'ඉදිරියට යාමට ඔබේ SmartAgri ගිණුමට පිවිසෙන්න.',
     whoLabel: 'ලියාපදිංචි විය හැකි අය?',
     whoRoles: 'වෙළෙන්දන්ට සහ ඉඩම් හිමිකරුවන්ට ගිණුමක් සාදාගත හැකිය.',
     formTitle: 'SmartAgri ට පිවිසෙන්න',
-    emailLabel: 'ඊමේල් ලිපිනය',
+    emailLabel: 'ඊමේල්',
     emailPlaceholder: 'you@example.com',
     passLabel: 'මුරපදය',
     passPlaceholder: 'ඔබේ මුරපදය',
     forgotPassword: 'මුරපදය අමතකද?',
-    btnLogin: 'පිවිසෙන්න →',
+    btnLogin: 'පිවිසෙන්න',
     btnLoading: 'පිවිසෙමින්...',
     noAccount: 'ගිණුමක් නොමැතිද?',
     register: 'ලියාපදිංචි වන්න',
@@ -56,17 +57,17 @@ const LOGIN_T = {
     resendOk: 'සත්‍යාපන ඊමේල් නැවත යැව්වා!',
   },
   ta: {
-    panelTitle: 'மீண்டும் வரவேற்கிறோம்!',
-    panelCopy: 'உங்கள் SmartAgri கணக்கில் உள்நுழைந்து சிறந்த விவசாயத்தை நோக்கிய பயணத்தைத் தொடருங்கள்.',
+    panelTitle: 'மீண்டும் வரவேற்கிறோம்',
+    panelCopy: 'தொடர உங்கள் SmartAgri கணக்கில் உள்நுழையுங்கள்.',
     whoLabel: 'யார் பதிவு செய்யலாம்?',
     whoRoles: 'வணிகர்கள் மற்றும் நில உரிமையாளர்கள் கணக்கை உருவாக்கலாம்.',
     formTitle: 'SmartAgri இல் உள்நுழையுங்கள்',
-    emailLabel: 'மின்னஞ்சல் முகவரி',
+    emailLabel: 'மின்னஞ்சல்',
     emailPlaceholder: 'you@example.com',
     passLabel: 'கடவுச்சொல்',
     passPlaceholder: 'உங்கள் கடவுச்சொல்',
     forgotPassword: 'கடவுச்சொல் மறந்துவிட்டதா?',
-    btnLogin: 'உள்நுழை →',
+    btnLogin: 'உள்நுழை',
     btnLoading: 'உள்நுழைகிறது...',
     noAccount: 'கணக்கு இல்லையா?',
     register: 'பதிவு செய்க',
@@ -266,7 +267,9 @@ export default function LoginPage() {
             <label className="auth-field">
               <span>{t.emailLabel}</span>
               <div className="auth-field__input-wrap">
-                <span className="auth-field__icon">📧</span>
+                <span className="auth-field__icon">
+                  <Mail size={18} aria-hidden="true" />
+                </span>
                 <input
                   type="email"
                   name="email"

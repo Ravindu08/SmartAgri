@@ -14,7 +14,7 @@ const T = {
     btnLoading: 'Sending…',
     successTitle: 'Check your inbox',
     successSub: 'If that email belongs to a verified account, a password reset link has been sent.',
-    backLogin: 'Back to Login',
+    backLogin: 'Back to log in',
   },
   si: {
     panelTitle: 'මුරපදය අමතකද?',

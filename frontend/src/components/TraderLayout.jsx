@@ -33,7 +33,7 @@ const TR_LAYOUT_T = {
     helpSupport: 'Help & Support',
     trader: 'Trader',
     profileSettings: 'Profile Settings',
-    logout: 'Log Out',
+    logout: 'Log out',
     notifications: 'Notifications',
     noNotifications: 'No new notifications.',
     markAllSeen: 'Mark all as seen',

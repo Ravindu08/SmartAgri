@@ -92,7 +92,7 @@ _cors_origins = cors_origins()
 app = FastAPI(
     title="Smart Agribusiness Decision Support System API",
     description="Backend API for a Smart Agribusiness Decision Support System",
-    version="0.1.0",
+    version="3.0.0",
     lifespan=lifespan,
 )
 

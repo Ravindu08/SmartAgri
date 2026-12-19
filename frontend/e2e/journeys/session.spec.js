@@ -46,7 +46,7 @@ test('session: reload, two tabs, nothing readable by scripts, sign-out', async (
   const cookie = (await context.cookies()).find((c) => c.name === 'smartagri_rt');
   expect(cookie, 'the browser holds the refresh cookie').toBeTruthy();
   await page.getByRole('region').getByRole('button', { name: /E2E/ }).click();
-  await page.getByRole('button', { name: /Log Out$/ }).click();
+  await page.getByRole('button', { name: /Log out$/ }).click();
   await expect(page).toHaveURL(/\/login/);
   await expect
     .poll(async () => {

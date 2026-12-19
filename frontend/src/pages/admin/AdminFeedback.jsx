@@ -4,7 +4,10 @@ import { adminRequest } from '../../services/api';
 import { useApp } from '../../context/AppContext';
 import { SkeletonTable } from '../../components/Skeleton';
 import { formatDateTime, formatDate } from '../../utils/formatDate';
-import { feedbackTypeLabel, feedbackStatusLabel } from '../../utils/labels';
+import { actionFailedText, feedbackTypeLabel, feedbackStatusLabel } from '../../utils/labels';
+import { Bug, Frown, MessageSquare, TriangleAlert } from 'lucide-react';
+import ErrorState from '../../components/ErrorState';
+import { useConfirm } from '../../components/ConfirmDialog';
 
 const T = {
   en: {
@@ -71,7 +74,11 @@ const TYPE_COLOR = {
   complaint: 'var(--ink-red)',
   bug: 'var(--ink-amber)',
 };
-const TYPE_ICON = { feedback: '💬', complaint: '😤', bug: '🐛' };
+const TYPE_ICON = {
+  feedback: <MessageSquare size={22} />,
+  complaint: <Frown size={22} />,
+  bug: <Bug size={22} />,
+};
 
 export default function AdminFeedback() {
   const { lang } = useApp();
@@ -90,6 +97,7 @@ export default function AdminFeedback() {
   const load = (st = filter) => {
     const request = ++latest.current;
     setLoading(true);
+    setFailed(false);
     adminRequest(`/feedback${st ? `?feedback_status=${st}` : ''}`)
       .then((data) => {
         if (request !== latest.current) return;
@@ -97,7 +105,9 @@ export default function AdminFeedback() {
         setLoading(false);
       })
       .catch(() => {
-        if (request === latest.current) setLoading(false);
+        if (request !== latest.current) return;
+        setFailed(true);
+        setLoading(false);
       });
   };
 
@@ -106,6 +116,8 @@ export default function AdminFeedback() {
   }, [filter]);
 
   const [error, setError] = useState('');
+  const [failed, setFailed] = useState(false);
+  const [confirm, confirmDialog] = useConfirm();
 
   const handleReply = async (e) => {
     e.preventDefault();
@@ -120,21 +132,21 @@ export default function AdminFeedback() {
       setSelected(null);
       setReply('');
       load();
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      setError(actionFailedText(lang));
     } finally {
       setReplying(false);
     }
   };
 
   const handleDelete = async (item) => {
-    if (!window.confirm(t.confirmDelete)) return;
+    if (!(await confirm({ message: t.confirmDelete, confirmLabel: t.deleteItem }))) return;
     setError('');
     try {
       await adminRequest(`/feedback/${item.id}`, { method: 'DELETE' });
       setItems((list) => list.filter((i) => i.id !== item.id));
-    } catch (err) {
-      setError(err.message);
+    } catch {
+      setError(actionFailedText(lang));
     }
   };
 
@@ -146,6 +158,7 @@ export default function AdminFeedback() {
 
   return (
     <div style={{ padding: '28px', maxWidth: '1600px' }}>
+      {confirmDialog}
       <h1 style={{ margin: '0 0 20px', fontSize: '24px', color: 'var(--text)' }}>{t.title}</h1>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '20px' }}>
@@ -160,8 +173,8 @@ export default function AdminFeedback() {
               cursor: 'pointer',
               fontWeight: 600,
               fontSize: '15px',
-              background: filter === value ? '#7c3aed' : 'var(--card)',
-              color: filter === value ? '#fff' : 'var(--muted)',
+              background: filter === value ? 'var(--accent)' : 'var(--card)',
+              color: filter === value ? 'var(--accent-text)' : 'var(--muted)',
             }}
           >
             {label}
@@ -171,12 +184,14 @@ export default function AdminFeedback() {
 
       {error && (
         <div className="auth-error" role="alert" style={{ marginBottom: '12px' }}>
-          ⚠️ {error}
+          <TriangleAlert size={16} aria-hidden="true" style={{ verticalAlign: '-3px' }} /> {error}
         </div>
       )}
 
       {loading ? (
         <SkeletonTable rows={5} cols={3} />
+      ) : failed ? (
+        <ErrorState onRetry={() => load()} />
       ) : items.length === 0 ? (
         <div style={{ textAlign: 'center', padding: '60px', color: 'var(--muted)' }}>
           {t.noFeedback}
@@ -195,7 +210,9 @@ export default function AdminFeedback() {
               }}
             >
               <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                <span style={{ fontSize: '24px' }}>{TYPE_ICON[item.type] || '💬'}</span>
+                <span style={{ color: 'var(--ink-green)', flex: 'none' }}>
+                  {TYPE_ICON[item.type] || TYPE_ICON.feedback}
+                </span>
                 <div style={{ flex: 1 }}>
                   <div
                     style={{
@@ -227,7 +244,10 @@ export default function AdminFeedback() {
                         padding: '2px 8px',
                         borderRadius: '99px',
                         fontWeight: 600,
-                        background: item.status === 'open' ? '#e5393518' : '#2d6a4f18',
+                        background:
+                          item.status === 'open'
+                            ? 'color-mix(in srgb, var(--ink-red) 14%, transparent)'
+                            : 'color-mix(in srgb, var(--ink-green) 14%, transparent)',
                         color: item.status === 'open' ? 'var(--ink-red)' : 'var(--ink-green)',
                       }}
                     >
@@ -262,16 +282,16 @@ export default function AdminFeedback() {
                       style={{
                         marginTop: '10px',
                         padding: '10px',
-                        background: '#7c3aed18',
+                        background: 'color-mix(in srgb, var(--accent) 14%, transparent)',
                         borderRadius: '8px',
-                        borderLeft: '3px solid #7c3aed',
+                        borderLeft: '3px solid var(--accent)',
                       }}
                     >
                       <div
                         style={{
                           fontSize: '14px',
                           fontWeight: 600,
-                          color: 'var(--ink-violet)',
+                          color: 'var(--ink-green)',
                           marginBottom: '4px',
                         }}
                       >
@@ -292,10 +312,10 @@ export default function AdminFeedback() {
                         style={{
                           padding: '6px 14px',
                           borderRadius: '7px',
-                          border: '1px solid #7c3aed',
+                          border: '1px solid var(--accent)',
                           background: 'none',
                           cursor: 'pointer',
-                          color: 'var(--ink-violet)',
+                          color: 'var(--ink-green)',
                           fontSize: '15px',
                           fontWeight: 600,
                         }}
@@ -402,8 +422,8 @@ export default function AdminFeedback() {
                     padding: '10px',
                     borderRadius: '8px',
                     border: 'none',
-                    background: '#7c3aed',
-                    color: '#fff',
+                    background: 'var(--accent)',
+                    color: 'var(--accent-text)',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}

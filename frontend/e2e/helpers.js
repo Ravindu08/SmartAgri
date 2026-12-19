@@ -198,9 +198,9 @@ export async function settle(page) {
 
 // The English sign-in form, by the names a screen reader would hear.
 export async function signInThroughForm(page, email, password) {
-  await page.getByRole('textbox', { name: /^Email Address/ }).fill(email);
+  await page.getByRole('textbox', { name: /^Email/ }).fill(email);
   await page.getByLabel(/^Password/).fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: /^Log in/ }).click();
 }
 
 export async function toast(page, text) {
