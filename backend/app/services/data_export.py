@@ -35,6 +35,7 @@ PROFILE = [
     "id",
     "full_name",
     "email",
+    "pending_email",
     "role",
     "roles",
     "is_verified",

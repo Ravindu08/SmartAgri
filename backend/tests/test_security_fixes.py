@@ -4,16 +4,20 @@ Regression tests for the marketplace, auth and upload bugs found in the
 Requires the conftest.py in this directory to run first (sets env + patches dotenv).
 """
 
+import base64
 from datetime import datetime, timedelta, timezone
+from io import BytesIO
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app.core.deps import get_db
 from app.core.limiter import limiter
 from app.core.security import hash_password
 from app.main import app
 from app.models.user import User, UserRole
+from app.utils import image_storage
 from app.utils.image_storage import InvalidImageError, store_image
 from tests.auth_helpers import COOKIE, refresh, with_cookie
 from tests.db import TestingSessionLocal
@@ -127,11 +131,103 @@ def test_refresh_issues_a_working_access_token():
 
 def test_token_survives_an_email_change():
     s = _login_new(UserRole.TRADER)
-    r = client.put("/auth/me", headers=_h(s), json={"email": "renamed@fixes-smartagri.com"})
+    r = client.put(
+        "/auth/me",
+        headers=_h(s),
+        json={"email": "renamed@fixes-smartagri.com", "current_password": PASSWORD},
+    )
     assert r.status_code == 200
     me = client.get("/auth/me", headers=_h(s))
     assert me.status_code == 200
     assert me.json()["email"] == "renamed@fixes-smartagri.com"
+
+
+# ── Changing the e-mail address ───────────────────────────────────────────────
+
+
+@pytest.fixture
+def mailed_codes(monkeypatch):
+    """E-mail switched on, with the codes collected instead of sent."""
+    sent = []
+    monkeypatch.setenv("EMAIL_ENABLED", "true")
+    monkeypatch.setattr(
+        "app.api.auth.send_email_change_email",
+        lambda to, name, code, lang: sent.append((to, code)),
+    )
+    return sent
+
+
+def _change_email(session, email, password=PASSWORD):
+    body = {"email": email}
+    if password is not None:
+        body["current_password"] = password
+    return client.put("/auth/me", headers=_h(session), json=body)
+
+
+def _confirm_email(session, code):
+    return client.post("/auth/me/email/confirm", headers=_h(session), json={"code": code})
+
+
+@pytest.mark.parametrize("password", [None, "", "wrong-password"])
+def test_changing_the_email_needs_the_password(mailed_codes, password):
+    s = _login_new(UserRole.TRADER)
+    old = s["user"]["email"]
+    r = _change_email(s, f"taken-over-{s['user']['id']}@fixes-smartagri.com", password)
+    assert r.status_code == 400, r.text
+    me = client.get("/auth/me", headers=_h(s)).json()
+    assert (me["email"], me["pending_email"]) == (old, None)
+    assert mailed_codes == []
+
+
+def test_the_email_moves_only_when_the_new_address_sends_its_code_back(mailed_codes):
+    s = _login_new(UserRole.TRADER)
+    old, new = s["user"]["email"], "moved@fixes-smartagri.com"
+    client.post("/auth/forgot-password", json={"email": old})
+
+    r = _change_email(s, new)
+    assert r.status_code == 200, r.text
+    assert (r.json()["email"], r.json()["pending_email"]) == (old, new)
+    [(to, code)] = mailed_codes
+    assert to == new
+
+    wrong = "000000" if code != "000000" else "111111"
+    assert _confirm_email(s, wrong).status_code == 400
+    assert client.get("/auth/me", headers=_h(s)).json()["email"] == old
+
+    done = _confirm_email(s, code)
+    assert done.status_code == 200, done.text
+    assert (done.json()["email"], done.json()["pending_email"]) == (new, None)
+    assert client.post("/auth/login", json={"email": new, "password": PASSWORD}).status_code == 200
+    db = TestingSessionLocal()
+    # The reset link sent to the old address is dead.
+    assert db.get(User, s["user"]["id"]).reset_token is None
+    db.close()
+
+
+def test_an_expired_or_discarded_email_code_does_nothing(mailed_codes):
+    s = _login_new(UserRole.TRADER)
+    assert _change_email(s, "late@fixes-smartagri.com").status_code == 200
+    db = TestingSessionLocal()
+    db.get(User, s["user"]["id"]).email_code_expires = datetime.now(timezone.utc) - timedelta(
+        minutes=1
+    )
+    db.commit()
+    db.close()
+    assert _confirm_email(s, mailed_codes[-1][1]).status_code == 400
+
+    assert _change_email(s, "late@fixes-smartagri.com").status_code == 200
+    dropped = client.delete("/auth/me/email/pending", headers=_h(s))
+    assert dropped.json()["pending_email"] is None
+    assert _confirm_email(s, mailed_codes[-1][1]).status_code == 400
+
+
+def test_an_email_taken_while_waiting_is_refused(mailed_codes):
+    first, second = _login_new(UserRole.TRADER), _login_new(UserRole.TRADER)
+    wanted = "wanted@fixes-smartagri.com"
+    assert _change_email(first, wanted).status_code == 200
+    assert _change_email(second, wanted).status_code == 200
+    assert _confirm_email(second, mailed_codes[-1][1]).status_code == 200
+    assert _confirm_email(first, mailed_codes[0][1]).status_code == 409
 
 
 # ── Marketplace roles ─────────────────────────────────────────────────────────
@@ -205,6 +301,21 @@ def test_buyers_new_price_replaces_the_counter_offer():
     confirmed = _set_status(seller, order, "Confirmed")
     assert confirmed.status_code == 200
     assert confirmed.json()["agreed_price"] == 110
+
+
+def test_a_price_raised_after_the_order_is_not_charged():
+    seller, buyer = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.TRADER)
+    listing = _listing(seller, price=100)
+    order = _order(buyer, listing, proposed_price=None)
+    r = client.put(
+        f"/api/marketplace/listings/{listing['id']}",
+        headers=_h(seller),
+        json={"price_per_unit": 5000},
+    )
+    assert r.status_code == 200, r.text
+    confirmed = _set_status(seller, order, "Confirmed")
+    assert confirmed.status_code == 200, confirmed.text
+    assert confirmed.json()["agreed_price"] == 100
 
 
 def test_repeating_a_status_is_rejected_and_does_not_restore_stock_twice():
@@ -1038,3 +1149,131 @@ def test_admins_may_remove_each_other_but_never_the_main_admin(monkeypatch):
         client.delete(f"/api/admin/users/{other['user']['id']}", headers=_h(other)).status_code
         == 400
     )
+
+
+# ── 2026-12-13 check: bugs 3, 4 and 5 ────────────────────────────────────────
+
+
+def test_owner_cannot_restore_a_listing_an_admin_archived():
+    admin = _login_new(UserRole.ADMIN)
+    seller = _login_new(UserRole.LAND_OWNER)
+    listing = _listing(seller)
+    url = f"/api/marketplace/listings/{listing['id']}"
+
+    def put(body):
+        return client.put(url, headers=_h(seller), json=body)
+
+    # An owner's own archive can still be undone.
+    assert put({"status": "Archived"}).status_code == 200
+    assert put({"status": "Active"}).status_code == 200
+
+    r = client.patch(f"/api/admin/marketplace/listings/{listing['id']}/archive", headers=_h(admin))
+    assert r.status_code == 200, r.text
+    for wanted in ("Active", "Sold", "Reserved"):
+        assert put({"status": wanted}).status_code == 403, wanted
+    after = client.get(url).json()
+    assert (after["status"], after["archived_by_admin"]) == ("Archived", True)
+    # The seller's own list is what hides the Restore button.
+    mine = client.get("/api/marketplace/listings/me", headers=_h(seller)).json()
+    assert [item["archived_by_admin"] for item in mine] == [True]
+
+
+@pytest.mark.parametrize(
+    "field", ["farm_name", "location", "farm_size", "size_unit", "soil_type", "season"]
+)
+def test_farm_update_ignores_null_for_required_field(field):
+    owner = _login_new(UserRole.LAND_OWNER)
+    farm = client.post("/api/farms", headers=_h(owner), json=FARM).json()
+    r = client.put(f"/api/farms/{farm['id']}", headers=_h(owner), json={field: None})
+    assert r.status_code == 200, r.text
+    assert r.json()[field] == farm[field]
+
+
+@pytest.fixture
+def cultivation_db(monkeypatch):
+    """The cultivation tracker writing to this module's database, with real sign-in."""
+    import ml_service.app as ml
+    from ml_service.cultivation import routes as cultivation
+
+    monkeypatch.setattr(cultivation, "_DB_AVAILABLE", True)
+    monkeypatch.setattr(cultivation, "_SessionLocal", TestingSessionLocal)
+    monkeypatch.setattr(cultivation, "_cultivations_fallback", {})
+    overrides = dict(ml.app.dependency_overrides)
+    ml.app.dependency_overrides.clear()
+    ml.app.dependency_overrides[get_db] = _override_get_db
+    yield cultivation, TestClient(ml.app)
+    ml.app.dependency_overrides.clear()
+    ml.app.dependency_overrides.update(overrides)
+
+
+def _start(ml_client, who, **ids):
+    body = {"user_id": str(who["user"]["id"]), "crop": "Tomato", "planting_date": "2026-06-01"}
+    return ml_client.post("/cultivation", json={**body, **ids}, headers=_h(who))
+
+
+def _sessions(ml_client, who):
+    r = ml_client.get(f"/cultivation/{who['user']['id']}", headers=_h(who))
+    return r.json()["sessions"]
+
+
+def test_cultivation_refuses_a_farm_or_crop_that_is_not_yours(cultivation_db):
+    cultivation, ml_client = cultivation_db
+    owner, stranger = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.LAND_OWNER)
+    farm, crop = _farm_and_crop(owner)
+    their_farm, their_crop = _farm_and_crop(stranger)
+    missing = "00000000-0000-0000-0000-000000000000"
+
+    for ids in (
+        {"farm_id": their_farm["id"]},
+        {"crop_id": their_crop["id"]},
+        {"farm_id": missing},
+        {"crop_id": missing},
+    ):
+        assert _start(ml_client, owner, **ids).status_code == 404, ids
+    assert _sessions(ml_client, owner) == []
+
+    r = _start(ml_client, owner, farm_id=farm["id"], crop_id=crop["id"])
+    assert r.status_code == 201, r.text
+    assert [s["id"] for s in _sessions(ml_client, owner)] == [r.json()["id"]]
+    assert cultivation._cultivations_fallback == {}
+
+
+def test_a_failed_cultivation_save_is_an_error_not_a_session_in_memory(cultivation_db, monkeypatch):
+    cultivation, ml_client = cultivation_db
+
+    def broken_session():
+        db = TestingSessionLocal()
+
+        def fail():
+            raise RuntimeError("database is down")
+
+        db.commit = fail
+        return db
+
+    owner = _login_new(UserRole.LAND_OWNER)
+    monkeypatch.setattr(cultivation, "_SessionLocal", broken_session)
+    assert _start(ml_client, owner).status_code == 503
+    assert cultivation._cultivations_fallback == {}
+
+
+def _data_uri(fmt: str, **save_args) -> str:
+    buf = BytesIO()
+    Image.new("RGB", (8, 8), "green").save(buf, fmt, **save_args)
+    # Always labelled PNG: the label is the client's word, the bytes decide.
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+@pytest.mark.parametrize("fmt", ["JPEG", "PNG", "WEBP", "GIF", "MPO"])
+def test_common_photo_formats_are_accepted(fmt, monkeypatch, tmp_path):
+    monkeypatch.setattr(image_storage, "UPLOAD_DIR", tmp_path)
+    # MPO is what many phone cameras write: a JPEG holding more than one picture.
+    two = {"save_all": True, "append_images": [Image.new("RGB", (8, 8))]}
+    stored = store_image(_data_uri(fmt, **(two if fmt == "MPO" else {})))
+    assert (tmp_path / stored.rsplit("/", 1)[1]).is_file()
+
+
+@pytest.mark.parametrize("fmt", ["TIFF", "BMP"])
+def test_other_formats_are_refused_even_when_labelled_png(fmt):
+    s = _login_new(UserRole.TRADER)
+    r = client.put("/auth/me", headers=_h(s), json={"profile_image": _data_uri(fmt)})
+    assert r.status_code == 400, r.text

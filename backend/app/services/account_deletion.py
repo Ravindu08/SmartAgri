@@ -178,6 +178,7 @@ def _anonymise(user: User) -> None:
     user.role = UserRole.VISITOR
     user.roles = [UserRole.VISITOR.value]
     user.phone_number = user.profile_image = None
+    user.pending_email = None
     user.email_verification_token = user.email_code_expires = None
     user.reset_token = user.reset_token_expires = None
     user.is_verified = False

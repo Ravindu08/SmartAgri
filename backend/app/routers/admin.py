@@ -23,6 +23,7 @@ from app.schemas.jobs import JobsRead
 from app.schemas.user import UserRead
 from app.services import account_deletion, jobs
 from app.services.auth import (
+    cancel_email_change,
     generate_verification_token,
     get_user_by_email,
     normalize_email,
@@ -284,6 +285,8 @@ def admin_patch_user(
         existing = get_user_by_email(db, payload.email)
         if existing and existing.id != user.id:
             raise HTTPException(status_code=409, detail="Email already in use")
+        # An address the user was still confirming must not overwrite this one later.
+        cancel_email_change(user)
         user.email = normalize_email(payload.email)
         changes.append("email")
     if payload.roles is not None:
@@ -397,6 +400,7 @@ def admin_archive_listing(
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
     listing.status = MarketplaceListingStatus.ARCHIVED
+    listing.archived_by_admin = True
     db.commit()
     log_activity(
         db,

@@ -4,6 +4,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request,
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.deps import (
@@ -22,6 +23,7 @@ from app.schemas.auth import (
 )
 from app.schemas.user import (
     EmailAlertsUpdate,
+    EmailChangeCode,
     LanguageUpdate,
     PasswordChange,
     UserRead,
@@ -29,16 +31,21 @@ from app.schemas.user import (
 )
 from app.services import account_deletion, data_export, refresh_tokens
 from app.services.auth import (
+    apply_email_change,
     authenticate_user,
+    cancel_email_change,
     create_user,
     generate_reset_token,
     generate_verification_token,
     get_redirect_path,
     get_user_by_email,
     normalize_email,
+    start_email_change,
 )
+from app.services.email import is_enabled as email_is_enabled
 from app.services.email import (
     send_account_deletion_email,
+    send_email_change_email,
     send_password_reset_email,
     send_verification_email,
 )
@@ -331,6 +338,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
     user.hashed_password = hash_password(payload.new_password)
     user.must_change_password = False
     user.token_version += 1  # signs out every device still holding an old token
+    cancel_email_change(user)
     refresh_tokens.revoke_user(db, user.id)
     user.reset_token = None
     user.reset_token_expires = None
@@ -389,21 +397,34 @@ def export_my_data(
 
 
 @router.put("/me", response_model=UserRead)
+@limiter.limit(scaled("10/minute"))
 def update_profile(
+    request: Request,
     payload: UserUpdate,
+    background_tasks: BackgroundTasks,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserRead:
     if payload.full_name is not None:
         current_user.full_name = payload.full_name
     new_email = normalize_email(payload.email) if payload.email is not None else None
+    code = None
     if new_email is not None and new_email != current_user.email:
+        # A borrowed session must not be able to move the account to another inbox.
+        if not verify_password(payload.current_password or "", current_user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail="Current password is incorrect"
+            )
         existing = get_user_by_email(db, new_email)
         if existing is not None and existing.id != current_user.id:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT, detail="Email is already in use"
             )
-        current_user.email = new_email
+        # With e-mail switched off no code can arrive; registration skips it there too.
+        if email_is_enabled():
+            code = start_email_change(current_user, new_email)
+        else:
+            apply_email_change(current_user, new_email)
     if "profile_image" in payload.model_fields_set:
         try:
             current_user.profile_image = store_image(payload.profile_image)
@@ -415,6 +436,60 @@ def update_profile(
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     if "phone_number" in payload.model_fields_set:
         current_user.phone_number = payload.phone_number
+    db.commit()
+    db.refresh(current_user)
+    if code:
+        # Only to the new address, and only after everything else was accepted.
+        queue_email(
+            background_tasks,
+            send_email_change_email,
+            current_user.pending_email,
+            current_user.full_name,
+            code,
+            current_user.language,
+        )
+    return UserRead.model_validate(current_user)
+
+
+# Six digits, so guesses have to be rate-limited, as for registration.
+@router.post("/me/email/confirm", response_model=UserRead)
+@limiter.limit("10/minute")
+def confirm_email_change(
+    request: Request,
+    payload: EmailChangeCode,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserRead:
+    if (
+        current_user.pending_email is None
+        or current_user.email_verification_token != payload.code.strip()
+        or current_user.email_code_expires is None
+        or datetime.now(timezone.utc) > _as_utc(current_user.email_code_expires)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid or expired verification code.",
+        )
+    # Someone may have registered the address since the code was sent.
+    in_use = HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Email is already in use")
+    if get_user_by_email(db, current_user.pending_email) is not None:
+        raise in_use
+    apply_email_change(current_user, current_user.pending_email)
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise in_use from exc
+    db.refresh(current_user)
+    return UserRead.model_validate(current_user)
+
+
+@router.delete("/me/email/pending", response_model=UserRead)
+def discard_email_change(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserRead:
+    cancel_email_change(current_user)
     db.commit()
     db.refresh(current_user)
     return UserRead.model_validate(current_user)
@@ -443,6 +518,7 @@ def change_password(
         )
     current_user.hashed_password = hash_password(payload.new_password)
     current_user.must_change_password = False
+    cancel_email_change(current_user)
     # Signs out every other device. This one gets a fresh pair in the response
     # so it stays logged in.
     current_user.token_version += 1

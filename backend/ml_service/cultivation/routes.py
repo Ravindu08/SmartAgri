@@ -24,6 +24,8 @@ try:
     from app.db.database import SessionLocal as _SessionLocal
     from app.models.cultivation import CultivationSession as _CultivationSession
     from app.models.cultivation import CultivationTask as _CultivationTask
+    from app.services.crop_service import get_crop_by_owner as _get_crop_by_owner
+    from app.services.farm_service import get_farm_by_owner as _get_farm_by_owner
 
     _DB_AVAILABLE = True
     logger.info("[OK] Cultivation DB (PostgreSQL) connected")
@@ -98,6 +100,10 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
             try:
                 crop_uuid = _u.UUID(req.crop_id) if req.crop_id else None
                 farm_uuid = _u.UUID(req.farm_id) if req.farm_id else None
+                if farm_uuid and _get_farm_by_owner(db, farm_uuid, int(uid)) is None:
+                    raise HTTPException(404, "Farm not found")
+                if crop_uuid and _get_crop_by_owner(db, crop_uuid, int(uid)) is None:
+                    raise HTTPException(404, "Crop not found")
                 session_obj = _CultivationSession(
                     user_id=req.user_id,
                     crop=req.crop,
@@ -130,8 +136,13 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
                 return _session_to_dict(session_obj)
             finally:
                 db.close()
+        except HTTPException:
+            raise
         except Exception as exc:
-            logger.exception("DB cultivation create failed, falling back to memory: %s", exc)
+            # Not the memory fallback: a session kept there is lost, and the
+            # list, which reads the database, would never show it.
+            logger.exception("DB cultivation create failed: %s", exc)
+            raise HTTPException(503, "Could not save the cultivation. Please try again.") from exc
 
     # ── fallback: in-memory ───────────────────────────────────────────────────
     session_id = str(_uuid.uuid4())

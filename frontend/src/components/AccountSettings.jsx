@@ -5,6 +5,8 @@ import {
   getActiveRole,
   updateUserProfile,
   changePassword,
+  confirmEmailChange,
+  discardEmailChange,
   deleteAccount,
   downloadMyData,
   saveAuthSession,
@@ -147,6 +149,40 @@ export default function AccountSettings() {
     phone_number: user?.phone_number || '',
   });
   const [profileSaving, setProfileSaving] = useState(false);
+  // A new address is used only after the code mailed to it is entered.
+  const [pendingEmail, setPendingEmail] = useState(user?.pending_email || null);
+  const [emailPassword, setEmailPassword] = useState('');
+  const [emailCode, setEmailCode] = useState('');
+  const [emailBusy, setEmailBusy] = useState(false);
+  const typedEmail = profileForm.email.trim().toLowerCase();
+  const emailChanged = typedEmail !== '' && typedEmail !== (user?.email || '').toLowerCase();
+  const emailError = (err) =>
+    ({
+      'Current password is incorrect': t.settingsEmailBadPassword,
+      'Email is already in use': t.settingsEmailInUse,
+      'Invalid or expired verification code.': t.settingsEmailBadCode,
+    })[err.message] || err.message;
+  // Both the confirm and the cancel answer with the account as it now is.
+  const settleEmail = async (action, message) => {
+    setEmailBusy(true);
+    try {
+      const updated = await action();
+      updateUserInSession(updated);
+      setPendingEmail(null);
+      setEmailCode('');
+      setProfileForm((p) => ({ ...p, email: updated.email }));
+      if (message) setToast({ type: 'success', message });
+    } catch (err) {
+      setToast({ type: 'error', message: emailError(err) });
+    } finally {
+      setEmailBusy(false);
+    }
+  };
+  const confirmEmail = () => {
+    if (emailCode.trim()) {
+      settleEmail(() => confirmEmailChange(emailCode.trim()), t.settingsEmailChanged);
+    }
+  };
   // On unless switched off; a session stored before the switch existed has no value.
   const [emailAlerts, setEmailAlerts] = useState(
     () => getAuthSession().user?.email_alerts !== false,
@@ -186,11 +222,19 @@ export default function AccountSettings() {
         full_name: profileForm.full_name.trim(),
         email: profileForm.email.trim() || undefined,
         phone_number: profileForm.phone_number.trim() || null,
+        current_password: emailChanged ? emailPassword : undefined,
       });
       updateUserInSession(updated);
-      setToast({ type: 'success', message: t.settingsToastProfileSaved });
+      setEmailPassword('');
+      setPendingEmail(updated.pending_email || null);
+      setProfileForm((p) => ({ ...p, email: updated.email }));
+      const codeSent = emailChanged && updated.pending_email;
+      setToast({
+        type: 'success',
+        message: codeSent ? t.settingsEmailCodeSent : t.settingsToastProfileSaved,
+      });
     } catch (err) {
-      setToast({ type: 'error', message: err.message });
+      setToast({ type: 'error', message: emailError(err) });
     } finally {
       setProfileSaving(false);
     }
@@ -230,8 +274,10 @@ export default function AccountSettings() {
       // only the other devices sign out.
       saveAuthSession({
         access_token: res.access_token,
-        user: getAuthSession().user,
+        // A password change also drops an e-mail change that was waiting.
+        user: { ...getAuthSession().user, pending_email: null },
       });
+      setPendingEmail(null);
       setPwForm({ current_password: '', new_password: '', confirm_password: '' });
       setToast({ type: 'success', message: t.settingsToastPwChanged });
     } catch (err) {
@@ -426,6 +472,60 @@ export default function AccountSettings() {
                 required
               />
             </div>
+            {emailChanged && (
+              <div className="settings-field">
+                <label htmlFor="email_password">{t.settingsCurrentPw}</label>
+                <input
+                  id="email_password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={emailPassword}
+                  onChange={(e) => setEmailPassword(e.target.value)}
+                  required
+                />
+                <span className="settings-field__hint">{t.settingsEmailPwHint}</span>
+              </div>
+            )}
+            {pendingEmail && (
+              <div className="settings-field">
+                <label htmlFor="email_code">{t.settingsEmailCode}</label>
+                <input
+                  id="email_code"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={emailCode}
+                  onChange={(e) => setEmailCode(e.target.value)}
+                  // Enter confirms the code; it must not save the whole profile.
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      confirmEmail();
+                    }
+                  }}
+                />
+                <span className="settings-field__hint">{t.settingsEmailPending(pendingEmail)}</span>
+                <div className="settings-actions">
+                  <button
+                    className="button button--primary"
+                    type="button"
+                    onClick={confirmEmail}
+                    disabled={emailBusy || !emailCode.trim()}
+                  >
+                    {t.settingsEmailConfirm}
+                  </button>
+                  <button
+                    className="button button--outline"
+                    type="button"
+                    onClick={() => settleEmail(discardEmailChange)}
+                    disabled={emailBusy}
+                  >
+                    {t.settingsEmailDiscard}
+                  </button>
+                </div>
+              </div>
+            )}
             <div className="settings-field">
               <label htmlFor="phone_number">{PHONE_T[lang]?.label || PHONE_T.en.label}</label>
               <input

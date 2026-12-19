@@ -148,3 +148,31 @@ def ensure_admin_user(db: Session) -> User:
     db.commit()
     db.refresh(user)
     return user
+
+
+def start_email_change(user: User, new_email: str) -> str:
+    """Hold the new address until the code sent to it is entered. The caller commits."""
+    from datetime import datetime, timedelta, timezone
+
+    code = _otp_code()
+    user.pending_email = new_email
+    user.email_verification_token = code
+    user.email_code_expires = datetime.now(timezone.utc) + timedelta(minutes=10)
+    return code
+
+
+def cancel_email_change(user: User) -> None:
+    # The code columns also hold a new account's registration code: leave that alone.
+    if user.pending_email is None:
+        return
+    user.pending_email = None
+    user.email_verification_token = None
+    user.email_code_expires = None
+
+
+def apply_email_change(user: User, new_email: str) -> None:
+    user.email = new_email
+    cancel_email_change(user)
+    # A reset link sent to the old address must stop working.
+    user.reset_token = None
+    user.reset_token_expires = None

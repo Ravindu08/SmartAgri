@@ -17,7 +17,11 @@ from app.services.email import send_quietly
 logger = logging.getLogger(__name__)
 
 # A queued mail older than the code or link inside it is not worth sending.
-_EXPIRES_SECONDS = {"send_verification_email": 10 * 60, "send_password_reset_email": 60 * 60}
+_EXPIRES_SECONDS = {
+    "send_verification_email": 10 * 60,
+    "send_email_change_email": 10 * 60,
+    "send_password_reset_email": 60 * 60,
+}
 
 
 def queue_email(background_tasks: BackgroundTasks, send_func: Callable, *args) -> None:
