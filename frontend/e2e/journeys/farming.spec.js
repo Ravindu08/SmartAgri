@@ -1,5 +1,6 @@
 // Land owner: adds a farm, records a crop on it, then starts tracking its
 // cultivation and sees the task plan. Uses its own account.
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { openAs, readRun, settle } from '../helpers.js';
 
@@ -51,6 +52,16 @@ test('land owner goes from a new farm to a tracked cultivation', async ({ browse
   await page.goto('/landowner/cultivations');
   await settle(page);
   await expect(page.getByRole('button', { name: /Open Tracking/ })).toBeVisible();
+
+  // The task plan as a PDF, built in the browser (jsPDF loads as its own chunk).
+  const pdf = page.waitForEvent('download');
+  await page
+    .getByRole('button', { name: /Export PDF/ })
+    .first()
+    .click();
+  const pdfFile = await pdf;
+  expect(pdfFile.suggestedFilename()).toMatch(/^cultivation-.*\.pdf$/);
+  expect((await readFile(await pdfFile.path())).subarray(0, 5).toString()).toBe('%PDF-');
 
   expect(errors, 'console errors').toEqual([]);
   await context.close();

@@ -47,9 +47,10 @@ registrations than that, so a second run within a minute waits once during setup
 The `docker-smoke` job builds the Docker stack, runs `smoke.sh`, then these tests through nginx at `http://localhost`
 with a throwaway admin that exists only in that job's containers.
 
-nginx sends the Content-Security-Policy as report-only, so nothing breaks when a page needs something the policy does
-not allow. `watchErrors` in `helpers.js` turns each such report into a console error, which fails the test. `vite
-preview` sends no policy, so only a run against the Docker stack checks it. After the browser tests, CI runs the ZAP
+nginx enforces the Content-Security-Policy, so a page that needs something it does not allow breaks. `watchErrors` in
+`helpers.js` turns each violation into a console error, which fails the test, and `journeys/csp.spec.js` checks the
+header and proves the browser blocks (it runs only with `E2E_EXPECT_CSP=1`, which CI sets). `vite preview` sends no
+policy, so only a run against the Docker stack checks it. After the browser tests, CI runs the ZAP
 baseline scan (`.github/scripts/zap.sh`; see `docs/audit.md`).
 
 ## Screenshots

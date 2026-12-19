@@ -61,9 +61,17 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/")
 
 # One add_header inside a location would silently drop all of these.
 headers=$(curl -sI "$BASE/" | tr -d '\r')
-for name in Content-Security-Policy-Report-Only X-Content-Type-Options X-Frame-Options Referrer-Policy \
+for name in Content-Security-Policy X-Content-Type-Options X-Frame-Options Referrer-Policy \
   Cross-Origin-Opener-Policy Cross-Origin-Resource-Policy Permissions-Policy; do
   echo "$headers" | grep -qi "^$name:" || fail "frontend response lacks the $name header"
+done
+# Enforced, not report-only, and still reporting to the backend. A 404 page must carry it too.
+echo "$headers" | grep -qi '^Content-Security-Policy-Report-Only:' && fail "the Content-Security-Policy is still report-only"
+for path in / /no-such-page; do
+  policy=$(curl -sI "$BASE$path" | tr -d '\r' | grep -i '^Content-Security-Policy:' || true)
+  for part in "default-src 'self'" "frame-ancestors 'self'" "report-uri /api/csp-report"; do
+    echo "$policy" | grep -qF "$part" || fail "$path: the Content-Security-Policy lacks $part"
+  done
 done
 echo "ok  frontend"
 

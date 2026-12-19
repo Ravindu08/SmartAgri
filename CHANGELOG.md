@@ -4,6 +4,13 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Changed (audit phase 6, enforced Content-Security-Policy)
+- nginx now **enforces** the Content-Security-Policy (it was report-only) and adds `frame-ancestors 'self'`. Violations
+  are still reported to `/api/csp-report` and logged. The browser tests run every page of every role, the order and
+  cultivation journeys, both PDF downloads and the live socket under the enforced policy, and a new spec proves the
+  browser blocks an inline script, an inline style attribute and an outside image. `smoke.sh` fails if the header is
+  missing, report-only, or lacks `frame-ancestors` or `report-uri`.
+
 ### Changed (audit phase 5, admin load errors and polish)
 - A failed load on an admin page (users, marketplace, farms, activity, reports, harvest forecast, dashboard, jobs,
   feedback) now says so and offers Try again; it used to look like an empty list. One `ErrorState` component.
