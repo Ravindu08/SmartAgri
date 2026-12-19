@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 
 from app.core.deps import get_db
 from app.core.limiter import limiter
-from app.core.security import hash_password
+from app.core.security import hash_password, hash_secret
 from app.main import app
 from app.models.user import User, UserRole
 from tests.auth_helpers import refresh, with_cookie
@@ -47,6 +47,9 @@ def _h(token: str) -> dict[str, str]:
 
 
 def _add_user(email: str, role: UserRole, **fields) -> None:
+    if fields.get("reset_token"):
+        # Reset tokens are stored hashed; the test passes the token as mailed.
+        fields["reset_token"] = hash_secret(fields["reset_token"])
     db = TestingSessionLocal()
     db.add(
         User(

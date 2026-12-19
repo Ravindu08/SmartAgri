@@ -14,7 +14,7 @@ from PIL import Image
 
 from app.core.deps import get_db
 from app.core.limiter import limiter
-from app.core.security import hash_password
+from app.core.security import hash_password, hash_secret
 from app.main import app
 from app.models.user import User, UserRole
 from app.utils import image_storage
@@ -531,7 +531,7 @@ def test_password_reset_invalidates_existing_sessions():
     session = _login_new(UserRole.TRADER)
     db = TestingSessionLocal()
     user = db.get(User, session["user"]["id"])
-    user.reset_token = "reset-token-for-test"
+    user.reset_token = hash_secret("reset-token-for-test")
     user.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
     db.commit()
     db.close()

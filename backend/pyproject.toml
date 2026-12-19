@@ -21,6 +21,7 @@ dependencies = [
     "SQLAlchemy==2.0.49",
     "psycopg2-binary==2.9.12",
     "alembic==1.18.4",
+    "dnspython==2.9.2",  # held at the fixed release; email-validator pulls it in
     "email-validator==2.3.0",
     "slowapi==0.1.10",
     "Pillow==13.0.0",
