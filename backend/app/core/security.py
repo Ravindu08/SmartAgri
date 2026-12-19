@@ -45,6 +45,20 @@ def _verify_legacy(plain_password: str, hashed_password: str) -> bool:
     return hmac.compare_digest(actual, expected)
 
 
+def hash_secret(value: str) -> str:
+    """SHA-256 of a reset token or e-mail code. Only this is stored, so a copy of the
+    database holds nothing that can be typed into the site. The values are random
+    (a 6-digit code is protected by the attempt cap, not by the hash), so no salt."""
+    return hashlib.sha256(value.strip().encode()).hexdigest()
+
+
+def secret_matches(stored: str | None, supplied: str) -> bool:
+    """Constant-time check of a supplied token or code against its stored hash."""
+    if not stored:
+        return False
+    return hmac.compare_digest(stored, hash_secret(supplied))
+
+
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     if hashed_password.startswith(_LEGACY_PREFIX):
         return _verify_legacy(plain_password, hashed_password)

@@ -63,7 +63,7 @@ def clear_expired_secrets(db: Session) -> None:
     db.execute(
         update(User)
         .where(User.email_code_expires < old)
-        .values(email_verification_token=None, email_code_expires=None)
+        .values(email_verification_token=None, email_code_expires=None, code_failed_attempts=0)
     )
     db.execute(delete(RefreshToken).where(RefreshToken.expires_at < now))
     db.commit()

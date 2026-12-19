@@ -14,7 +14,13 @@ from app.core.deps import (
     require_csrf,
 )
 from app.core.limiter import limiter, scaled
-from app.core.security import hash_password, new_access_token, verify_password
+from app.core.security import (
+    hash_password,
+    hash_secret,
+    new_access_token,
+    secret_matches,
+    verify_password,
+)
 from app.models.user import User, UserRole
 from app.schemas.auth import (
     AuthResponse,
@@ -34,6 +40,7 @@ from app.services.auth import (
     apply_email_change,
     authenticate_user,
     cancel_email_change,
+    check_code,
     create_user,
     generate_reset_token,
     generate_verification_token,
@@ -118,8 +125,8 @@ def register_user(
             detail="Only Trader and Land Owner users can register",
         )
 
-    user = create_user(db, payload)
-    if user.email_verification_token:
+    user, code = create_user(db, payload)
+    if code:
         # Sent after the response: the account is already committed, so a slow
         # or failing SMTP server must not turn the registration into an error.
         queue_email(
@@ -127,7 +134,7 @@ def register_user(
             send_verification_email,
             user.email,
             user.full_name,
-            user.email_verification_token,
+            code,
             user.language,
         )
         return RegisterResponse(
@@ -177,13 +184,7 @@ class VerifyEmailRequest(BaseModel):
 @limiter.limit("10/minute")
 def verify_email(request: Request, payload: VerifyEmailRequest, db: Session = Depends(get_db)):
     user = get_user_by_email(db, payload.email)
-    if (
-        user is None
-        or user.is_verified
-        or user.email_verification_token != payload.code.strip()
-        or user.email_code_expires is None
-        or datetime.now(timezone.utc) > _as_utc(user.email_code_expires)
-    ):
+    if user is None or user.is_verified or not check_code(db, user, payload.code):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or expired verification code.",
@@ -191,6 +192,7 @@ def verify_email(request: Request, payload: VerifyEmailRequest, db: Session = De
     user.is_verified = True
     user.email_verification_token = None
     user.email_code_expires = None
+    user.code_failed_attempts = 0
     db.commit()
     return {"message": "Email verified successfully. You can now log in."}
 
@@ -314,9 +316,17 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
             detail="Password must be at least 8 characters.",
         )
 
-    user = db.execute(select(User).where(User.reset_token == payload.token)).scalar_one_or_none()
+    # The token is 256 random bits, so looking it up by its hash leaks nothing; the
+    # constant-time check on the row found is kept all the same.
+    user = db.execute(
+        select(User).where(User.reset_token == hash_secret(payload.token))
+    ).scalar_one_or_none()
 
-    if user is None or user.reset_token_expires is None:
+    if (
+        user is None
+        or user.reset_token_expires is None
+        or not secret_matches(user.reset_token, payload.token)
+    ):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or expired reset link.",
@@ -342,6 +352,8 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
     refresh_tokens.revoke_user(db, user.id)
     user.reset_token = None
     user.reset_token_expires = None
+    user.login_failed_attempts = 0
+    user.login_locked_until = None
     db.commit()
     return {"message": "Password reset successfully. You can now log in."}
 
@@ -460,12 +472,7 @@ def confirm_email_change(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserRead:
-    if (
-        current_user.pending_email is None
-        or current_user.email_verification_token != payload.code.strip()
-        or current_user.email_code_expires is None
-        or datetime.now(timezone.utc) > _as_utc(current_user.email_code_expires)
-    ):
+    if current_user.pending_email is None or not check_code(db, current_user, payload.code):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid or expired verification code.",
