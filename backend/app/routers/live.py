@@ -47,7 +47,6 @@ def _check(websocket: WebSocket, user_id: int, token_version: int) -> bool | Non
             user is None
             or user.deleted_at is not None
             or user.is_suspended
-            or user.must_change_password
             or user.token_version != token_version
         ):
             return None

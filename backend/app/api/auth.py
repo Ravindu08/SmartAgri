@@ -8,7 +8,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.deps import (
-    get_authenticated_user,
     get_current_user,
     get_db,
     require_csrf,
@@ -338,15 +337,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
             detail="This reset link has expired. Please request a new one.",
         )
 
-    # A reset must not keep the shared password an import gave the account.
-    if user.must_change_password and verify_password(payload.new_password, user.hashed_password):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="The new password must be different from the current one",
-        )
-
     user.hashed_password = hash_password(payload.new_password)
-    user.must_change_password = False
     user.token_version += 1  # signs out every device still holding an old token
     cancel_email_change(user)
     refresh_tokens.revoke_user(db, user.id)
@@ -362,7 +353,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
 
 
 @router.get("/me", response_model=UserRead)
-def read_current_user(current_user: User = Depends(get_authenticated_user)) -> UserRead:
+def read_current_user(current_user: User = Depends(get_current_user)) -> UserRead:
     return UserRead.model_validate(current_user)
 
 
@@ -370,7 +361,7 @@ def read_current_user(current_user: User = Depends(get_authenticated_user)) -> U
 @router.put("/me/language", response_model=UserRead)
 def update_language(
     payload: LanguageUpdate,
-    current_user: User = Depends(get_authenticated_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> UserRead:
     current_user.language = payload.language
@@ -395,7 +386,7 @@ def update_email_alerts(
 @limiter.limit(scaled("5/minute"))
 def export_my_data(
     request: Request,
-    current_user: User = Depends(get_authenticated_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> JSONResponse:
     """Download my data: everything stored about the signed-in user, as one JSON file."""
@@ -511,7 +502,7 @@ class PasswordChangeResponse(UserRead):
 def change_password(
     response: Response,
     payload: PasswordChange,
-    current_user: User = Depends(get_authenticated_user),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> PasswordChangeResponse:
     if not verify_password(payload.current_password, current_user.hashed_password):
@@ -524,7 +515,6 @@ def change_password(
             detail="The new password must be different from the current one",
         )
     current_user.hashed_password = hash_password(payload.new_password)
-    current_user.must_change_password = False
     cancel_email_change(current_user)
     # Signs out every other device. This one gets a fresh pair in the response
     # so it stays logged in.

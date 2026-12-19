@@ -52,7 +52,7 @@ def _session_to_dict(session: "_CultivationSession") -> dict:
                 "description": task.description or "",
                 "why": task.why or "",
                 "day": task.day,
-                "scheduled_date": task.scheduled_date,
+                "scheduled_date": task.scheduled_date.isoformat(),
                 "stage_id": task.stage_id,
                 "stage_name": task.stage_name,
                 "status": task.status,
@@ -61,11 +61,11 @@ def _session_to_dict(session: "_CultivationSession") -> dict:
         )
     return {
         "id": str(session.id),
-        "user_id": session.user_id,
+        "user_id": str(session.user_id),
         "crop": session.crop,
         "crop_id": str(session.crop_id) if session.crop_id else None,
         "farm_id": str(session.farm_id) if session.farm_id else None,
-        "planting_date": session.planting_date,
+        "planting_date": session.planting_date.isoformat(),
         "district": session.district,
         "created_at": session.created_at.date().isoformat() if session.created_at else None,
         "status": session.status,
@@ -105,11 +105,11 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
                 if crop_uuid and _get_crop_by_owner(db, crop_uuid, int(uid)) is None:
                     raise HTTPException(404, "Crop not found")
                 session_obj = _CultivationSession(
-                    user_id=req.user_id,
+                    user_id=int(req.user_id),
                     crop=req.crop,
                     crop_id=crop_uuid,
                     farm_id=farm_uuid,
-                    planting_date=req.planting_date,
+                    planting_date=_date.fromisoformat(req.planting_date),
                     district=req.district,
                     status="active",
                 )
@@ -125,7 +125,7 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
                             description=t.get("description", ""),
                             why=t.get("why", ""),
                             day=t["day"],
-                            scheduled_date=t["scheduled_date"],
+                            scheduled_date=_date.fromisoformat(t["scheduled_date"]),
                             stage_id=t["stage_id"],
                             stage_name=t["stage_name"],
                             status=t["status"],
@@ -175,7 +175,7 @@ def list_cultivations(user_id: str, uid: str = Depends(current_user_id)):
                 rows = (
                     db.execute(
                         _select(_CultivationSession)
-                        .where(_CultivationSession.user_id == user_id)
+                        .where(_CultivationSession.user_id == int(user_id))
                         .order_by(_CultivationSession.created_at.desc())
                     )
                     .unique()
@@ -236,7 +236,7 @@ def update_cultivation_task(
                     db.execute(
                         _select(_CultivationSession).where(
                             _CultivationSession.id == s_uuid,
-                            _CultivationSession.user_id == user_id,
+                            _CultivationSession.user_id == int(user_id),
                         )
                     )
                     .unique()
@@ -271,7 +271,7 @@ def update_cultivation_task(
                         "description": task_obj.description or "",
                         "why": task_obj.why or "",
                         "day": task_obj.day,
-                        "scheduled_date": task_obj.scheduled_date,
+                        "scheduled_date": task_obj.scheduled_date.isoformat(),
                         "stage_id": task_obj.stage_id,
                         "stage_name": task_obj.stage_name,
                         "status": task_obj.status,
@@ -328,7 +328,7 @@ def abandon_cultivation(user_id: str, session_id: str, uid: str = Depends(curren
                     db.execute(
                         _select(_CultivationSession).where(
                             _CultivationSession.id == s_uuid,
-                            _CultivationSession.user_id == user_id,
+                            _CultivationSession.user_id == int(user_id),
                         )
                     )
                     .unique()

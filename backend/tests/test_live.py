@@ -119,11 +119,8 @@ def _close_code(socket) -> int:
 # ── Who may listen ───────────────────────────────────────────────────────────
 
 
-def test_a_ticket_needs_a_signed_in_user_with_their_own_password():
+def test_a_ticket_needs_a_signed_in_user():
     assert client.post("/api/ws-ticket").status_code == 401
-    imported = _user()
-    _change(imported, must_change_password=True)
-    assert client.post("/api/ws-ticket", headers=_headers(imported)).status_code == 403
 
 
 def test_a_ticket_opens_one_socket_once():

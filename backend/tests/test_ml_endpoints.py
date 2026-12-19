@@ -24,7 +24,7 @@ from ml_service.weather.advice import _ADVICE_TEXT, _agricultural_advice
 client = TestClient(ml.app)
 
 CROP = "Tomato"
-USER = "test-user-ml"
+USER = "900001"  # tests/conftest.py ML_TEST_USER, a real row
 
 
 @pytest.fixture

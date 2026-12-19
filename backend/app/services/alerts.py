@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta, timezone
 
 import httpx
-from sqlalchemy import String, cast, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.alert import AlertLog
@@ -281,10 +281,9 @@ def send_task_reminders(db: Session, today: date | None = None) -> int:
         select(User.id, CultivationSession.crop)
         .select_from(CultivationTask)
         .join(CultivationSession, CultivationSession.id == CultivationTask.session_id)
-        # user_id is a text column, and some old rows hold no user's number at all.
-        .join(User, cast(User.id, String) == CultivationSession.user_id)
+        .join(User, User.id == CultivationSession.user_id)
         .where(
-            CultivationTask.scheduled_date == tomorrow.isoformat(),
+            CultivationTask.scheduled_date == tomorrow,
             CultivationTask.status == "pending",
             CultivationSession.status == "active",
             User.email_alerts.is_(True),

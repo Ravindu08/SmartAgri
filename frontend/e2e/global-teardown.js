@@ -22,8 +22,6 @@ export default async function globalTeardown() {
     'speaker',
     'liveSeller',
     'liveBuyer',
-    'flagged',
-    'imported',
   ]) {
     const account = run[key];
     if (!account) continue;

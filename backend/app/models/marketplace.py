@@ -1,9 +1,20 @@
 from datetime import datetime, timezone
+from decimal import Decimal
 from enum import Enum
 from typing import Optional
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, false
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    false,
+)
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -34,6 +45,11 @@ class OrderPaymentStatus(str, Enum):
 
 class MarketplaceListing(Base):
     __tablename__ = "marketplace_listings"
+    __table_args__ = (
+        # 0 is allowed: a sold-out listing stays as a row with no stock.
+        CheckConstraint("quantity >= 0", name="ck_marketplace_listings_quantity"),
+        CheckConstraint("price_per_unit > 0", name="ck_marketplace_listings_price"),
+    )
 
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -44,9 +60,9 @@ class MarketplaceListing(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     crop_name: Mapped[str] = mapped_column(String(255), nullable=False)
     crop_type: Mapped[str] = mapped_column(String(128), nullable=False)
-    quantity: Mapped[float] = mapped_column(Float, nullable=False)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(12, 3), nullable=False)
     unit: Mapped[str] = mapped_column(String(32), nullable=False, default="kg")
-    price_per_unit: Mapped[float] = mapped_column(Float, nullable=False)
+    price_per_unit: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     location: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     image: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -85,6 +101,19 @@ class MarketplaceListing(Base):
 
 class MarketplaceOrder(Base):
     __tablename__ = "marketplace_orders"
+    __table_args__ = (
+        CheckConstraint("requested_quantity > 0", name="ck_marketplace_orders_quantity"),
+        CheckConstraint(
+            "proposed_price IS NULL OR proposed_price > 0", name="ck_marketplace_orders_proposed"
+        ),
+        CheckConstraint(
+            "agreed_price IS NULL OR agreed_price > 0", name="ck_marketplace_orders_agreed"
+        ),
+        CheckConstraint(
+            "counter_offer_price IS NULL OR counter_offer_price > 0",
+            name="ck_marketplace_orders_counter",
+        ),
+    )
 
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
@@ -100,12 +129,12 @@ class MarketplaceOrder(Base):
     )
     buyer_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     seller_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
-    requested_quantity: Mapped[float] = mapped_column(Float, nullable=False)
-    proposed_price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    agreed_price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    requested_quantity: Mapped[Decimal] = mapped_column(Numeric(12, 3), nullable=False)
+    proposed_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(12, 2), nullable=True)
+    agreed_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(12, 2), nullable=True)
     buyer_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     seller_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    counter_offer_price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    counter_offer_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(12, 2), nullable=True)
     status: Mapped[MarketplaceOrderStatus] = mapped_column(
         SAEnum(
             MarketplaceOrderStatus,
@@ -194,6 +223,12 @@ class MarketplaceNegotiationMessage(Base):
     sent is preserved here instead of being overwritten."""
 
     __tablename__ = "marketplace_negotiation_messages"
+    __table_args__ = (
+        CheckConstraint(
+            "proposed_price IS NULL OR proposed_price > 0",
+            name="ck_marketplace_negotiation_messages_price",
+        ),
+    )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     order_id: Mapped[UUID] = mapped_column(
@@ -204,7 +239,7 @@ class MarketplaceNegotiationMessage(Base):
     )
     sender_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
     message: Mapped[str] = mapped_column(Text, nullable=False)
-    proposed_price: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    proposed_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(12, 2), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

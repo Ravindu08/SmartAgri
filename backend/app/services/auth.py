@@ -28,7 +28,6 @@ ROLE_REDIRECT_PATHS = {
     UserRole.ADMIN: "/admin/dashboard",
     UserRole.LAND_OWNER: "/landowner/dashboard",
     UserRole.TRADER: "/trader/dashboard",
-    UserRole.VISITOR: "/marketplace",
 }
 
 
@@ -186,8 +185,6 @@ def check_code(db: Session, user: User, supplied: str) -> bool:
 
 
 def get_redirect_path(user: User) -> str:
-    if user.must_change_password:
-        return "/change-password"
     if user.role == UserRole.ADMIN:
         return "/admin/dashboard"
     user_roles = user.roles or [user.role.value]

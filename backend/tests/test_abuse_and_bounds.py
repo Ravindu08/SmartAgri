@@ -276,7 +276,8 @@ def test_the_payment_step_refuses_a_total_that_cannot_be_stored():
     )
     db = TestingSessionLocal()
     order = db.get(MarketplaceOrder, UUID(order_id))
-    order.agreed_price = 1e300
+    # Each is allowed alone; together they do not fit the payment column.
+    order.agreed_price, order.requested_quantity = 10_000_000, 999_999
     db.commit()
     with pytest.raises(ValueError, match="too large"):
         simulate_payment(db, order)
@@ -341,7 +342,7 @@ def test_ratings_and_payments_and_feedback_are_limited(limited):
     assert pay[:20] == [404] * 20 and pay[20:] == [429, 429]
     body = {"type": "bug", "subject": "Hello", "message": "A message long enough to pass"}
     fb = _statuses(
-        lambda: client.post("/api/admin/submit-feedback", headers=_h(buyer), json=body), 12
+        lambda: client.post("/api/contact/submit-feedback", headers=_h(buyer), json=body), 12
     )
     assert fb[:10] == [201] * 10 and fb[10:] == [429, 429]
 

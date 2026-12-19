@@ -5,7 +5,7 @@ Three parts, all run on a **production build** and on a **copy of the data**, ne
 - **Journeys** (`journeys/`): one main path per role. Guest (language and theme switching keep state, sign-in form),
   land owner and trader finishing one order together (list with a photo, lower offer, note, counter-offer, buyer accepts, pay, deliver,
   confirm, rate), a guest getting a crop recommendation, a land owner from a new farm to a tracked cultivation, the admin
-  answering feedback and exporting every CSV, dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user), imported account (held until it chooses its own password), live updates (`live.spec.js`: one
+  answering feedback and exporting every CSV, dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user), live updates (`live.spec.js`: one
   person acts and the other's open page shows it within seconds, also after a dropped connection).
 - **Sweep** (`sweep.spec.js`): every page in `pages.js`, in English, Sinhala and Tamil, light and dark. Checks sideways
   scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, English left on

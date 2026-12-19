@@ -17,9 +17,9 @@ const lookup = (table: WordTable, lang: Lang, key: unknown): string | undefined 
   table[String(lang)]?.[String(key)];
 
 const ROLES: Record<Translated, Record<string, string>> = {
-  en: { 'Land Owner': 'Land Owner', Trader: 'Trader', Admin: 'Admin', Visitor: 'Visitor' },
-  si: { 'Land Owner': 'ඉඩම් හිමිකරු', Trader: 'වෙළෙන්දා', Admin: 'පරිපාලක', Visitor: 'අමුත්තා' },
-  ta: { 'Land Owner': 'நில உரிமையாளர்', Trader: 'வணிகர்', Admin: 'நிர்வாகி', Visitor: 'விருந்தினர்' },
+  en: { 'Land Owner': 'Land Owner', Trader: 'Trader', Admin: 'Admin' },
+  si: { 'Land Owner': 'ඉඩම් හිමිකරු', Trader: 'වෙළෙන්දා', Admin: 'පරිපාලක' },
+  ta: { 'Land Owner': 'நில உரிமையாளர்', Trader: 'வணிகர்', Admin: 'நிர்வாகி' },
 };
 export const roleLabel = (role: string, lang: Lang) => pick(ROLES, lang)[role] || role;
 

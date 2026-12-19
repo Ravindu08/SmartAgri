@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from typing import Optional
 from uuid import UUID
 
@@ -23,6 +24,7 @@ from app.schemas.marketplace import (
     MarketplaceOrderStatusUpdate,
 )
 from app.utils.image_storage import store_image as _store_image
+from app.utils.numbers import to_money, to_quantity
 
 
 def create_listing(
@@ -32,9 +34,9 @@ def create_listing(
         owner_id=owner_id,
         crop_name=listing_in.crop_name,
         crop_type=listing_in.crop_type,
-        quantity=listing_in.quantity,
+        quantity=to_quantity(listing_in.quantity),
         unit=listing_in.unit,
-        price_per_unit=listing_in.price_per_unit,
+        price_per_unit=to_money(listing_in.price_per_unit),
         description=listing_in.description,
         location=listing_in.location,
         image=_store_image(listing_in.image),
@@ -53,9 +55,9 @@ def get_listing(db: Session, listing_id: UUID) -> MarketplaceListing | None:
     ).scalar_one_or_none()
 
 
-def check_order_total(quantity: float, price: float) -> None:
+def check_order_total(amount: float | Decimal, price: float | Decimal) -> None:
     """Refuse a total the payment column cannot hold, before anything is saved."""
-    if quantity * price > MAX_ORDER_TOTAL:
+    if Decimal(str(amount)) * Decimal(str(price)) > Decimal(str(MAX_ORDER_TOTAL)):
         raise ValueError("This order's total is too large. Lower the quantity or the price.")
 
 
@@ -238,17 +240,17 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         raise ValueError("Listing is not available")
     if buyer is None or buyer.deletion_requested_at or buyer.deleted_at:
         raise ValueError("You cannot order while your account is set to be deleted")
-    if order_in.requested_quantity > listing.quantity:
+    wanted = to_quantity(order_in.requested_quantity)
+    if wanted > listing.quantity:
         raise ValueError(
             f"Requested quantity exceeds available stock ({listing.quantity} {listing.unit} left)"
         )
 
-    check_order_total(
-        order_in.requested_quantity, order_in.proposed_price or listing.price_per_unit
-    )
+    offer = to_money(order_in.proposed_price) if order_in.proposed_price else None
+    check_order_total(wanted, offer or listing.price_per_unit)
 
     # Deduct quantity immediately so concurrent orders cannot over-commit stock
-    listing.quantity -= order_in.requested_quantity
+    listing.quantity -= wanted
     if listing.quantity <= 0:
         listing.status = MarketplaceListingStatus.SOLD
     db.add(listing)
@@ -257,10 +259,10 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         listing_id=listing.id,
         buyer_id=buyer_id,
         seller_id=listing.owner_id,
-        requested_quantity=order_in.requested_quantity,
+        requested_quantity=wanted,
         # An order without an offer takes the price on the listing now, so the
         # seller cannot raise it before confirming.
-        proposed_price=order_in.proposed_price or listing.price_per_unit,
+        proposed_price=offer or listing.price_per_unit,
         buyer_note=order_in.buyer_note,
         status=MarketplaceOrderStatus.PENDING,
     )
@@ -274,7 +276,7 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
                 order_id=order.id,
                 sender_id=buyer_id,
                 message=order_in.buyer_note,
-                proposed_price=order_in.proposed_price,
+                proposed_price=offer,
             )
         )
     db.commit()

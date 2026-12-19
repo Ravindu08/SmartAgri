@@ -110,7 +110,7 @@ def build_export(db: Session, user: User) -> dict[str, Any]:
     farms = db.execute(select(Farm).where(Farm.owner_id == uid)).scalars().all()
     crops = db.execute(select(Crop).where(Crop.owner_id == uid)).scalars().all()
     sessions = (
-        db.execute(select(CultivationSession).where(CultivationSession.user_id == str(uid)))
+        db.execute(select(CultivationSession).where(CultivationSession.user_id == uid))
         .unique()
         .scalars()
         .all()

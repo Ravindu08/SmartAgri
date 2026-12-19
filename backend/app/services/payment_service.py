@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.marketplace import MarketplaceOrder, MarketplaceOrderStatus, OrderPaymentStatus
 from app.models.payment import Payment, PaymentStatus
 from app.services.marketplace_service import check_order_total
+from app.utils.numbers import to_money
 
 CURRENCY = "LKR"
 
@@ -21,10 +22,10 @@ def simulate_payment(db: Session, order: MarketplaceOrder) -> Payment:
         raise ValueError("Order is already paid")
 
     # Server-computed total — never trust a client-supplied amount.
-    amount = round((order.agreed_price or 0) * order.requested_quantity, 2)
-    if amount <= 0:
+    if not order.agreed_price:
         raise ValueError("Order has no agreed price to charge")
     check_order_total(order.requested_quantity, order.agreed_price)
+    amount = to_money(order.agreed_price * order.requested_quantity)
 
     payment = Payment(
         order_id=order.id, amount=amount, currency=CURRENCY, status=PaymentStatus.PAID

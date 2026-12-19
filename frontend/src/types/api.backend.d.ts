@@ -136,23 +136,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/farms/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Admin Bulk Import Farms */
-        post: operations["admin_bulk_import_farms_api_admin_farms_bulk_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/feedback": {
         parameters: {
             query?: never;
@@ -306,23 +289,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/admin/submit-feedback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Feedback */
-        post: operations["submit_feedback_api_admin_submit_feedback_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -333,25 +299,7 @@ export interface paths {
         /** List Users */
         get: operations["list_users_api_admin_users_get"];
         put?: never;
-        /** Admin Create User */
-        post: operations["admin_create_user_api_admin_users_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/admin/users/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Admin Bulk Create Users */
-        post: operations["admin_bulk_create_users_api_admin_users_bulk_post"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -404,6 +352,23 @@ export interface paths {
         put?: never;
         /** Submit Contact Message */
         post: operations["submit_contact_message_api_contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/contact/submit-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Feedback */
+        post: operations["submit_feedback_api_contact_submit_feedback_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1119,35 +1084,10 @@ export interface components {
             /** User Name */
             user_name?: string | null;
         };
-        /** AdminUserCreate */
-        AdminUserCreate: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Full Name */
-            full_name: string;
-            /** Password */
-            password: string;
-            /**
-             * Role
-             * @default Land Owner
-             */
-            role: string;
-            /** Roles */
-            roles?: string[] | null;
-        };
         /** AdminUserPatch */
         AdminUserPatch: {
-            /** Email */
-            email?: string | null;
-            /** Full Name */
-            full_name?: string | null;
             /** Is Suspended */
             is_suspended?: boolean | null;
-            /** Roles */
-            roles?: string[] | null;
         };
         /** AuthResponse */
         AuthResponse: {
@@ -1170,63 +1110,6 @@ export interface components {
             total_ratings: number;
             /** User Id */
             user_id: number;
-        };
-        /** BulkFarmImport */
-        BulkFarmImport: {
-            /** Default Password */
-            default_password: string;
-            /** Farms */
-            farms: components["schemas"]["BulkFarmRow"][];
-        };
-        /** BulkFarmRow */
-        BulkFarmRow: {
-            /** District */
-            district: string;
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Farm Name */
-            farm_name: string;
-            /** Farmer Name */
-            farmer_name: string;
-            /**
-             * Irrigation Type
-             * @default Rain-fed
-             */
-            irrigation_type: string;
-            /** Size */
-            size: number;
-            /**
-             * Size Unit
-             * @default acres
-             */
-            size_unit: string;
-            /** Soil Type */
-            soil_type: string;
-        };
-        /** BulkUserImport */
-        BulkUserImport: {
-            /** Default Password */
-            default_password: string;
-            /**
-             * Role
-             * @default Land Owner
-             */
-            role: string;
-            /** Users */
-            users: components["schemas"]["BulkUserRow"][];
-        };
-        /** BulkUserRow */
-        BulkUserRow: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
-            /** Full Name */
-            full_name: string;
         };
         /** ContactMessage */
         ContactMessage: {
@@ -1866,11 +1749,6 @@ export interface components {
              * @default en
              */
             language: string;
-            /**
-             * Must Change Password
-             * @default false
-             */
-            must_change_password: boolean;
             /** Pending Email */
             pending_email?: string | null;
             /** Phone Number */
@@ -2038,11 +1916,6 @@ export interface components {
              * @default en
              */
             language: string;
-            /**
-             * Must Change Password
-             * @default false
-             */
-            must_change_password: boolean;
             /** Pending Email */
             pending_email?: string | null;
             /** Phone Number */
@@ -2077,7 +1950,7 @@ export interface components {
          * UserRole
          * @enum {string}
          */
-        UserRole: "Admin" | "Land Owner" | "Trader" | "Visitor";
+        UserRole: "Admin" | "Land Owner" | "Trader";
         /** UserUpdate */
         UserUpdate: {
             /** Current Password */
@@ -2290,39 +2163,6 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_bulk_import_farms_api_admin_farms_bulk_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkFarmImport"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2602,39 +2442,6 @@ export interface operations {
             };
         };
     };
-    submit_feedback_api_admin_submit_feedback_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FeedbackCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     list_users_api_admin_users_get: {
         parameters: {
             query?: {
@@ -2652,72 +2459,6 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_create_user_api_admin_users_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdminUserCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserRead"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    admin_bulk_create_users_api_admin_users_bulk_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkUserImport"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2846,6 +2587,39 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_feedback_api_contact_submit_feedback_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

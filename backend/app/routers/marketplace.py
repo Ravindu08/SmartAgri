@@ -43,6 +43,7 @@ from app.services.marketplace_service import (
 )
 from app.services.notification_service import create_notification
 from app.utils.image_storage import ImageTooLargeError, InvalidImageError
+from app.utils.numbers import to_money
 
 router = APIRouter(prefix="/api/marketplace", tags=["marketplace"])
 
@@ -289,7 +290,10 @@ def update_order_status_endpoint(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Waiting for the buyer to accept your counter-offer",
             )
-        if payload.accepted_price != order.counter_offer_price:
+        if (
+            payload.accepted_price is None
+            or to_money(payload.accepted_price) != order.counter_offer_price
+        ):
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="The seller's offer has changed. Check the new price.",

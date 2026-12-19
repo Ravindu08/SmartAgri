@@ -36,7 +36,7 @@ _OPEN = (
     MarketplaceOrderStatus.DELIVERED,
 )
 # A change to any of these can end a person's right to an open socket.
-_ACCESS = ("is_suspended", "deleted_at", "token_version", "must_change_password", "role")
+_ACCESS = ("is_suspended", "deleted_at", "token_version", "role")
 
 
 def _signals(session: Session, obj: object, change: str) -> list[tuple[str, str]]:

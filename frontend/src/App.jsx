@@ -1,15 +1,6 @@
 import HelpProvider from './components/tour/HelpProvider';
 import { lazy, Suspense } from 'react';
-import {
-  BrowserRouter,
-  Link,
-  Navigate,
-  Route,
-  Routes,
-  useLocation,
-  useOutletContext,
-} from 'react-router';
-import { CHANGE_PASSWORD_PATH, mustChangeFrom } from './services/api';
+import { BrowserRouter, Link, Navigate, Route, Routes, useOutletContext } from 'react-router';
 
 // ── Context ───────────────────────────────────────────────────────────────────
 import { AppProvider, useApp } from './context/AppContext';
@@ -31,7 +22,6 @@ const VerifyCodePage = lazy(() => import('./pages/VerifyCodePage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const RoleSelectPage = lazy(() => import('./pages/RoleSelectPage'));
-const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'));
 const MarketplacePage = lazy(() => import('./pages/MarketplacePage'));
 const About = lazy(() => import('./pages/About'));
 const ContactPage = lazy(() => import('./pages/ContactPage'));
@@ -68,11 +58,8 @@ const TraderHelp = lazy(() => import('./pages/trader/TraderHelp'));
 // ── Admin pages ───────────────────────────────────────────────────────────────
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
-const AdminUserCreate = lazy(() => import('./pages/admin/AdminUserCreate'));
-const AdminUserImport = lazy(() => import('./pages/admin/AdminUserImport'));
 const AdminMarketplace = lazy(() => import('./pages/admin/AdminMarketplace'));
 const AdminFarms = lazy(() => import('./pages/admin/AdminFarms'));
-const AdminFarmImport = lazy(() => import('./pages/admin/AdminFarmImport'));
 const AdminActivity = lazy(() => import('./pages/admin/AdminActivity'));
 const AdminFeedback = lazy(() => import('./pages/admin/AdminFeedback'));
 const AdminReports = lazy(() => import('./pages/admin/AdminReports'));
@@ -160,12 +147,6 @@ function AboutPage() {
   return <About lang={lang} />;
 }
 
-// An imported account sees nothing else until it has its own password.
-function PasswordGate({ children }) {
-  const { pathname } = useLocation();
-  return mustChangeFrom(pathname) ? <Navigate to={CHANGE_PASSWORD_PATH} replace /> : children;
-}
-
 // ── Router tree ───────────────────────────────────────────────────────────────
 function AppRoutes() {
   return (
@@ -216,14 +197,6 @@ function AppRoutes() {
         element={
           <Suspense fallback={<PageLoader />}>
             <RoleSelectPage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/change-password"
-        element={
-          <Suspense fallback={<PageLoader />}>
-            <ChangePasswordPage />
           </Suspense>
         }
       />
@@ -353,11 +326,8 @@ function AppRoutes() {
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="users" element={<AdminUsers />} />
-        <Route path="users/create" element={<AdminUserCreate />} />
-        <Route path="users/import" element={<AdminUserImport />} />
         <Route path="marketplace" element={<AdminMarketplace />} />
         <Route path="farms" element={<AdminFarms />} />
-        <Route path="farms/import" element={<AdminFarmImport />} />
         <Route path="activity" element={<AdminActivity />} />
         <Route path="feedback" element={<AdminFeedback />} />
         <Route path="reports" element={<AdminReports />} />
@@ -377,9 +347,7 @@ export default function App() {
         <LanguageSync />
         <HelpProvider>
           <Suspense fallback={<PageLoader />}>
-            <PasswordGate>
-              <AppRoutes />
-            </PasswordGate>
+            <AppRoutes />
           </Suspense>
         </HelpProvider>
       </AppProvider>

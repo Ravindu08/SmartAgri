@@ -41,7 +41,7 @@ def require_csrf(request: Request) -> None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Origin not allowed")
 
 
-def get_authenticated_user(
+def get_current_user(
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> User:
@@ -83,23 +83,9 @@ def get_optional_user(
     if not token:
         return None
     try:
-        return get_authenticated_user(token, db)
+        return get_current_user(token, db)
     except HTTPException:
         return None
-
-
-def get_current_user(user: User = Depends(get_authenticated_user)) -> User:
-    """The signed-in user, allowed to use the app.
-
-    An imported account still on its shared password is refused here. Only the
-    endpoints needed to get past that use get_authenticated_user instead.
-    """
-    if user.must_change_password:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="PASSWORD_CHANGE_REQUIRED",
-        )
-    return user
 
 
 def has_role(user: User, role: UserRole) -> bool:

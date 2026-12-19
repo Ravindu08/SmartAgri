@@ -106,7 +106,7 @@ def _seed_forecast():
 
     planting = date(2026, 1, 10)
 
-    def session(owner_id, with_farm, tasks, planting_date=planting.isoformat(), status="active"):
+    def session(owner_id, with_farm, tasks, planting_date=planting, status="active"):
         s = CultivationSession(
             user_id=owner_id,
             crop="Rice",
@@ -125,20 +125,17 @@ def _seed_forecast():
                     type="care",
                     title="t",
                     day=day,
-                    scheduled_date=planting.isoformat(),
+                    scheduled_date=planting,
                     stage_id="s",
                     stage_name="Stage",
                 )
             )
 
     for owner in owners:  # three sessions with a farm and a user
-        session(str(owner.id), True, [1, 30, 90])
-    session(str(owners[0].id), False, [10])  # no farm
-    session(str(owners[1].id), True, [])  # no tasks: skipped
-    session("999999", True, [5])  # owner no longer exists: skipped
-    session("not-a-number", True, [5])  # unreadable owner id: skipped
-    session(str(owners[2].id), True, [20], planting_date="bad-date")  # unreadable date
-    session(str(owners[2].id), True, [20], status="done")  # not active: skipped
+        session(owner.id, True, [1, 30, 90])
+    session(owners[0].id, False, [10])  # no farm
+    session(owners[1].id, True, [])  # no tasks: skipped
+    session(owners[2].id, True, [20], status="done")  # not active: skipped
     db.commit()
     token = create_access_token(data={"sub": str(admin.id)})  # allow-secret
     db.close()
@@ -160,7 +157,7 @@ def test_harvest_forecast_result_and_query_count():
     assert r.status_code == 200, r.text
     rows = r.json()
 
-    assert len(rows) == 5
+    assert len(rows) == 4
     dated = [x for x in rows if x["estimated_harvest_date"]]
     assert [x["estimated_harvest_date"] for x in dated] == sorted(
         x["estimated_harvest_date"] for x in dated
@@ -177,9 +174,6 @@ def test_harvest_forecast_result_and_query_count():
     assert no_farm[0]["estimated_harvest_date"] == (planting + timedelta(days=10)).isoformat()
     assert no_farm[0]["district"] == "—" and no_farm[0]["farm_size"] is None
     assert no_farm[0]["size_unit"] == "acres"
-    bad = [x for x in rows if x["estimated_harvest_date"] is None]
-    assert len(bad) == 1 and bad[0]["planting_date"] == "bad-date"
-    assert rows[-1] is bad[0]  # unknown dates sort last
 
     # Session list (tasks joined) + one farm query + one user query + the admin's
     # own lookups. What matters is that it does not grow with the number of sessions.
