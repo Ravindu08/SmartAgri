@@ -173,10 +173,11 @@ Signed-in visitors on Home get the link instead of the guest tour.
 
 nginx sends the headers (`frontend/nginx/locations.conf`); `smoke.sh` fails if one is missing.
 
-**Content-Security-Policy is report-only** (2026-12-10): everything must come from this site, plus `data:` and `blob:`
-images. The browser tests fail on any violation on the Docker stack. Nothing is blocked yet and no reports are collected
-from visitors. Before enforcing it: use the PDF downloads, the photo uploads and the CSV import with the developer
-console open, then rename the header and add `frame-ancestors 'self'`.
+**Content-Security-Policy is enforced** (2026-12-19, audit phase 6; report-only since 2026-12-10): everything must come
+from this site, plus `data:` and `blob:` images, and the page may only be framed by itself. The browser tests fail on any
+violation on the Docker stack, and the PDF downloads, photo upload, CSV exports, order journey and live socket ran under
+the enforced header. Violations from visitors' browsers go to `/api/csp-report` and are logged (rule, blocked origin and
+page path only). Not covered: Sentry's own reports (tunnelled through the backend, so 'self') were not exercised with a real DSN.
 
 **ZAP baseline** (`.github/scripts/zap.sh`, ZAP 2.17.0, in CI) reads what a visitor gets from nginx. It does not sign
 in and does not attack, so pages behind sign-in and what the API answers there are **not covered**.
@@ -185,7 +186,7 @@ in and does not attack, so pages behind sign-in and what the API answers there a
 | --- | --- | --- |
 | 10036 server version, 10063 Permissions-Policy, 10020 anti-clickjacking, 10021 nosniff | Passes | Fails CI if it returns |
 | 90004 cross-origin headers | COOP and CORP added; warns for COEP | Left as a warning: nothing here needs cross-origin isolation, and it would silently break any outside image or map added later |
-| 10038 Content-Security-Policy not set | Warns | Expected while the policy is report-only; goes when it is enforced |
+| 10038 Content-Security-Policy not set | Passes | The policy is enforced |
 | 10027 suspicious comments | Ignored | False alarm: the words "bug" and "complaint" are translated labels |
 | 10049 cacheable content | Ignored | The page shell and assets are public files |
 | 10109 modern web application | Ignored | A note about the scanner, not a problem |

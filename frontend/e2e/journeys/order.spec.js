@@ -1,6 +1,7 @@
 // Land owner and trader finish one order together, each in their own browser:
 // list a crop with a photo, request it at a lower price, write a note, counter, accept the counter,
 // pay, deliver, confirm receipt and rate the seller.
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { PNG, apiOk, openAs, readRun, settle, toast } from '../helpers.js';
 
@@ -145,6 +146,16 @@ test('land owner sells a crop to a trader, from listing to rating', async ({ bro
     token: run.trader.access_token,
   });
   expect(rating?.score).toBe(5);
+
+  // The receipt is a PDF built in the browser; an enforced content security policy must not stop it.
+  const receipt = trader.page.waitForEvent('download');
+  await trader.page
+    .getByRole('button', { name: /Download Receipt/ })
+    .first()
+    .click();
+  const receiptFile = await receipt;
+  expect(receiptFile.suggestedFilename()).toMatch(/^receipt-.*\.pdf$/);
+  expect((await readFile(await receiptFile.path())).subarray(0, 5).toString()).toBe('%PDF-');
 
   expect(owner.errors, 'land owner console errors').toEqual([]);
   expect(trader.errors, 'trader console errors').toEqual([]);

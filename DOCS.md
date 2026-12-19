@@ -1286,7 +1286,7 @@ The version numbers above (up to v10.0) were informal. From the upgrade on, rele
 - **Foundations:** Python 3.13 with uv, lint and layer rules, a start on TypeScript with generated API types, database
   indexes and fewer queries.
 - **Security and privacy:** refresh token in an httpOnly cookie, Argon2,
-  "download my data", account deletion with a 7-day wait, privacy page, report-only Content-Security-Policy.
+  "download my data", account deletion with a 7-day wait, privacy page, enforced Content-Security-Policy.
 - **Jobs and live updates:** Redis and Celery for e-mail and scheduled alerts; a WebSocket instead of waiting for polls.
 - **Observability:** database health check, JSON logs, optional Sentry and Grafana Cloud.
 - **Quality:** browser tests for every role and page, coverage floors, Lighthouse, ZAP and load tests.

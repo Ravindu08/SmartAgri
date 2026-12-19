@@ -234,6 +234,7 @@ jobs:
         env:
           E2E_BASE_URL: http://localhost
           E2E_API_URL: http://localhost
+          E2E_EXPECT_CSP: "1"
           E2E_ADMIN_EMAIL: ${{ env.ADMIN_EMAIL }}
           E2E_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
 

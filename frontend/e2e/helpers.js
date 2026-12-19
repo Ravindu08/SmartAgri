@@ -166,8 +166,8 @@ export function watchErrors(page) {
     errors.push(where && /Failed to load resource/.test(text) ? `${text} ${where}` : text);
   });
   page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
-  // Behind nginx the Content-Security-Policy is report-only, so nothing breaks
-  // when a page needs something the policy does not allow. Make it an error.
+  // Behind nginx the Content-Security-Policy is enforced: a page that needs something the
+  // policy does not allow breaks. Report each violation as a console error so a test fails.
   // (vite preview sends no policy, so this only bites on the Docker stack.)
   page.addInitScript(() => {
     document.addEventListener('securitypolicyviolation', (e) => {
