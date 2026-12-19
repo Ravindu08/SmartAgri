@@ -20,3 +20,6 @@ services:
       SMARTAGRI_METRICS: "true"
   frontend:
     volumes: !override []
+    # HTTP only: nothing here uses 443, and binding it failed on some runners ("address already in use").
+    ports: !override
+      - "80:80"
