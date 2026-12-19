@@ -78,8 +78,8 @@ services:
       retries: 5
     restart: unless-stopped
 
-  # Sends the queued e-mails, with retries, and runs the scheduled jobs (-B).
-  # Run only one: a second scheduler would start every job twice.
+  # Sends the queued e-mails, with retries. Two slots: one stuck e-mail cannot stop every job.
+  # It does not schedule anything: that is the beat service below.
   worker:
     build: ./backend
     env_file: ./backend/.env.docker
@@ -98,7 +98,40 @@ services:
     # Root, like backend and ml: the clean-up job removes the photos they wrote.
     volumes:
       - uploads:/app/uploads
-    command: celery -A app.core.celery_app:celery_app worker -B --schedule /tmp/celerybeat-schedule --concurrency 1 --loglevel info
+    command: celery -A app.core.celery_app:celery_app worker --concurrency 2 --loglevel info
+    restart: unless-stopped
+
+  # The scheduler: puts each job on the queue at its time. Run exactly one, or every
+  # job starts twice. It is its own container so that Docker restarts it when it dies
+  # (inside the worker it died unnoticed). Its schedule file is on a volume, so a
+  # restart remembers what already ran. If it ever refuses to start with a database
+  # error, remove /beat/celerybeat-schedule* from the volume (docs/runbook.md).
+  beat:
+    build: ./backend
+    env_file: ./backend/.env.docker
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri  # allow-secret
+      REDIS_URL: redis://redis:6379/0
+      SMARTAGRI_LOG_FORMAT: json
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SMARTAGRI_RELEASE: ${SMARTAGRI_RELEASE:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - beatdata:/beat
+    command: celery -A app.core.celery_app:celery_app beat --schedule /beat/celerybeat-schedule --loglevel info
+    # Unhealthy when the hourly job has not started for 2 hours (beat, Redis or the worker
+    # is down). Docker only marks it: /health/jobs is what an outside check calls. The
+    # first hour after a fresh start has no run yet, hence the long start period.
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.services.job_health"]
+      interval: 5m
+      timeout: 30s
+      retries: 2
+      start_period: 75m
     restart: unless-stopped
 
   # Sends the metrics to Grafana Cloud. Off unless the root .env has
@@ -142,3 +175,4 @@ volumes:
   pgdata:
   uploads:
   redisdata:
+  beatdata:

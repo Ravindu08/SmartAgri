@@ -1,10 +1,12 @@
 """The Celery app. Redis is optional: without REDIS_URL nothing is ever published
 and the web process does the work itself (see app/services/email_queue.py).
 
-Worker:  celery -A app.core.celery_app:celery_app worker -B --concurrency 1
+Worker:     celery -A app.core.celery_app:celery_app worker --concurrency 2
+Scheduler:  celery -A app.core.celery_app:celery_app beat --schedule <file>
 
--B runs the scheduler (beat) inside the worker. Keep exactly one such process;
-a second worker must be started without -B.
+The production compose runs these as two services (worker, beat); the development
+compose still runs the scheduler inside its worker (-B). Run exactly one scheduler:
+a second one would start every job twice. More workers need no flag.
 """
 
 import os

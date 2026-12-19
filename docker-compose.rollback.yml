@@ -1,0 +1,17 @@
+# Run the images CD published for one commit, instead of building the checked-out code.
+#
+#   ROLLBACK_SHA=<full 40-character commit> docker compose -f docker-compose.yml -f docker-compose.rollback.yml up -d --no-build --pull always
+#
+# backend, ml, worker and beat share the backend image. The model files are inside it.
+# Steps, and what to do when the schema changed between the two commits: docs/runbook.md.
+services:
+  backend:
+    image: ghcr.io/ravindu08/smartagri-backend:sha-${ROLLBACK_SHA:?set ROLLBACK_SHA to the commit to run}
+  ml:
+    image: ghcr.io/ravindu08/smartagri-backend:sha-${ROLLBACK_SHA:?set ROLLBACK_SHA to the commit to run}
+  worker:
+    image: ghcr.io/ravindu08/smartagri-backend:sha-${ROLLBACK_SHA:?set ROLLBACK_SHA to the commit to run}
+  beat:
+    image: ghcr.io/ravindu08/smartagri-backend:sha-${ROLLBACK_SHA:?set ROLLBACK_SHA to the commit to run}
+  frontend:
+    image: ghcr.io/ravindu08/smartagri-frontend:sha-${ROLLBACK_SHA:?set ROLLBACK_SHA to the commit to run}

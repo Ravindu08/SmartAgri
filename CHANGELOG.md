@@ -4,6 +4,16 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Added (audit phase 4, operations)
+- A separate `beat` service runs the scheduler (it used to live inside the worker, where its death went unnoticed).
+  Its schedule file is on the `beatdata` volume; the worker runs 2 jobs at once.
+- `/health/jobs`: 200 while the hourly job keeps starting, 503 when it has not started for 2 hours. The beat
+  container's healthcheck uses the same test (`python -m app.services.job_health`).
+- `scripts/backup_db.py`: a nightly `pg_dump` that is read back before it counts, optional copy to Azure Blob
+  Storage, 14-day retention, and `--check` for the newest dump's age.
+- `docs/runbook.md`: backup, restore, deploy, rollback to `sha-<commit>` images (`docker-compose.rollback.yml`),
+  scheduler trouble-shooting, and which alerts exist.
+
 ### Changed (audit phase 3, data integrity)
 - Stock, prices and farm size are exact decimals in the database (3 and 2 places) with CHECK rules, so stock that
   adds up to zero is marked Sold (it stayed on sale with 5e-17 left). Extra decimals are rounded; a value that
