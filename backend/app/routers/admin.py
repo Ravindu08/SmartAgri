@@ -5,13 +5,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.deps import get_current_user, get_db, require_admin
+from app.core.limiter import limiter, scaled, user_or_ip
 from app.core.security import hash_password
 from app.models.activity import Feedback, UserActivity
 from app.models.cultivation import CultivationSession
@@ -597,7 +598,9 @@ def admin_reply_feedback(
 
 
 @router.post("/submit-feedback", status_code=status.HTTP_201_CREATED)
+@limiter.limit(scaled("10/hour"), key_func=user_or_ip)
 def submit_feedback(
+    request: Request,
     payload: FeedbackCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),

@@ -8,8 +8,9 @@ from datetime import timedelta as _timedelta
 from typing import Optional
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
+from app.core.limiter import limiter, scaled
 from ml_service.cache import _cache_key, set_weather
 from ml_service.cache import get_weather as get_cached_weather
 from ml_service.weather.advice import _agricultural_advice
@@ -22,7 +23,10 @@ router = APIRouter()
 
 
 @router.get("/weather")
-async def get_weather(district: str, season: Optional[str] = None, lang: str = "en"):
+@limiter.limit(scaled("30/minute"))
+async def get_weather(
+    request: Request, district: str, season: Optional[str] = None, lang: str = "en"
+):
     if district not in DISTRICT_COORDS:
         raise HTTPException(
             400, f"Unknown district '{district}'. Valid districts: {sorted(DISTRICT_COORDS)}"

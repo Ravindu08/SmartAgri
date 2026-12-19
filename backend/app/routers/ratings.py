@@ -2,12 +2,13 @@ from datetime import datetime
 from typing import Optional
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, get_db
+from app.core.limiter import limiter, scaled, user_or_ip
 from app.models.marketplace import MarketplaceOrder, MarketplaceOrderStatus
 from app.models.rating import Rating
 from app.models.user import User
@@ -48,7 +49,9 @@ class ReviewRead(BaseModel):
 
 
 @router.post("/orders/{order_id}", response_model=RatingRead, status_code=status.HTTP_201_CREATED)
+@limiter.limit(scaled("20/hour"), key_func=user_or_ip)
 def submit_rating(
+    request: Request,
     order_id: UUID,
     payload: RatingCreate,
     current_user: User = Depends(get_current_user),
@@ -106,8 +109,15 @@ def get_order_rating(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    rating = db.execute(select(Rating).where(Rating.order_id == order_id)).scalar_one_or_none()
-    return rating
+    order = db.execute(
+        select(MarketplaceOrder).where(MarketplaceOrder.id == order_id)
+    ).scalar_one_or_none()
+    if order is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found")
+    # A rating belongs to the order; only its buyer and seller may read it.
+    if current_user.id not in (order.buyer_id, order.seller_id):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied")
+    return db.execute(select(Rating).where(Rating.order_id == order_id)).scalar_one_or_none()
 
 
 @router.get("/users/{user_id}", response_model=AvgRating)

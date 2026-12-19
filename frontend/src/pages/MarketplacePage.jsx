@@ -78,6 +78,7 @@ const MX = {
     districtPh: 'District…',
     allCats: 'All categories',
     clear: '✕ Clear',
+    showMore: 'Show more',
     reviewsTitle: 'Seller Reviews',
     reviewsDesc: (r, c) => `${r} ★ average from ${c} rating${c === 1 ? '' : 's'}`,
     loading: 'Loading…',
@@ -114,6 +115,7 @@ const MX = {
     districtPh: 'දිස්ත්‍රික්කය…',
     allCats: 'සියලු කාණ්ඩ',
     clear: '✕ ඉවත් කරන්න',
+    showMore: 'තවත් පෙන්වන්න',
     reviewsTitle: 'විකුණුම්කරුගේ සමාලෝචන',
     reviewsDesc: (r, c) => `ඇගයීම් ${c}කින් සාමාන්‍යය ${r} ★`,
     loading: 'පූරණය වෙමින්…',
@@ -164,6 +166,7 @@ const MX = {
     districtPh: 'மாவட்டம்…',
     allCats: 'அனைத்து வகைகளும்',
     clear: '✕ அழி',
+    showMore: 'மேலும் காட்டு',
     reviewsTitle: 'விற்பனையாளர் மதிப்புரைகள்',
     reviewsDesc: (r, c) => `${c} மதிப்பீடுகளில் சராசரி ${r} ★`,
     loading: 'ஏற்றுகிறது…',
@@ -1722,6 +1725,7 @@ function ListingCard({
 }
 
 // ── Listings grid ──────────────────────────────────────────────────────────────
+const LISTINGS_PAGE = 24;
 const SORT_OPTIONS = [
   { value: 'newest', label: 'newest' },
   { value: 'price_asc', label: 'priceAsc' },
@@ -1745,6 +1749,8 @@ function ListingsGrid({
     category: '',
   });
   const [sortBy, setSortBy] = useState('newest');
+  // The server sends one page at a time; "Show more" asks for a longer one.
+  const [pageSize, setPageSize] = useState(LISTINGS_PAGE);
   const categoryOptions = listingType === 'crop' ? CROP_TYPES : PRODUCT_TYPES;
 
   const swrKey = useMemo(() => {
@@ -1754,11 +1760,19 @@ function ListingsGrid({
     if (filters.max_price) p.set('max_price', filters.max_price);
     if (filters.district) p.set('district', filters.district);
     if (filters.category) p.set('crop_type', filters.category);
-    const q = p.toString();
-    return `/api/marketplace/listings${q ? `?${q}` : ''}`;
-  }, [filters]);
+    p.set('listing_type', listingType);
+    // Price order comes from the server so it holds across pages; seller rating is
+    // sorted here, among the listings already loaded.
+    if (sortBy === 'price_asc' || sortBy === 'price_desc') p.set('sort', sortBy);
+    p.set('limit', String(pageSize));
+    return `/api/marketplace/listings?${p.toString()}`;
+  }, [filters, listingType, sortBy, pageSize]);
 
-  const { data, isLoading } = useSWR(swrKey, publicFetcher);
+  // Any change to what is asked for starts again from the first page.
+  useEffect(() => setPageSize(LISTINGS_PAGE), [filters, sortBy]);
+
+  const { data, isLoading } = useSWR(swrKey, publicFetcher, { keepPreviousData: true });
+  const hasMore = (data || []).length >= pageSize;
   const listings = (data || [])
     .filter((l) => (l.listing_type || 'crop') === listingType)
     .sort((a, b) => {
@@ -1905,6 +1919,25 @@ function ListingsGrid({
               canOrder={canOrder}
             />
           ))}
+        </div>
+      )}
+      {hasMore && !isLoading && (
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setPageSize((n) => n + LISTINGS_PAGE)}
+            style={{
+              padding: '8px 22px',
+              borderRadius: '8px',
+              border: '1px solid var(--border)',
+              background: 'var(--card)',
+              color: 'var(--text)',
+              cursor: 'pointer',
+              fontSize: '15px',
+            }}
+          >
+            {mx().showMore}
+          </button>
         </div>
       )}
     </>

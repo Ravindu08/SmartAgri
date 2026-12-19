@@ -20,10 +20,13 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from ml_service import config  # noqa: F401  loads .env before anything else
 
 # isort: split
+from app.core.limiter import limiter
 from app.core.metrics import expose_metrics
 from app.core.observability import RequestLog
 from ml_service.auth import current_user_id  # noqa: F401  tests override it
@@ -65,6 +68,10 @@ app.add_middleware(
 
 
 app.add_middleware(RequestLog)
+
+# Per-address limits on the two tools guests can use (see predict/ and weather/).
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 def _json_safe(obj):

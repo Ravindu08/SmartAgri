@@ -1571,8 +1571,12 @@ export interface components {
             price_per_unit: number;
             /** Quantity */
             quantity: number;
-            /** @default Active */
-            status: components["schemas"]["MarketplaceListingStatus"];
+            /**
+             * Status
+             * @default Active
+             * @constant
+             */
+            status: "Active";
             /** Unit */
             unit: string;
         };
@@ -3215,6 +3219,10 @@ export interface operations {
                 min_price?: number | null;
                 max_price?: number | null;
                 district?: string | null;
+                listing_type?: ("crop" | "product") | null;
+                sort?: "newest" | "price_asc" | "price_desc";
+                limit?: number;
+                offset?: number;
             };
             header?: never;
             path?: never;
