@@ -37,7 +37,7 @@ def _is_blocked(to_email: str) -> bool:
     return any(domain == d or domain.endswith(f".{d}") for d in _BLOCKED_DOMAINS)
 
 
-def _is_enabled() -> bool:
+def is_enabled() -> bool:
     return os.getenv("EMAIL_ENABLED", "true").lower() == "true"
 
 
@@ -55,7 +55,7 @@ def _send(
     otp_code: str | None = None,
     reply_to: str | None = None,
 ) -> None:
-    if not _is_enabled():
+    if not is_enabled():
         _console(f"\n{'=' * 60}")
         _console("[EMAIL — console fallback]")
         _console(f"To:      {to_email}")
@@ -104,7 +104,7 @@ def send_quietly(send_func, *args) -> None:
         logger.warning("%s failed", getattr(send_func, "__name__", "email send"), exc_info=True)
 
 
-def send_verification_email(to_email: str, full_name: str, code: str, lang: str = "en") -> None:
+def _send_code(to_email: str, full_name: str, code: str, lang: str, kind: str) -> None:
     t = texts_for(lang)
     html = f"""
     <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#f9f9f9">
@@ -115,7 +115,7 @@ def send_verification_email(to_email: str, full_name: str, code: str, lang: str 
         </div>
         <h3 style="color:#111;margin-bottom:8px">{t["hi"].format(name=escape(full_name))}</h3>
         <p style="color:#555;line-height:1.6">
-          {t["verify_intro"]}
+          {t[f"{kind}_intro"]}
         </p>
         <div style="text-align:center;margin:32px 0">
           <div style="display:inline-block;background:#f0faf5;border:2px solid #1a7a4a;
@@ -129,12 +129,21 @@ def send_verification_email(to_email: str, full_name: str, code: str, lang: str 
         </p>
         <hr style="border:none;border-top:1px solid #eee;margin:24px 0">
         <p style="color:#aaa;font-size:12px;text-align:center">
-          {t["verify_ignore"]}
+          {t[f"{kind}_ignore"]}
         </p>
       </div>
     </div>
     """
-    _send(to_email, t["verify_subject"], html, otp_code=code)
+    _send(to_email, t[f"{kind}_subject"], html, otp_code=code)
+
+
+def send_verification_email(to_email: str, full_name: str, code: str, lang: str = "en") -> None:
+    _send_code(to_email, full_name, code, lang, "verify")
+
+
+def send_email_change_email(to_email: str, full_name: str, code: str, lang: str = "en") -> None:
+    """To the address an account is moving to. It moves only once this code is entered."""
+    _send_code(to_email, full_name, code, lang, "change")
 
 
 _ORDER_EVENTS = (

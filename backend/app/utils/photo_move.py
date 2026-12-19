@@ -113,7 +113,7 @@ def _check_only(data: str) -> None:
         raise image_storage.InvalidImageError("not an image data URI")
     try:
         raw = base64.b64decode(match.group(2))
-        Image.open(BytesIO(raw)).load()
+        Image.open(BytesIO(raw), formats=image_storage.ALLOWED_FORMATS).load()
     except (binascii.Error, ValueError, Exception) as exc:
         raise image_storage.InvalidImageError("File is not a valid image") from exc
     if len(raw) > image_storage.MAX_UPLOAD_BYTES:

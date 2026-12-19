@@ -35,11 +35,14 @@ class UserRead(BaseModel):
     language: str = "en"
     email_alerts: bool = True
     deletion_scheduled_for: Optional[datetime] = None
+    pending_email: Optional[str] = None
 
 
 class UserUpdate(BaseModel):
     full_name: Optional[str] = Field(default=None, min_length=2, max_length=255)
     email: Optional[EmailStr] = None
+    # Needed only when the e-mail changes.
+    current_password: Optional[str] = None
     profile_image: Optional[str] = None
     phone_number: Optional[str] = Field(default=None, max_length=20)
 
@@ -54,6 +57,10 @@ class UserUpdate(BaseModel):
         if not re.fullmatch(r"\+?[0-9][0-9 ()\-]*", value) or not 7 <= len(digits) <= 15:
             raise ValueError("Enter a valid phone number, for example +94 77 123 4567")
         return value
+
+
+class EmailChangeCode(BaseModel):
+    code: str
 
 
 class PasswordChange(BaseModel):

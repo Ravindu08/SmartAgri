@@ -8,6 +8,7 @@ SENDERS = {
     func.__name__: func
     for func in (
         email.send_verification_email,
+        email.send_email_change_email,
         email.send_password_reset_email,
         email.send_order_event_email,
         email.send_contact_message_email,

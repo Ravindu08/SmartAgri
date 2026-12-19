@@ -14,6 +14,9 @@ UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024  # reject anything decoding larger than this
 MAX_DIMENSION = 1600  # longest side, px — downscaled if the source exceeds it
 JPEG_QUALITY = 85
+# The only decoders an upload may reach: Pillow's rarer ones are where most of its
+# security advisories are. A phone's multi-picture JPEG (MPO) opens as "JPEG".
+ALLOWED_FORMATS = ("JPEG", "PNG", "WEBP", "GIF")
 
 _DATA_URI_RE = re.compile(r"data:image/(\w+);base64,(.+)", re.DOTALL)
 _STORED_PATH_RE = re.compile(r"/uploads/[\w.-]+")
@@ -39,7 +42,7 @@ def store_image(data_uri: Optional[str]) -> Optional[str]:
     unchanged; any other non-data-URI value is rejected, so a client cannot
     make other users' browsers load an arbitrary external URL.
     Oversized uploads raise ImageTooLargeError; content that Pillow
-    can't decode as a real image (magic bytes don't match, truncated, or a
+    can't decode as a JPEG, PNG, WebP or GIF (magic bytes don't match, truncated, or a
     non-image file wearing an image/* content type) raises InvalidImageError.
     Callers should catch both and turn them into 4xx responses.
     """
@@ -62,9 +65,11 @@ def store_image(data_uri: Optional[str]) -> Optional[str]:
         )
 
     try:
-        img = Image.open(BytesIO(raw))
+        img = Image.open(BytesIO(raw), formats=ALLOWED_FORMATS)
         img.verify()  # cheap structural check — raises if magic bytes/content don't match
-        img = Image.open(BytesIO(raw))  # verify() leaves the file unusable for a real load, reopen
+        img = Image.open(
+            BytesIO(raw), formats=ALLOWED_FORMATS
+        )  # verify() leaves the file unusable for a real load, reopen
         img.load()
     except Exception as exc:
         raise InvalidImageError("File is not a valid image") from exc

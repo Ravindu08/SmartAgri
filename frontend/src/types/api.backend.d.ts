@@ -877,6 +877,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/me/email/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Email Change */
+        post: operations["confirm_email_change_auth_me_email_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/auth/me/email/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Discard Email Change */
+        delete: operations["discard_email_change_auth_me_email_pending_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/me/export": {
         parameters: {
             query?: never;
@@ -1312,6 +1346,11 @@ export interface components {
             /** Email Alerts */
             email_alerts: boolean;
         };
+        /** EmailChangeCode */
+        EmailChangeCode: {
+            /** Code */
+            code: string;
+        };
         /** FarmCreate */
         FarmCreate: {
             /** Cultivated Crops */
@@ -1539,6 +1578,11 @@ export interface components {
         };
         /** MarketplaceListingRead */
         MarketplaceListingRead: {
+            /**
+             * Archived By Admin
+             * @default false
+             */
+            archived_by_admin: boolean;
             /**
              * Created At
              * Format: date-time
@@ -1823,6 +1867,8 @@ export interface components {
              * @default false
              */
             must_change_password: boolean;
+            /** Pending Email */
+            pending_email?: string | null;
             /** Phone Number */
             phone_number?: string | null;
             /** Profile Image */
@@ -1993,6 +2039,8 @@ export interface components {
              * @default false
              */
             must_change_password: boolean;
+            /** Pending Email */
+            pending_email?: string | null;
             /** Phone Number */
             phone_number?: string | null;
             /** Profile Image */
@@ -2028,6 +2076,8 @@ export interface components {
         UserRole: "Admin" | "Land Owner" | "Trader" | "Visitor";
         /** UserUpdate */
         UserUpdate: {
+            /** Current Password */
+            current_password?: string | null;
             /** Email */
             email?: string | null;
             /** Full Name */
@@ -3954,6 +4004,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_email_change_auth_me_email_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailChangeCode"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_email_change_auth_me_email_pending_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserRead"];
                 };
             };
         };

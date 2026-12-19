@@ -339,6 +339,18 @@ export function updateUserProfile(payload: UserUpdatePayload) {
   return request<User>('/auth/me', { method: 'PUT', body: JSON.stringify(payload) });
 }
 
+/** Moves the account to the new address, using the code mailed to it. */
+export function confirmEmailChange(code: string) {
+  return request<User>('/auth/me/email/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
+}
+
+export function discardEmailChange() {
+  return request<User>('/auth/me/email/pending', { method: 'DELETE' });
+}
+
 export function changePassword(payload: PasswordChangePayload) {
   return request<PasswordChangeResponse>('/auth/me/password', {
     method: 'PUT',

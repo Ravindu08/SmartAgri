@@ -13,6 +13,7 @@ from app.services.email_texts import MONTHS, TEXTS, long_date
 
 SENDERS = [
     (email.send_verification_email, ("Name", "123456"), "verify_subject"),
+    (email.send_email_change_email, ("Name", "123456"), "change_subject"),
     (email.send_password_reset_email, ("Name", "tok"), "reset_subject"),
     *[
         (email.send_order_event_email, ("Name", event, "Rice", "/x"), event)

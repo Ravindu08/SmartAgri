@@ -123,9 +123,18 @@ def list_owner_listings(db: Session, owner_id: int) -> list[MarketplaceListing]:
 _NULLABLE_LISTING_FIELDS = {"description", "location", "image"}
 
 
+class ListingLockedError(Exception):
+    """The owner tried to restore a listing an admin archived."""
+
+
 def update_listing(
     db: Session, listing: MarketplaceListing, listing_in: MarketplaceListingUpdate
 ) -> MarketplaceListing:
+    if listing.archived_by_admin and listing_in.status not in (
+        None,
+        MarketplaceListingStatus.ARCHIVED,
+    ):
+        raise ListingLockedError("An admin archived this listing, so it cannot be restored")
     for field in listing_in.model_fields_set:
         value = getattr(listing_in, field)
         if value is None and field not in _NULLABLE_LISTING_FIELDS:
@@ -199,7 +208,9 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         buyer_id=buyer_id,
         seller_id=listing.owner_id,
         requested_quantity=order_in.requested_quantity,
-        proposed_price=order_in.proposed_price,
+        # An order without an offer takes the price on the listing now, so the
+        # seller cannot raise it before confirming.
+        proposed_price=order_in.proposed_price or listing.price_per_unit,
         buyer_note=order_in.buyer_note,
         status=MarketplaceOrderStatus.PENDING,
     )

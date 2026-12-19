@@ -56,6 +56,7 @@ class MarketplaceListingRead(BaseModel):
     image: Optional[str] = None
     listing_type: str = "crop"
     status: MarketplaceListingStatus
+    archived_by_admin: bool = False
     created_at: datetime
     updated_at: datetime
     # Aggregated from the ratings table in the listings endpoints

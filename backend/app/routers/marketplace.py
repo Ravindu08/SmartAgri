@@ -22,6 +22,7 @@ from app.schemas.marketplace import (
 from app.services.email import send_order_event_email
 from app.services.email_queue import queue_email
 from app.services.marketplace_service import (
+    ListingLockedError,
     add_negotiation,
     create_listing,
     create_order,
@@ -143,6 +144,8 @@ def update_listing_endpoint(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
     try:
         return update_listing(db, listing, payload)
+    except ListingLockedError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except ImageTooLargeError as exc:
         raise HTTPException(
             status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail=str(exc)

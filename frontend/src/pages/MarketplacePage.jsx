@@ -1475,6 +1475,7 @@ function ArchiveButton({ listing, m }) {
   const [busy, setBusy] = useState(false);
   const archived = listing.status === 'Archived';
   if (!archived && listing.status !== 'Active') return null; // Sold/Reserved are managed by orders
+  if (listing.archived_by_admin) return null; // the server refuses to restore these
   async function toggle() {
     setBusy(true);
     try {
