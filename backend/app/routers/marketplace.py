@@ -1,11 +1,12 @@
-from typing import Optional
+from typing import Literal, Optional
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.core.deps import get_current_user, get_db, has_role
+from app.core.deps import get_current_user, get_db, get_optional_user, has_role
+from app.core.limiter import limiter, scaled, user_or_ip
 from app.models.marketplace import MarketplaceListing, MarketplaceOrderStatus
 from app.models.rating import Rating
 from app.models.user import User, UserRole
@@ -30,6 +31,7 @@ from app.services.marketplace_service import (
     get_listing,
     get_listing_for_owner,
     get_order,
+    get_visible_listing,
     list_active_listings,
     list_negotiation_messages,
     list_orders_for_user,
@@ -84,6 +86,10 @@ def read_listings(
     min_price: Optional[float] = Query(default=None, ge=0),
     max_price: Optional[float] = Query(default=None, ge=0),
     district: Optional[str] = Query(default=None, max_length=128),
+    listing_type: Optional[Literal["crop", "product"]] = None,
+    sort: Literal["newest", "price_asc", "price_desc"] = "newest",
+    limit: int = Query(default=24, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ) -> list[MarketplaceListingRead]:
     listings = list_active_listings(
@@ -93,6 +99,10 @@ def read_listings(
         min_price=min_price,
         max_price=max_price,
         district=district,
+        listing_type=listing_type,
+        sort=sort,
+        limit=limit,
+        offset=offset,
     )
     return _attach_seller_ratings(db, listings)
 
@@ -108,7 +118,9 @@ def read_my_listings(
 @router.post(
     "/listings", response_model=MarketplaceListingRead, status_code=status.HTTP_201_CREATED
 )
+@limiter.limit(scaled("20/hour"), key_func=user_or_ip)
 def create_listing_endpoint(
+    request: Request,
     payload: MarketplaceListingCreate,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
@@ -125,8 +137,12 @@ def create_listing_endpoint(
 
 
 @router.get("/listings/{listing_id}", response_model=MarketplaceListingRead)
-def read_listing(listing_id: UUID, db: Session = Depends(get_db)) -> MarketplaceListingRead:
-    listing = get_listing(db, listing_id)
+def read_listing(
+    listing_id: UUID,
+    viewer: Optional[User] = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> MarketplaceListingRead:
+    listing = get_visible_listing(db, listing_id, viewer)
     if listing is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
     return listing
@@ -174,7 +190,9 @@ def delete_listing_endpoint(
 
 
 @router.post("/orders", response_model=MarketplaceOrderRead, status_code=status.HTTP_201_CREATED)
+@limiter.limit(scaled("30/hour"), key_func=user_or_ip)
 def create_order_endpoint(
+    request: Request,
     payload: MarketplaceOrderCreate,
     background_tasks: BackgroundTasks,
     current_user=Depends(get_current_user),
@@ -361,7 +379,9 @@ def update_order_status_endpoint(
 
 
 @router.post("/orders/{order_id}/negotiation", response_model=MarketplaceOrderRead)
+@limiter.limit(scaled("60/hour"), key_func=user_or_ip)
 def add_negotiation_endpoint(
+    request: Request,
     order_id: UUID,
     payload: MarketplaceNegotiationCreate,
     background_tasks: BackgroundTasks,

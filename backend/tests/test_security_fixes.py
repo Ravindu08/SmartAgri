@@ -780,7 +780,7 @@ def test_cancelling_an_order_does_not_reopen_an_archived_listing():
     )
     assert r.status_code == 200, r.text
     assert _set_status(buyer, order, "Cancelled").status_code == 200
-    after = client.get(f"/api/marketplace/listings/{listing['id']}").json()
+    after = client.get(f"/api/marketplace/listings/{listing['id']}", headers=_h(seller)).json()
     assert after["status"] == "Archived"
     assert after["quantity"] == 100
 
@@ -789,9 +789,14 @@ def test_rejecting_an_order_puts_a_sold_out_listing_back_on_sale():
     seller, buyer = _login_new(UserRole.LAND_OWNER), _login_new(UserRole.TRADER)
     listing = _listing(seller, quantity=10)
     order = _order(buyer, listing, quantity=10)
-    assert client.get(f"/api/marketplace/listings/{listing['id']}").json()["status"] == "Sold"
+    assert (
+        client.get(f"/api/marketplace/listings/{listing['id']}", headers=_h(seller)).json()[
+            "status"
+        ]
+        == "Sold"
+    )
     assert _set_status(seller, order, "Rejected").status_code == 200
-    after = client.get(f"/api/marketplace/listings/{listing['id']}").json()
+    after = client.get(f"/api/marketplace/listings/{listing['id']}", headers=_h(seller)).json()
     assert (after["status"], after["quantity"]) == ("Active", 10)
 
 
@@ -1171,7 +1176,7 @@ def test_owner_cannot_restore_a_listing_an_admin_archived():
     assert r.status_code == 200, r.text
     for wanted in ("Active", "Sold", "Reserved"):
         assert put({"status": wanted}).status_code == 403, wanted
-    after = client.get(url).json()
+    after = client.get(url, headers=_h(seller)).json()
     assert (after["status"], after["archived_by_admin"]) == ("Archived", True)
     # The seller's own list is what hides the Restore button.
     mine = client.get("/api/marketplace/listings/me", headers=_h(seller)).json()

@@ -3,9 +3,10 @@
 import logging
 
 import numpy as np
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from prometheus_client import Counter
 
+from app.core.limiter import limiter, scaled
 from ml_service.cache import _cache_key, get_prediction, set_prediction
 from ml_service.predict.features import (
     _apply_temperature,
@@ -39,13 +40,14 @@ PREDICTIONS = Counter("smartagri_predictions_total", "Crop predictions answered"
 
 
 @router.post("/predict/full", response_model=SuccessResponse)
-async def predict_full(request: FullModeRequest):
+@limiter.limit(scaled("20/minute"))
+async def predict_full(request: Request, body: FullModeRequest):
     if full_model is None:
         raise HTTPException(503, "Full model not loaded. Run train_full_model.py.")
     if _xai_rf_model is None:
         raise HTTPException(503, "RF sub-model not available for XAI. Retrain the full model.")
     try:
-        data = request.model_dump()
+        data = body.model_dump()
         cache_key = _cache_key(data)
         if stored := await get_prediction(cache_key):
             cached = SuccessResponse.model_validate_json(stored)

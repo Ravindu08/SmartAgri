@@ -11,6 +11,7 @@ from app.db.database import SessionLocal
 from app.models.user import User, UserRole
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_optional = OAuth2PasswordBearer("/auth/login", auto_error=False)  # allow-secret: URL
 
 
 def get_db() -> Generator[Session, None, None]:
@@ -71,6 +72,20 @@ def get_authenticated_user(
             detail="Account has been suspended",
         )
     return user
+
+
+def get_optional_user(
+    token: str | None = Depends(oauth2_optional),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """The signed-in user, or None for a guest. A bad or expired token is a guest
+    too: a public page must not turn into an error because of it."""
+    if not token:
+        return None
+    try:
+        return get_authenticated_user(token, db)
+    except HTTPException:
+        return None
 
 
 def get_current_user(user: User = Depends(get_authenticated_user)) -> User:

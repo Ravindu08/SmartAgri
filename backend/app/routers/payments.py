@@ -1,9 +1,10 @@
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, get_db
+from app.core.limiter import limiter, scaled, user_or_ip
 from app.schemas.payment import PaymentSimulateResponse
 from app.services.email import send_order_event_email
 from app.services.email_queue import queue_email
@@ -17,7 +18,9 @@ router = APIRouter(tags=["payments"])
 @router.post(
     "/api/marketplace/orders/{order_id}/payment/simulate", response_model=PaymentSimulateResponse
 )
+@limiter.limit(scaled("20/hour"), key_func=user_or_ip)
 def simulate_payment_endpoint(
+    request: Request,
     order_id: UUID,
     background_tasks: BackgroundTasks,
     current_user=Depends(get_current_user),

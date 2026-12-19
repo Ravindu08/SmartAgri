@@ -10,30 +10,44 @@ from app.models.marketplace import (
     OrderPaymentStatus,
 )
 
+# Largest values a listing or order may hold. The total of one order must also fit
+# the payment column, Numeric(12, 2).
+MAX_QUANTITY = 1_000_000
+MAX_PRICE = 10_000_000
+MAX_ORDER_TOTAL = 9_999_999_999.99
+
+
+def _qty(**kw):
+    return Field(gt=0, le=MAX_QUANTITY, allow_inf_nan=False, **kw)
+
+
+def _price(**kw):
+    return Field(gt=0, le=MAX_PRICE, allow_inf_nan=False, **kw)
+
 
 class MarketplaceListingBase(BaseModel):
     crop_name: str = Field(min_length=1, max_length=255)
     crop_type: str = Field(default="General", max_length=128)
-    quantity: float = Field(gt=0)
+    quantity: float = _qty()
     unit: str = Field(min_length=1, max_length=32)
-    price_per_unit: float = Field(gt=0)
+    price_per_unit: float = _price()
     description: Optional[str] = Field(default=None, max_length=2000)
     location: Optional[str] = Field(default=None, max_length=255)
     image: Optional[str] = None
     listing_type: Literal["crop", "product"] = "crop"
-    status: MarketplaceListingStatus = MarketplaceListingStatus.ACTIVE
 
 
 class MarketplaceListingCreate(MarketplaceListingBase):
-    pass
+    # A new listing is always on sale; Sold and Archived come from what happens to it.
+    status: Literal[MarketplaceListingStatus.ACTIVE] = MarketplaceListingStatus.ACTIVE
 
 
 class MarketplaceListingUpdate(BaseModel):
     crop_name: Optional[str] = Field(default=None, min_length=1, max_length=255)
     crop_type: Optional[str] = Field(default=None, max_length=128)
-    quantity: Optional[float] = Field(default=None, gt=0)
+    quantity: Optional[float] = _qty(default=None)
     unit: Optional[str] = Field(default=None, min_length=1, max_length=32)
-    price_per_unit: Optional[float] = Field(default=None, gt=0)
+    price_per_unit: Optional[float] = _price(default=None)
     description: Optional[str] = Field(default=None, max_length=2000)
     location: Optional[str] = Field(default=None, max_length=255)
     image: Optional[str] = None
@@ -66,22 +80,22 @@ class MarketplaceListingRead(BaseModel):
 
 class MarketplaceOrderCreate(BaseModel):
     listing_id: UUID
-    requested_quantity: float = Field(gt=0)
-    proposed_price: Optional[float] = Field(default=None, gt=0)
+    requested_quantity: float = _qty()
+    proposed_price: Optional[float] = _price(default=None)
     buyer_note: Optional[str] = Field(default=None, max_length=2000)
 
 
 class MarketplaceOrderStatusUpdate(BaseModel):
     status: MarketplaceOrderStatus
     seller_note: Optional[str] = Field(default=None, max_length=2000)
-    counter_offer_price: Optional[float] = Field(default=None, gt=0)
+    counter_offer_price: Optional[float] = _price(default=None)
     # Sent by a buyer accepting a counter-offer: the price they were shown.
-    accepted_price: Optional[float] = Field(default=None, gt=0)
+    accepted_price: Optional[float] = _price(default=None)
 
 
 class MarketplaceNegotiationCreate(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
-    proposed_price: Optional[float] = Field(default=None, gt=0)
+    proposed_price: Optional[float] = _price(default=None)
 
 
 class NegotiationMessageRead(BaseModel):

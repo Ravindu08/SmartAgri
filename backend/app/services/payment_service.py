@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.models.marketplace import MarketplaceOrder, MarketplaceOrderStatus, OrderPaymentStatus
 from app.models.payment import Payment, PaymentStatus
+from app.services.marketplace_service import check_order_total
 
 CURRENCY = "LKR"
 
@@ -23,6 +24,7 @@ def simulate_payment(db: Session, order: MarketplaceOrder) -> Payment:
     amount = round((order.agreed_price or 0) * order.requested_quantity, 2)
     if amount <= 0:
         raise ValueError("Order has no agreed price to charge")
+    check_order_total(order.requested_quantity, order.agreed_price)
 
     payment = Payment(
         order_id=order.id, amount=amount, currency=CURRENCY, status=PaymentStatus.PAID

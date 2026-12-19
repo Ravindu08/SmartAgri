@@ -1,7 +1,25 @@
 import os
 
+import jwt
+from fastapi import Request
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+
+from app.core.security import ALGORITHM, SECRET_KEY
+
+
+def user_or_ip(request: Request) -> str:
+    """Count a signed-in caller by account, so one user cannot spend the budget of
+    others behind the same address; anyone else (or a bad token) by address."""
+    header = request.headers.get("authorization", "")
+    if header.lower().startswith("bearer "):
+        try:
+            payload = jwt.decode(header[7:], SECRET_KEY, algorithms=[ALGORITHM])
+            if payload.get("type") == "access" and payload.get("sub"):
+                return f"user:{payload['sub']}"
+        except jwt.InvalidTokenError:
+            pass
+    return get_remote_address(request)
 
 
 def build_limiter(redis_url: str | None) -> Limiter:

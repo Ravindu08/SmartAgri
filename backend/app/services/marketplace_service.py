@@ -13,8 +13,9 @@ from app.models.marketplace import (
     MarketplaceOrderStatus,
     OrderPaymentStatus,
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.marketplace import (
+    MAX_ORDER_TOTAL,
     MarketplaceListingCreate,
     MarketplaceListingUpdate,
     MarketplaceNegotiationCreate,
@@ -52,6 +53,32 @@ def get_listing(db: Session, listing_id: UUID) -> MarketplaceListing | None:
     ).scalar_one_or_none()
 
 
+def check_order_total(quantity: float, price: float) -> None:
+    """Refuse a total the payment column cannot hold, before anything is saved."""
+    if quantity * price > MAX_ORDER_TOTAL:
+        raise ValueError("This order's total is too large. Lower the quantity or the price.")
+
+
+def get_visible_listing(
+    db: Session, listing_id: UUID, viewer: User | None
+) -> MarketplaceListing | None:
+    """The listing, if this viewer may open it by its link.
+
+    Anyone may open what the marketplace offers. A listing that is sold,
+    archived (by its owner or an admin) or belongs to a suspended or leaving
+    seller opens only for its owner and for admins; everyone else gets "not found".
+    """
+    listing = get_listing(db, listing_id)
+    if listing is None:
+        return None
+    if viewer is not None and (viewer.id == listing.owner_id or viewer.role == UserRole.ADMIN):
+        return listing
+    offered = db.execute(
+        visible_listings().where(MarketplaceListing.id == listing_id)
+    ).scalar_one_or_none()
+    return listing if offered is not None else None
+
+
 def get_listing_for_owner(
     db: Session, listing_id: UUID, owner_id: int
 ) -> MarketplaceListing | None:
@@ -83,6 +110,12 @@ def orders_link(order: MarketplaceOrder, user_id: int) -> str:
     return "/marketplace?tab=incoming"
 
 
+def _contains(text: str) -> str:
+    """A LIKE pattern for "contains text", where % and _ in the text are plain characters."""
+    escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{escaped}%"
+
+
 def list_active_listings(
     db: Session,
     *,
@@ -91,19 +124,32 @@ def list_active_listings(
     min_price: Optional[float] = None,
     max_price: Optional[float] = None,
     district: Optional[str] = None,
+    listing_type: Optional[str] = None,
+    sort: str = "newest",
+    limit: int = 24,
+    offset: int = 0,
 ) -> list[MarketplaceListing]:
     q = visible_listings()
+    if listing_type:
+        q = q.where(MarketplaceListing.listing_type == listing_type)
     if search:
-        q = q.where(MarketplaceListing.crop_name.ilike(f"%{search}%"))
+        q = q.where(MarketplaceListing.crop_name.ilike(_contains(search), escape="\\"))
     if crop_type:
-        q = q.where(MarketplaceListing.crop_type.ilike(f"%{crop_type}%"))
+        q = q.where(MarketplaceListing.crop_type.ilike(_contains(crop_type), escape="\\"))
     if min_price is not None:
         q = q.where(MarketplaceListing.price_per_unit >= min_price)
     if max_price is not None:
         q = q.where(MarketplaceListing.price_per_unit <= max_price)
     if district:
-        q = q.where(MarketplaceListing.location.ilike(f"%{district}%"))
-    return db.execute(q.order_by(MarketplaceListing.created_at.desc())).scalars().all()
+        q = q.where(MarketplaceListing.location.ilike(_contains(district), escape="\\"))
+    # id breaks ties, so a page never repeats or skips a listing created in the same instant.
+    order = {
+        "price_asc": MarketplaceListing.price_per_unit.asc(),
+        "price_desc": MarketplaceListing.price_per_unit.desc(),
+    }.get(sort, MarketplaceListing.created_at.desc())
+    q = q.order_by(order, MarketplaceListing.created_at.desc(), MarketplaceListing.id)
+    q = q.limit(limit).offset(offset)
+    return db.execute(q).scalars().all()
 
 
 def list_owner_listings(db: Session, owner_id: int) -> list[MarketplaceListing]:
@@ -196,6 +242,10 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         raise ValueError(
             f"Requested quantity exceeds available stock ({listing.quantity} {listing.unit} left)"
         )
+
+    check_order_total(
+        order_in.requested_quantity, order_in.proposed_price or listing.price_per_unit
+    )
 
     # Deduct quantity immediately so concurrent orders cannot over-commit stock
     listing.quantity -= order_in.requested_quantity
@@ -401,6 +451,9 @@ def add_negotiation(
     # what the order shows without changing what is charged.
     if message.proposed_price is not None and order.status != MarketplaceOrderStatus.PENDING:
         raise ValueError("The price can only be negotiated while the order is pending")
+
+    if message.proposed_price is not None:
+        check_order_total(order.requested_quantity, message.proposed_price)
 
     # Denormalized "current offer" snapshot on the order — this is what
     # update_order_status reads when confirming, so it must stay in sync.
