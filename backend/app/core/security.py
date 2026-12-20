@@ -11,7 +11,7 @@ from pwdlib.hashers.argon2 import Argon2Hasher
 
 _SECRET_KEY = os.getenv("SECRET_KEY")
 # Every template in the repo ships a key starting with "change" (.env.example,
-# .env.docker), so match the prefix rather than one exact string.
+# .env.docker.example), so match the prefix rather than one exact string.
 if not _SECRET_KEY or _SECRET_KEY.lower().startswith("change") or len(_SECRET_KEY) < 16:
     raise RuntimeError(
         "SECRET_KEY environment variable is not set or is still the placeholder value. "

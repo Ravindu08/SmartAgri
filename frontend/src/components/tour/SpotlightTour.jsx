@@ -103,6 +103,7 @@ export default function SpotlightTour({ steps, open, onClose, labels }) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open, close]);
 
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- measures after every render on purpose; setState with the same height does not render again
   useLayoutEffect(() => {
     if (tipRef.current) setTipHeight(tipRef.current.offsetHeight);
   });

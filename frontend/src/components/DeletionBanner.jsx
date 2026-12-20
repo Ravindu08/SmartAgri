@@ -7,7 +7,7 @@ import { useApp } from '../context/AppContext';
 import { fetchMe, getAuthSession, keepAccount, updateUserInSession } from '../services/api';
 import { formatDate } from '../utils/formatDate';
 
-export const DELETION_T = {
+const DELETION_T = {
   en: {
     notice: (date) =>
       `Your account will be deleted on or after ${date}. Until then your listings are hidden and no new orders can be placed.`,

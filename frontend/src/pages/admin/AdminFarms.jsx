@@ -72,7 +72,7 @@ export default function AdminFarms() {
   };
   useEffect(() => {
     load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const filtered = farms.filter(
     (f) =>

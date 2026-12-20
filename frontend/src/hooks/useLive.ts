@@ -3,7 +3,7 @@ import { isLive, subscribeLive, subscribeLiveStatus, type LiveType } from '../se
 
 // While the socket is up, pages still look now and then: a server without Redis
 // cannot pass on what its worker changed.
-export const SAFETY_POLL_MS = 60_000;
+const SAFETY_POLL_MS = 60_000;
 
 // One action often sends several signals; fetch once.
 const GATHER_MS = 150;

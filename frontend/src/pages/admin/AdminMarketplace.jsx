@@ -144,7 +144,7 @@ export default function AdminMarketplace() {
   };
   useEffect(() => {
     load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setPage(1);

@@ -1,5 +1,5 @@
 # CI-only override for the container smoke test (see scripts/smoke.sh).
-# backend/.env.docker ships a placeholder SECRET_KEY that the app refuses to
+# backend/.env.docker.example ships a placeholder SECRET_KEY that the app refuses to
 # start with, so the job passes a throwaway one in.
 services:
   backend:

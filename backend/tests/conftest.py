@@ -19,7 +19,7 @@ import dotenv as _dotenv
 _dotenv.load_dotenv = lambda *a, **kw: None  # type: ignore[assignment]
 
 # Set required env vars for the test session
-os.environ["DATABASE_URL"] = "sqlite:///./test_smartagri.db"
+os.environ["DATABASE_URL"] = "sqlite://"  # in memory: no file is left in the working tree
 os.environ.setdefault("SECRET_KEY", "test-secret-key-for-pytest-32chars!!")
 os.environ.setdefault("EMAIL_ENABLED", "false")
 # Never publish to a developer's Redis: their worker would run the test's jobs.

@@ -247,9 +247,11 @@ SmartAgri/
         │   ├── RegisterPage.jsx        # Register form — Land Owner, Trader, or both
         │   ├── RoleSelectPage.jsx      # Role picker shown after login for dual-role users
         │   ├── MarketplacePage.jsx     # Shared marketplace — view switches by active role
+        │   ├── marketplace/            # Split out of it: messages.js (en/si/ta text, tour) and ui.jsx (toast, buttons, dialog, tabs)
         │   ├── About.jsx
         │   ├── ContactPage.jsx
         │   ├── CropRecommendation.jsx  # ML: full-analysis predict form + results
+        │   ├── recommendation/         # Split out of it: messages.js (en/si/ta text, tour) and SoilGuideModal.jsx
         │   ├── CropGuidance.jsx        # ML: crop lifecycle guide
         │   ├── YieldPrice.jsx          # ML: yield & revenue calculator (frontend-only)
         │   ├── Weather.jsx             # ML: weather & farm advisory
@@ -639,6 +641,8 @@ One FastAPI app, split by feature into packages. At startup it:
 
 **Cultivation tracker (ML service):** `POST /cultivation` reads `crop_guidance.json` and auto-generates a date-stamped task list persisted to PostgreSQL. All cultivation endpoints (`/cultivation/*`) are served by the ML service on port 8001 — the main API has no cultivation router.
 
+**Guest limits:** the prediction and weather tools stay open to guests, with a per-address limit: `/predict/full` 20 a minute, `/weather` 30 a minute.
+
 **Weather module:** `/weather` calls Open-Meteo forecast and archive APIs in parallel via `httpx`. Derives the current Sri Lanka season (Maha/Yala/Year-round) from the calendar date and generates contextual farm advisory messages.
 
 ### Main API — `app/main.py` (port 8000)
@@ -935,7 +939,7 @@ Issues a new verification code. Always returns `200 { message }` regardless of w
 { "email": "sunil@example.com", "code": "482913" }
 ```
 
-Marks the account `is_verified=true` and clears the code. Returns `200 { message }` on success, `400` if the code is wrong, expired, or the account is already verified.
+Marks the account `is_verified=true` and clears the code. Returns `200 { message }` on success, `400` if the code is wrong, expired, or the account is already verified. Only a SHA-256 hash of a code is stored, and five wrong tries drop the code: ask for a new one (`resend-verification`).
 
 #### Auth — `POST /auth/login`
 
@@ -948,6 +952,7 @@ Returns `AuthResponse { access_token, token_type, redirect_to, user }` and sets 
 - `403 { detail: "ACCOUNT_SUSPENDED" }` — account suspended by admin
 - `401` — wrong credentials
 - Rate-limited; repeated failed attempts from the same client eventually get `429`
+- Ten wrong passwords in a row lock the account for 15 minutes (the same `401` message, so the lock does not reveal that the account exists). During the lock even the right password is refused; a password reset also ends it
 
 #### Auth — `GET /auth/me/export` (download my data)
 
@@ -967,7 +972,7 @@ No body; same cookie and header as refresh. Ends this sign-in's token family and
 { "email": "sunil@example.com" }
 ```
 
-Sends a reset link valid for 1 hour. Always returns `200 { message }` (prevents enumeration). Only sends if the account exists and is verified.
+Sends a reset link valid for 1 hour, used once. Only a SHA-256 hash of the token is stored. Always returns `200 { message }` (prevents enumeration). Only sends if the account exists and is verified.
 
 #### Auth — `POST /auth/reset-password`
 
@@ -1046,12 +1051,12 @@ Cancels a deletion during the 7 days. Returns the user.
 
 | Method | Path | Who | Description |
 |---|---|---|---|
-| `GET` | `/api/marketplace/listings` | Anyone | Browse all active listings |
-| `POST` | `/api/marketplace/listings` | Land Owner / Trader | Create a listing |
+| `GET` | `/api/marketplace/listings` | Anyone | Browse active listings, 24 a page (`limit` 1-100, `offset`); `%` and `_` in a search match themselves |
+| `POST` | `/api/marketplace/listings` | Land Owner / Trader | Create a listing (20 an hour per user; quantity at most 1,000,000, price at most 10,000,000, no `inf`/`nan`; a new listing starts Active) |
 | `PUT` | `/api/marketplace/listings/{id}` | Seller | Update listing |
 | `DELETE` | `/api/marketplace/listings/{id}` | Seller | Remove listing |
 | `GET` | `/api/marketplace/orders` | JWT | All orders where user is buyer or seller |
-| `POST` | `/api/marketplace/orders` | Trader / Land Owner | Place a purchase request |
+| `POST` | `/api/marketplace/orders` | Trader / Land Owner | Place a purchase request (30 an hour per user; the total must stay under 9,999,999,999.99) |
 | `PUT` | `/api/marketplace/orders/{id}/status` | Seller / Buyer | Update order status |
 
 Order status lifecycle: `Pending → Confirmed` (seller) `→ Delivered` (seller) `→ Completed` (buyer), or `Rejected` / `Cancelled`. The `Confirmed → Delivered` transition is blocked server-side until the buyer pays (see Payments below, currently a simulated checkout) — `payment_status` must be `Paid`.
@@ -1064,7 +1069,7 @@ Seller phone number is included in the order response (`seller_phone`).
 | Method | Path | Who | Description |
 |---|---|---|---|
 | `GET` | `/api/marketplace/listings/me` | JWT | List the current user's own listings |
-| `GET` | `/api/marketplace/listings/{id}` | Anyone | Get one listing |
+| `GET` | `/api/marketplace/listings/{id}` | Anyone | Get one listing. An archived or taken-down listing, or one of a suspended or leaving seller, opens only for its owner and admins; everyone else gets `404` |
 | `PUT` | `/api/marketplace/orders/{id}/status` | Seller / Buyer | Update order status (`Confirmed`, `Delivered`, `Completed`, `Rejected`, `Cancelled`) |
 | `POST` | `/api/marketplace/orders/{id}/negotiation` | Buyer or Seller | Post a negotiation message with optional `proposed_price` |
 | `GET` | `/api/marketplace/history` | JWT | Completed/rejected/cancelled orders |

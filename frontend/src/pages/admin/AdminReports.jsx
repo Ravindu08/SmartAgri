@@ -155,7 +155,7 @@ export default function AdminReports() {
   };
   useEffect(() => {
     load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleExportCSV = () => {
     if (!data) return;

@@ -154,6 +154,7 @@ export default function AdminUsers() {
   useEffect(() => {
     const id = setTimeout(loadUsers, 300);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadUsers is recreated each render; reload only when these change
   }, [search, roleFilter]);
   useEffect(() => {
     setPage(1);

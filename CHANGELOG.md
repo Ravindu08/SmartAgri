@@ -4,6 +4,20 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Changed (audit phase 7, cleanup)
+- The tracked `backend/.env.docker` is now `backend/.env.docker.example`: it holds placeholders only, but its name looked
+  like a secrets file. `docker-compose.yml` reads it, then an optional untracked `backend/.env.docker`, so nothing else
+  has to change on a server (after `git pull` the old file is gone: create `backend/.env.docker` with the server's own
+  values, or keep a compose override). `backend/.env.docker` is git-ignored.
+- `npm run lint` now fails on any ESLint warning (there were 19). The four trader order pages share one
+  `useOrders` hook instead of copying the same fetch; six leftover `eslint-disable` comments are gone and the ones
+  that stay say why.
+- Nine names that nothing outside their own file used are no longer exported, and the unused `FEAT_ICONS` table is gone.
+- Two of the largest page files are smaller: the Marketplace page's text and small UI parts moved to
+  `pages/marketplace/` (2,958 to about 2,040 lines) and the Crop Recommendation page's text and soil guide dialog to
+  `pages/recommendation/` (1,794 to about 1,380). No behaviour change. Tailwind now scans the new folder.
+- SCREENSHOTS.md no longer lists the admin pages that were removed in phase 3 (add a user, CSV imports).
+
 ### Changed (audit phase 6, enforced Content-Security-Policy)
 - nginx now **enforces** the Content-Security-Policy (it was report-only) and adds `frame-ancestors 'self'`. Violations
   are still reported to `/api/csp-report` and logged. The browser tests run every page of every role, the order and
@@ -48,6 +62,22 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 - Admins can no longer create accounts, import users or farms from CSV, change roles, rename or change the e-mail of
   an account: only suspend, unsuspend and delete. With no imports left, the forced "change the shared password"
   step is gone too (`users.must_change_password` dropped by the same migration).
+
+### Changed (audit phase 2, codes, tokens and sign-in)
+- Password-reset tokens and e-mail codes (sign-up and e-mail change) are stored as SHA-256 hashes and compared in
+  constant time. Five wrong tries drop a code; the migration clears codes that were pending. Migration `b8c9d0e1f2a4`.
+- Ten wrong passwords in a row lock an account for 15 minutes; the message is the same as for a wrong password.
+- `dnspython` 2.9.2 (two advisories).
+
+### Changed (audit phase 1, abuse and bounds)
+- An archived or taken-down listing, or one of a suspended or leaving seller, is a `404` for everyone but its owner
+  and admins (it opened for anyone with the link).
+- Quantity, price and offers have upper bounds and refuse `inf`/`nan`; a new listing starts Active; an order total that
+  would overflow is refused before payment (it caused a `500`).
+- Rate limits: creating listings (20 an hour), orders (30), negotiation (60), payments and ratings (20), and, per
+  address, the guest prediction (20 a minute) and weather (30 a minute) tools, which stay open to guests.
+- Marketplace lists are paged (24 at a time, "Show more"); `%` and `_` in a search match themselves.
+- A rating of an order is visible only to its buyer and seller.
 
 ### Fixed
 - Browser tab titles follow the chosen language (English, Sinhala, Tamil).

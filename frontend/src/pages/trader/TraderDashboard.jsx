@@ -1,15 +1,14 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router';
-import useSWR from 'swr';
 import { useApp } from '../../context/AppContext';
-import { getAuthSession, request } from '../../services/api';
+import { getAuthSession } from '../../services/api';
 import CountUp from '../../components/CountUp';
 import { relativeTime } from '../../utils/relativeTime';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, PipelineBar, ProgressRing } from '../../components/dash/DashWidgets';
 import { personName, singularUnit } from '../../utils/labels';
-import { useLivePoll } from '../../hooks/useLive';
+import { useOrders } from '../../hooks/useOrders';
 
 const TR_TOUR_T = {
   en: {
@@ -244,19 +243,12 @@ const TR_HERO_T = {
 
 // Orders other people have placed on this trader's own product listings.
 const TR_SALES_T = { en: 'Sales to handle', si: 'හැසිරවිය යුතු විකුණුම්', ta: 'கையாள வேண்டிய விற்பனைகள்' };
-
-const authFetcher = (url) => request(url);
-
 export default function TraderDashboard() {
   const { lang } = useApp();
   const t = T[lang] || T.en;
   const { user } = getAuthSession();
 
-  const ordersPollMs = useLivePoll(10000);
-  const { data: rawOrders } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: ordersPollMs,
-  });
-  const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
+  const { orders: allOrders } = useOrders(10000);
 
   const myOrders = useMemo(
     () => allOrders.filter((o) => o.buyer_id === user?.id),

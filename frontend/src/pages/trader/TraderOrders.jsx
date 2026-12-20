@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import useSWR, { mutate } from 'swr';
+import { mutate } from 'swr';
 import PayDialog from '../../components/PayDialog';
 import { SkeletonRows } from '../../components/Skeleton';
 import { useApp } from '../../context/AppContext';
@@ -9,7 +9,7 @@ import { celebrate } from '../../utils/celebrate';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
 import { personName, singularUnit } from '../../utils/labels';
-import { useLivePoll } from '../../hooks/useLive';
+import { useOrders } from '../../hooks/useOrders';
 
 const TRO_TOUR_T = {
   en: {
@@ -227,9 +227,6 @@ const STATUS_STYLE = {
     color: 'var(--green-mid)',
   },
 };
-
-const authFetcher = (url) => request(url);
-
 function StatusTracker({ status, t }) {
   const stepLabels = [t.stepPending, t.stepConfirmed, t.stepDelivered, t.stepCompleted];
   const current = STEPS_LOWER.indexOf((status || '').toLowerCase());
@@ -342,11 +339,7 @@ export default function TraderOrders() {
     }
   }
 
-  const ordersPollMs = useLivePoll(8000);
-  const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: ordersPollMs,
-  });
-  const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
+  const { orders: allOrders, isLoading } = useOrders(8000);
   const troTourT = TRO_TOUR_T[lang] || TRO_TOUR_T.en;
   useHelpTour(troTourT);
 

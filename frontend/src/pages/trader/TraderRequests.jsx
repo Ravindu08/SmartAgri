@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import useSWR, { mutate } from 'swr';
+import { mutate } from 'swr';
 import { useApp } from '../../context/AppContext';
 import { getAuthSession, request } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
@@ -8,7 +8,7 @@ import { useHelpTour } from '../../components/tour/HelpProvider';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { formatDate } from '../../utils/formatDate';
 import { personName, singularUnit } from '../../utils/labels';
-import { useLivePoll } from '../../hooks/useLive';
+import { useOrders } from '../../hooks/useOrders';
 
 const TRQ_TOUR_T = {
   en: {
@@ -132,19 +132,12 @@ const T = {
     acceptOffer: 'விலையை ஏற்கவும்',
   },
 };
-
-const authFetcher = (url) => request(url);
-
 export default function TraderRequests() {
   const { lang } = useApp();
   const t = T[lang] || T.en;
   const { user } = getAuthSession();
 
-  const ordersPollMs = useLivePoll(8000);
-  const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: ordersPollMs,
-  });
-  const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
+  const { orders: allOrders, isLoading } = useOrders(8000);
   const trqTourT = TRQ_TOUR_T[lang] || TRQ_TOUR_T.en;
   useHelpTour(trqTourT);
   const [cancelling, setCancelling] = useState(null);

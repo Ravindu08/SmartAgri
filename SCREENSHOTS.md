@@ -234,14 +234,6 @@ Every page of the platform, taken with made-up demo data by a script (see [front
 
 ![User management](screenshots/admin-users.jpg)
 
-**Add a user**
-
-![Add a user](screenshots/admin-add-user.jpg)
-
-**Import users from CSV**
-
-![Import users from CSV](screenshots/admin-import-users.jpg)
-
 **Marketplace oversight - listings**
 
 ![Marketplace oversight - listings](screenshots/admin-marketplace.jpg)
@@ -253,10 +245,6 @@ Every page of the platform, taken with made-up demo data by a script (see [front
 **All farms**
 
 ![All farms](screenshots/admin-farms.jpg)
-
-**Import farms from CSV**
-
-![Import farms from CSV](screenshots/admin-import-farms.jpg)
 
 **Activity log**
 

@@ -25,6 +25,7 @@ backend/ai_models/training/models/*.csv
 
 # Environment variables (never commit secrets)
 backend/.env
+backend/.env.docker
 .env.devdb
 frontend/.env.local
 frontend/.env

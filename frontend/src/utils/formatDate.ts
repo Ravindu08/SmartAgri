@@ -108,7 +108,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 // A date-only string ("2026-12-06") is a calendar day: new Date() would read it as
 // UTC and can show the day before.
-export function toDate(value: DateInput): Date | null {
+function toDate(value: DateInput): Date | null {
   const day = typeof value === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   const date = day
     ? new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]))

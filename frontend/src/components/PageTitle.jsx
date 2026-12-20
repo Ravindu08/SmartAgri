@@ -167,7 +167,7 @@ const PAGES = [
   ['/admin/jobs', 'jobs'],
 ].sort((a, b) => b[0].length - a[0].length);
 
-export function titleFor(pathname, lang = 'en') {
+function titleFor(pathname, lang = 'en') {
   const names = NAMES[lang] ?? NAMES.en;
   const match = PAGES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
   return match ? `${names[match[1]]} · ${SITE}` : `${SITE} — ${names.home}`;

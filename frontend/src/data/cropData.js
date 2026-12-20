@@ -92,7 +92,7 @@ export const SOIL_TYPES = [
   'Well Drained Loam',
 ];
 
-export const SOIL_SI_LABELS = {
+const SOIL_SI_LABELS = {
   Alluvial: 'ඇලූවියල් පස',
   'Alluvial Loam': 'ඇලූවියල් ලෝම පස',
   'Bog and Half-Bog Soil': 'මඩ සහ අර්ධ මඩ පස',
@@ -129,7 +129,7 @@ export const SOIL_SI_LABELS = {
   'Well Drained Loam': 'හොඳින් ජලය බැස යන ලෝම පස',
 };
 
-export const SOIL_TA_LABELS = {
+const SOIL_TA_LABELS = {
   Alluvial: 'ஆற்றுப்படிவு மண்',
   'Alluvial Loam': 'ஆற்றுப்படிவு இருமண்',
   'Bog and Half-Bog Soil': 'சதுப்பு மற்றும் அரைச் சதுப்பு மண்',
@@ -166,7 +166,7 @@ export const SOIL_TA_LABELS = {
   'Well Drained Loam': 'நன்றாக நீர் வடிகாலாகும் இருமண்',
 };
 
-export const CROP_SI_LABELS = {
+const CROP_SI_LABELS = {
   Beetroot: 'බීට්රූට්',
   'Big Onion': 'ලොකු ලූනු',
   'Bitter Gourd': 'කරවිල',
@@ -210,7 +210,7 @@ export const CROP_SI_LABELS = {
   'Sweet Potato (Bathala)': 'බතල',
 };
 
-export const CROP_TA_LABELS = {
+const CROP_TA_LABELS = {
   Beetroot: 'பீட்ரூட்',
   'Big Onion': 'பெரிய வெங்காயம்',
   'Bitter Gourd': 'பாகற்காய்',
@@ -301,23 +301,7 @@ export const CROP_EMOJI = {
 /** All 41 crops used in the SmartAgri ML model, sorted alphabetically. */
 export const ALL_CROPS = Object.keys(CROP_YIELD_PER_ACRE).sort();
 
-export const FEAT_ICONS = {
-  N: '🌿',
-  P: '⚗️',
-  K: '💧',
-  Temperature: '🌡️',
-  Rainfall: '🌧️',
-  pH: '🧪',
-  Humidity: '💨',
-  NPK_Sum: '🌱',
-  N_P_Ratio: '⚖️',
-  N_K_Ratio: '⚖️',
-  P_K_Ratio: '⚖️',
-  Rainfall_Temp_Ratio: '🌤️',
-  pH_Squared: '🔬',
-};
-
-export const MONTH_EN = [
+const MONTH_EN = [
   '',
   'Jan',
   'Feb',
@@ -332,7 +316,7 @@ export const MONTH_EN = [
   'Nov',
   'Dec',
 ];
-export const MONTH_SI = [
+const MONTH_SI = [
   '',
   'ජන',
   'පෙබ',
@@ -347,7 +331,7 @@ export const MONTH_SI = [
   'නොවැ',
   'දෙසැ',
 ];
-export const MONTH_TA = [
+const MONTH_TA = [
   '',
   'ஜன',
   'பிப்',

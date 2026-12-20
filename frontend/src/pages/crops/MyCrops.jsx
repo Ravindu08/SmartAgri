@@ -138,6 +138,7 @@ export default function MyCrops() {
 
   useEffect(() => {
     loadData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once on mount; loadData is recreated each render
   }, []);
 
   function getSession(crop) {
