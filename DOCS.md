@@ -27,7 +27,7 @@ SmartAgri is an AI-powered agribusiness platform built for Sri Lanka. It has two
 
 **Platform (port 8000):** A multi-role web platform where land owners manage their farms, registered crops, and cultivation sessions in a persistent database. Traders and admins get role-specific dashboards. JWT authentication controls access; all platform data lives in PostgreSQL.
 
-**The problem it solves:** Sri Lanka has 34 commonly grown crops, 15 agro-climatic zones, 25 districts, and 34 soil types. Smallholder farmers without access to agricultural extension services need decision support — both for choosing what to grow and for managing an active growing season.
+**The problem it solves:** Sri Lanka has 41 commonly grown crops, 15 agro-climatic zones, 25 districts, and 34 soil types. Smallholder farmers without access to agricultural extension services need decision support — both for choosing what to grow and for managing an active growing season.
 
 ---
 
@@ -124,7 +124,7 @@ SmartAgri/
 │   │   └── versions/                   # Migrations (applied automatically on startup)
 │   │
 │   ├── datasets/
-│   │   ├── merged_all_crops_clean.csv  # Training dataset: 17,768 rows, 34 crops
+│   │   ├── merged_all_crops_clean.csv  # Training dataset: 20,500 rows, 41 crops
 │   │   └── standardize_dataset.py      # Reproducible cleaning script
 │   │
 │   ├── ai_models/
@@ -558,7 +558,7 @@ Input vector (50+ features)
 
 **XGBoost:** Trees trained sequentially — each corrects the previous one (boosting). Captures complex feature interactions RF misses.
 
-**Soft Voting:** Both models output a probability distribution over 34 crops. The distributions are averaged — this almost always beats either model alone.
+**Soft Voting:** Both models output a probability distribution over 41 crops. The distributions are averaged — this almost always beats either model alone.
 
 ### Calibration (Temperature Scaling)
 
@@ -571,11 +571,11 @@ p_calibrated = softmax(log(p_raw) / T)
 ### Train / Cal / Test Split
 
 ```
-17,768 rows
+20,500 rows
 │
-├── 70% Training    (12,436 rows) → fits RF and XGBoost
-├── 15% Calibration  (2,666 rows) → finds optimal temperature T
-└── 15% Test         (2,666 rows) → measures final accuracy
+├── 70% Training    (14,350 rows) → fits RF and XGBoost
+├── 15% Calibration  (3,075 rows) → finds optimal temperature T
+└── 15% Test         (3,075 rows) → measures final accuracy
 ```
 
 All splits use stratified sampling to ensure every crop is proportionally represented.
@@ -627,7 +627,7 @@ The backend is **two independent FastAPI applications**, both started from the `
 
 One FastAPI app, split by feature into packages. At startup it:
 1. Loads 3 pickle files from `models/` (full model + label encoder + model info)
-2. Loads `crop_info.json` (ideal ranges for 34 crops) and `crop_guidance.json` (lifecycle data for 41 crops)
+2. Loads `crop_info.json` (ideal ranges for 41 crops) and `crop_guidance.json` (lifecycle data for 41 crops)
 3. Pre-computes `feature_columns` as a set for O(1) lookup during inference
 4. Extracts the RF sub-model from the ensemble via `named_estimators_["rf"]` for XAI
 5. Loads training statistics (mean/std) from `model_info_full.pkl` for outlier detection
@@ -1332,4 +1332,4 @@ The RF path traversal code was already written, tested, and well-understood befo
 
 ### Why temperature scaling for calibration?
 
-Temperature scaling has one parameter (T) and cannot overfit. Platt scaling and isotonic regression have more parameters and can overfit a small calibration set. With 34 classes and ~2,600 calibration samples, the simpler method is correct.
+Temperature scaling has one parameter (T) and cannot overfit. Platt scaling and isotonic regression have more parameters and can overfit a small calibration set. With 41 classes and ~3,000 calibration samples, the simpler method is correct.

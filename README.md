@@ -304,7 +304,7 @@ Single mode — **Full Analysis**: N, P, K, Temperature, Rainfall, pH, Humidity 
 - Email notifications via SMTP (configurable; disabled in dev — prints to console)
 
 **Admin Dashboard**
-- User management (view, suspend/unsuspend, rename, resend e-mail verification, delete); admins cannot create accounts or change roles
+- User management (view, suspend/unsuspend, resend e-mail verification, delete); admins cannot create accounts or change roles
 - Resend email verification for unverified users
 - Farm and cultivation oversight
 - Activity feed and user feedback review
