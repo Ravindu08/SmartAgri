@@ -228,7 +228,7 @@ export default async function screenshotsSetup() {
   await order(carrots, 30, 175, 'Need them before the weekend.');
 
   const feedback = (who, subject, message, type = 'feedback') =>
-    apiOk('POST', '/api/admin/submit-feedback', {
+    apiOk('POST', '/api/contact/submit-feedback', {
       token: who.access_token,
       body: { type, subject, message },
     });
