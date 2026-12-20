@@ -38,6 +38,7 @@ describe('one name per thing (en)', () => {
   });
   it('calls the marketplace "Marketplace", not AgriMarket', () => {
     expect(read('pages/MarketplacePage.jsx')).not.toContain('AgriMarket');
+    expect(read('pages/marketplace/messages.js')).not.toContain('AgriMarket');
     expect(read('data/translations.js')).not.toContain('AgriMarket');
   });
   it('calls the crop guidance page "Crop Guidance" in the sidebar, not Advisories', () => {

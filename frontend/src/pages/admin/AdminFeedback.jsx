@@ -113,6 +113,7 @@ export default function AdminFeedback() {
 
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load is recreated each render; reload only when the filter changes
   }, [filter]);
 
   const [error, setError] = useState('');

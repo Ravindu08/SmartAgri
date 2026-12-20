@@ -1,3 +1,10 @@
+# Both Python services read the tracked defaults first (placeholders only: the app refuses the
+# SECRET_KEY below), then an optional backend/.env.docker that is not in git, for anything a server sets itself.
+x-env-files: &env-files
+  - path: ./backend/.env.docker.example
+  - path: ./backend/.env.docker
+    required: false
+
 services:
   db:
     image: postgres:16.15-alpine3.24
@@ -16,7 +23,7 @@ services:
 
   backend:
     build: ./backend
-    env_file: ./backend/.env.docker
+    env_file: *env-files
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri
       # Empty: the backend sends its own e-mail. Set SMARTAGRI_REDIS_URL=redis://redis:6379/0
@@ -43,7 +50,7 @@ services:
 
   ml:
     build: ./backend
-    env_file: ./backend/.env.docker
+    env_file: *env-files
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri
       # Empty: predictions and weather are cached in the service's own memory.
@@ -82,7 +89,7 @@ services:
   # It does not schedule anything: that is the beat service below.
   worker:
     build: ./backend
-    env_file: ./backend/.env.docker
+    env_file: *env-files
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri
       REDIS_URL: redis://redis:6379/0
@@ -108,7 +115,7 @@ services:
   # error, remove /beat/celerybeat-schedule* from the volume (docs/runbook.md).
   beat:
     build: ./backend
-    env_file: ./backend/.env.docker
+    env_file: *env-files
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:-smartagri_pass}@db:5432/smartagri  # allow-secret
       REDIS_URL: redis://redis:6379/0

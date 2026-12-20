@@ -71,7 +71,7 @@ export default function AdminActivity() {
   };
   useEffect(() => {
     load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setPage(1);

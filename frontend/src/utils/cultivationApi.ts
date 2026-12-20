@@ -111,7 +111,7 @@ export const abandonCultivation = (userId: string, sessionId: string) =>
 // always has a different planting date.
 const _day = (d: unknown) => (d ? String(d).slice(0, 10) : '');
 
-export function sessionBelongsToCrop(
+function sessionBelongsToCrop(
   session: CultivationSession | null | undefined,
   crop: CropRef | null | undefined,
 ): boolean {

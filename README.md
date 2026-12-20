@@ -196,6 +196,8 @@ sudo docker compose up -d --build
 
 To run the same stack on your own computer instead of the development flow above, use `docker compose up -d --build`.
 
+`docker-compose.yml` reads `backend/.env.docker.example` (placeholders only, tracked) and then, if it exists, `backend/.env.docker` (not in git) for anything a server sets itself, such as the real `SECRET_KEY`. A server that used the old tracked `backend/.env.docker` has no change to make: after `git pull`, git removes that file, so create `backend/.env.docker` with the values the server needs, or keep using a compose override.
+
 ---
 
 ## Architecture

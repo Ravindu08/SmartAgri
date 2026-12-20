@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import useSWR from 'swr';
 import { useApp } from '../../context/AppContext';
-import { getAuthSession, request } from '../../services/api';
+import { getAuthSession } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
 import { personName, singularUnit } from '../../utils/labels';
-import { useLivePoll } from '../../hooks/useLive';
+import { useOrders } from '../../hooks/useOrders';
 
 const TRH_TOUR_T = {
   en: {
@@ -182,9 +181,6 @@ const STATUS_STYLE = {
     color: 'color-mix(in srgb, var(--red) 55%, var(--text))',
   },
 };
-
-const authFetcher = (url) => request(url);
-
 export default function TraderHistory() {
   const { lang } = useApp();
   const t = T[lang] || T.en;
@@ -192,11 +188,7 @@ export default function TraderHistory() {
 
   const [filter, setFilter] = useState('all');
 
-  const ordersPollMs = useLivePoll(15000);
-  const { data: rawOrders, isLoading } = useSWR('/api/marketplace/orders', authFetcher, {
-    refreshInterval: ordersPollMs,
-  });
-  const allOrders = Array.isArray(rawOrders) ? rawOrders : [];
+  const { orders: allOrders, isLoading } = useOrders(15000);
 
   const historyOrders = useMemo(
     () =>

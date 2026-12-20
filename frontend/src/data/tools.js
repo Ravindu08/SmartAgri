@@ -167,7 +167,7 @@ export const TOOLS = [
 ];
 
 // Wording shared by every tool page.
-export const TOOL_UI = {
+const TOOL_UI = {
   en: {
     group: 'Farm Tools',
     how: 'How it works',

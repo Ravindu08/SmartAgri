@@ -129,7 +129,7 @@ export default function AdminJobs() {
   };
   useEffect(() => {
     load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   useLiveEvents(['job.finished'], load);
 
   if (failed) return <ErrorState title={t.failedLoad} onRetry={load} />;

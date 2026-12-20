@@ -252,6 +252,7 @@ export default function MyCultivations() {
       setActiveSessionId(location.state.sessionId);
       setView('tracker');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loads once on mount and reads the route state once
   }, []);
 
   function getSession(crop) {

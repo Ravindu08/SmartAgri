@@ -254,7 +254,7 @@ export default function AdminDashboard() {
   };
   useEffect(() => {
     load();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   if (loading) return <SkeletonStatCards count={8} />;
   if (failed) return <ErrorState onRetry={load} />;
