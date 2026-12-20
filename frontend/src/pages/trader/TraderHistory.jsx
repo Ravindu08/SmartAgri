@@ -5,7 +5,7 @@ import { getAuthSession } from '../../services/api';
 import { SkeletonRows } from '../../components/Skeleton';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
-import { personName, singularUnit } from '../../utils/labels';
+import { personName, singularUnit, unitLabel } from '../../utils/labels';
 import { useOrders } from '../../hooks/useOrders';
 
 const TRH_TOUR_T = {
@@ -456,10 +456,12 @@ export default function TraderHistory() {
                     ))}
                 </div>
                 <div style={{ fontSize: '16px', color: 'var(--text)' }}>
-                  {order.requested_quantity} {order.unit ?? 'kg'}
+                  {order.requested_quantity} {unitLabel(order.unit ?? 'kg', lang)}
                 </div>
                 <div style={{ fontSize: '16px', color: 'var(--text)' }}>
-                  {price ? `Rs. ${price}/${singularUnit(order.unit ?? 'kg')}` : '—'}
+                  {price
+                    ? `Rs. ${price}/${unitLabel(singularUnit(order.unit ?? 'kg'), lang)}`
+                    : '—'}
                 </div>
                 <div
                   data-label={order.status === 'Completed' ? t.totalSpent : undefined}

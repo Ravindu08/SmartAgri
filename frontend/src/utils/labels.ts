@@ -45,6 +45,38 @@ export const singularUnit = (unit?: string | null) =>
     .replace(/(box)es$/i, '$1')
     .replace(/^([a-z]{3,})s$/i, '$1');
 
+// Selling units, in the words agreed with the owner (2026-12-20). kg and L stay as written.
+const UNIT_WORDS: Record<'si' | 'ta', Record<string, string>> = {
+  si: {
+    bag: 'බෑගය',
+    crate: 'ක්‍රේට්ටුව',
+    quintal: 'ක්වින්ටලය',
+    ton: 'ටොන්',
+    box: 'පෙට්ටිය',
+    packet: 'පැකට්ටුව',
+    bottle: 'බෝතලය',
+    unit: 'ඒකකය',
+  },
+  ta: {
+    bag: 'பை',
+    crate: 'பெட்டி',
+    quintal: 'குவிண்டால்',
+    ton: 'டன்',
+    box: 'அட்டைப்பெட்டி',
+    packet: 'பாக்கெட்',
+    bottle: 'பாட்டில்',
+    unit: 'அலகு',
+  },
+};
+
+/** A selling unit as shown on screen: "bags" → "බෑගය" in Sinhala. English is returned as stored. */
+export const unitLabel = (unit: string | null | undefined, lang: Lang) => {
+  const raw = String(unit ?? '');
+  if (!raw) return raw;
+  const words = UNIT_WORDS[String(lang) as 'si' | 'ta'];
+  return words?.[singularUnit(raw).toLowerCase()] || raw;
+};
+
 const district = (name: string, lang: 'si' | 'ta') =>
   (DISTRICT_LABELS as Record<string, Record<string, string>>)[lang]?.[name] || name;
 

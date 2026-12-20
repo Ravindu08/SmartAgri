@@ -7,7 +7,7 @@ import { relativeTime } from '../../utils/relativeTime';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import GettingStartedChecklist from '../../components/checklist/GettingStartedChecklist';
 import { DashHero, PipelineBar, ProgressRing } from '../../components/dash/DashWidgets';
-import { personName, singularUnit } from '../../utils/labels';
+import { personName, singularUnit, unitLabel } from '../../utils/labels';
 import { useOrders } from '../../hooks/useOrders';
 
 const TR_TOUR_T = {
@@ -539,11 +539,11 @@ export default function TraderDashboard() {
                         {item.listing_name || '—'}
                       </div>
                       <div style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                        {item.requested_quantity} {item.unit ?? 'kg'}
+                        {item.requested_quantity} {unitLabel(item.unit ?? 'kg', lang)}
                         {item.agreed_price
-                          ? ` · Rs. ${item.agreed_price}/${singularUnit(item.unit ?? 'kg')}`
+                          ? ` · Rs. ${item.agreed_price}/${unitLabel(singularUnit(item.unit ?? 'kg'), lang)}`
                           : item.proposed_price
-                            ? ` · Rs. ${item.proposed_price}/${singularUnit(item.unit ?? 'kg')}`
+                            ? ` · Rs. ${item.proposed_price}/${unitLabel(singularUnit(item.unit ?? 'kg'), lang)}`
                             : ''}
                         {' · '}
                         {t.fromSeller(personName(item.seller_name, lang))}
