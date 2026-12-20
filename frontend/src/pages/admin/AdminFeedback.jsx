@@ -332,7 +332,7 @@ export default function AdminFeedback() {
                         border: '1px solid color-mix(in srgb, var(--red) 50%, var(--border))',
                         background: 'none',
                         cursor: 'pointer',
-                        color: 'var(--red)',
+                        color: 'var(--red-text)',
                         fontSize: '15px',
                         fontWeight: 600,
                       }}
