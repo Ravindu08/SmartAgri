@@ -4,6 +4,21 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Fixed (audit phase 8, checks with real data)
+- Trader Requests: the pending status pill (2.48:1) and the red "Cancel request" link (3.65:1) were below the 4.5:1
+  contrast minimum, and so was the Delete button on an Admin Feedback card. New `--red-text` and `--amber-text`
+  colours (light and dark) fix all three. The page sweep missed them because its accounts have no data, so a new spec,
+  `journeys/populated-contrast.spec.js`, opens them with a pending request and a feedback card.
+- Admin Farms: the scrollable table could not be reached with the keyboard at phone width.
+- Selling units (bag, crate, quintal, ton, box, packet, bottle, unit) were English on Sinhala and Tamil pages. They now
+  use agreed words everywhere a unit is shown, in the unit list too; the stored value stays English.
+- Checked on a copy with data in real Chrome: every Land Owner, Trader, Admin and public page in English, Sinhala and
+  Tamil, both themes, at 390 to 1920 px (no sideways scroll, the Sinhala and Tamil fonts load); the order journey
+  between two roles; Lighthouse accessibility 100 on all eight pages. Load test, 100 visitors at once: listings
+  95th percentile 63 ms, but predictions 8.7 s with 14 dropped connections (one ML process; the Docker stack also
+  runs one, so a busy day needs more ML workers). Not covered: Edge, Firefox, phones, Windows scaling, a keyboard-only
+  walk, a screen reader.
+
 ### Changed (audit phase 7, cleanup)
 - The tracked `backend/.env.docker` is now `backend/.env.docker.example`: it holds placeholders only, but its name looked
   like a secrets file. `docker-compose.yml` reads it, then an optional untracked `backend/.env.docker`, so nothing else

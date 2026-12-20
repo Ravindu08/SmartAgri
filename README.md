@@ -4,7 +4,7 @@
 
 Full-stack web application for Sri Lankan agribusiness. Farmers get AI-driven crop recommendations and lifecycle guidance; land owners manage farms, crops, and cultivation sessions; traders access their own dashboard and marketplace; admins have full platform oversight.
 
-New in 3.0.0 (details in the [changelog](CHANGELOG.md)): [background jobs and alerts](#background-jobs-and-alerts), [live updates](#live-updates), [safer sign-in and privacy controls](#features) and [optional monitoring](#monitoring).
+New in 3.0.0 (details in the [changelog](CHANGELOG.md)): [background jobs and alerts](#background-jobs-and-alerts), [live updates](#live-updates), [safer sign-in and privacy controls](#features), [optional monitoring](#monitoring) and a security and reliability audit (hashed codes, sign-in lock, enforced Content-Security-Policy, backups, [what was checked](docs/audit.md)).
 
 **Live demo:** https://smartagri.centralindia.cloudapp.azure.com *(paused for now to save cloud credit, so it may not load; the server also still has the version before 3.0.0. The whole stack runs locally, see below)*
 
@@ -124,6 +124,8 @@ CI fails when coverage drops below 89% for `app` (the API) or 84% for `ml_servic
 Frontend unit tests: `npm test` in `frontend/`. Browser tests (journeys for every role, a sweep of every page in
 three languages and both themes, and a Lighthouse check): see `frontend/e2e/README.md`.
 
+In CI on 2026-12-20: 482 backend, 102 frontend and 346 browser tests, 930 in all.
+
 #### Lighthouse
 
 The last browser test runs Google Lighthouse on the home page, the marketplace and the land owner and admin
@@ -159,6 +161,9 @@ uv run locust -f loadtest/locustfile.py --headless -u 20 -r 5 -t 1m --host http:
 | `POST /predict/full` (new input each time) | 800 ms | 360 ms |
 | `GET /api/marketplace/listings` (50 listings) | 300 ms | 19 ms |
 | Failed requests | under 1% | 0% |
+
+With 100 visitors at once (2026-12-20, one ML process) listings stayed fast (95th percentile 63 ms) but predictions took
+8.7 s and 14 connections dropped, so a busy day needs more ML workers than the one the stack starts.
 
 The numbers are from a development laptop, not the 2-CPU server. The marketplace listing time also benefits from its
 test listings having no photos.
@@ -319,7 +324,8 @@ Single mode — **Full Analysis**: N, P, K, Temperature, Rainfall, pH, Humidity 
 - JWT authentication: a 15-minute access token in memory and a rotating refresh token in an httpOnly cookie. Open the app on `localhost`, not `127.0.0.1`, so the cookie is sent
 - Multi-role accounts with live role switching
 - Account suspension by admin
-- Passwords hashed with Argon2
+- Passwords hashed with Argon2; sign-up codes and reset tokens are stored hashed, five wrong code tries drop the code, and ten wrong passwords lock an account for 15 minutes
+- An enforced Content-Security-Policy and the other security headers, checked in CI by an OWASP ZAP baseline scan
 - "Download my data", and account deletion with a 7-day wait to change your mind
 - A privacy page in all three languages
 - Dark mode / light mode (persisted in localStorage)
