@@ -45,7 +45,7 @@ import '../styles/marketplace.css';
 import '../styles/marketplace-motion.css';
 import { useHelpTour } from '../components/tour/HelpProvider';
 import { formatDate, formatDayMonth } from '../utils/formatDate';
-import { personName, singularUnit } from '../utils/labels';
+import { personName, singularUnit, unitLabel } from '../utils/labels';
 import { useLiveEvents } from '../hooks/useLive';
 import { useConfirm } from '../components/ConfirmDialog';
 import { ORDER_EVENTS } from '../services/live';
@@ -397,11 +397,10 @@ function CreateListingForm({ listingType = 'crop', m }) {
               <Select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
-                options={
-                  listingType === 'crop'
-                    ? ['kg', 'ton', 'quintal', 'crate', 'bag']
-                    : ['kg', 'L', 'bag', 'bottle', 'box', 'packet', 'unit']
-                }
+                options={(listingType === 'crop'
+                  ? ['kg', 'ton', 'quintal', 'crate', 'bag']
+                  : ['kg', 'L', 'bag', 'bottle', 'box', 'packet', 'unit']
+                ).map((u) => ({ value: u, label: unitLabel(u, CUR_LANG) }))}
               />
             </Field>
             <Field label={m.pricePerUnit}>
@@ -460,7 +459,7 @@ function OrderDialog({ listing, currentUserId, m }) {
       return;
     }
     if (Number(qty) > listing.quantity) {
-      toast.error(mx().onlyAvail(listing.quantity, listing.unit));
+      toast.error(mx().onlyAvail(listing.quantity, unitLabel(listing.unit, CUR_LANG)));
       return;
     }
     setBusy(true);
@@ -498,11 +497,11 @@ function OrderDialog({ listing, currentUserId, m }) {
         open={open}
         onClose={() => setOpen(false)}
         title={btnLabel + ' — ' + listing.crop_name}
-        desc={`${m.listedBy(personName(listing.owner_name, CUR_LANG))} · Rs. ${Number(listing.price_per_unit).toLocaleString()}/${singularUnit(listing.unit)}`}
+        desc={`${m.listedBy(personName(listing.owner_name, CUR_LANG))} · Rs. ${Number(listing.price_per_unit).toLocaleString()}/${unitLabel(singularUnit(listing.unit), CUR_LANG)}`}
       >
         <div className="grid gap-3">
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={`${m.quantity} (${listing.unit})`}>
+            <Field label={`${m.quantity} (${unitLabel(listing.unit, CUR_LANG)})`}>
               <Input
                 type="number"
                 min="0.01"
@@ -511,11 +510,11 @@ function OrderDialog({ listing, currentUserId, m }) {
                 onChange={(e) => setQty(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                {listing.quantity} {listing.unit} {m.available}
+                {listing.quantity} {unitLabel(listing.unit, CUR_LANG)} {m.available}
               </p>
             </Field>
             <Field
-              label={`${m.pricePerUnit.replace(/ ?\/ ?[^(]*\(/, ' (')} / ${singularUnit(listing.unit)}`}
+              label={`${m.pricePerUnit.replace(/ ?\/ ?[^(]*\(/, ' (')} / ${unitLabel(singularUnit(listing.unit), CUR_LANG)}`}
             >
               <Input
                 type="number"
@@ -750,7 +749,7 @@ function ListingCard({
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground mb-3">
           <span className="flex items-center gap-1">
             <Package size={12} />
-            {listing.quantity} {listing.unit}
+            {listing.quantity} {unitLabel(listing.unit, CUR_LANG)}
           </span>
           {listing.location && (
             <span className="flex items-center gap-1">
@@ -765,7 +764,7 @@ function ListingCard({
         <div className="text-2xl font-bold text-primary mb-1">
           Rs. {Number(listing.price_per_unit).toLocaleString()}
           <span className="text-sm font-normal text-muted-foreground">
-            /{singularUnit(listing.unit)}
+            /{unitLabel(singularUnit(listing.unit), CUR_LANG)}
           </span>
         </div>
         <p className="text-xs text-muted-foreground mb-1">
@@ -1063,7 +1062,7 @@ function MyListingsGrid({ listingType, m }) {
             )}
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground mb-2">
               <span>
-                {l.quantity} {l.unit}
+                {l.quantity} {unitLabel(l.unit, CUR_LANG)}
               </span>
               {l.location && (
                 <span className="flex items-center gap-1">
@@ -1075,7 +1074,7 @@ function MyListingsGrid({ listingType, m }) {
             <div className="text-xl font-bold text-primary mb-1">
               Rs. {Number(l.price_per_unit).toLocaleString()}
               <span className="text-xs font-normal text-muted-foreground">
-                /{singularUnit(l.unit)}
+                /{unitLabel(singularUnit(l.unit), CUR_LANG)}
               </span>
             </div>
             <div className="mt-auto pt-2 flex justify-end gap-2">
@@ -1149,7 +1148,7 @@ function NegotiationDialog({ order, isSeller, currentUserId, m }) {
         open={open}
         onClose={() => setOpen(false)}
         title={canWrite ? m.negotiate : m.viewNotes}
-        desc={`${order.listing_name} · ${order.requested_quantity} ${order.unit ?? 'units'} @ Rs. ${Number(order.agreed_price ?? order.counter_offer_price ?? order.proposed_price ?? 0).toLocaleString()}`}
+        desc={`${order.listing_name} · ${order.requested_quantity} ${unitLabel(order.unit ?? 'units', CUR_LANG)} @ Rs. ${Number(order.agreed_price ?? order.counter_offer_price ?? order.proposed_price ?? 0).toLocaleString()}`}
       >
         <div className="grid gap-3">
           <div className="grid gap-2" style={{ maxHeight: '45vh', overflowY: 'auto' }}>
@@ -1445,8 +1444,9 @@ function OrderCard({ order, currentUserId, m, showHistory = false }) {
               </span>
             </div>
             <p className="text-sm text-muted-foreground mt-0.5">
-              {order.requested_quantity} {order.unit ?? 'units'} · Rs.{' '}
-              {Number(effectivePrice).toLocaleString()}/{singularUnit(order.unit)} ={' '}
+              {order.requested_quantity} {unitLabel(order.unit ?? 'units', CUR_LANG)} · Rs.{' '}
+              {Number(effectivePrice).toLocaleString()}/
+              {unitLabel(singularUnit(order.unit), CUR_LANG)} ={' '}
               <span className="font-medium text-foreground">Rs. {totalVal.toLocaleString()}</span>
             </p>
             {(order.status === 'Confirmed' ||

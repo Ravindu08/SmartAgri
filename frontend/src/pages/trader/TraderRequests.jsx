@@ -7,7 +7,7 @@ import { SkeletonRows } from '../../components/Skeleton';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { formatDate } from '../../utils/formatDate';
-import { personName, singularUnit } from '../../utils/labels';
+import { personName, singularUnit, unitLabel } from '../../utils/labels';
 import { useOrders } from '../../hooks/useOrders';
 
 const TRQ_TOUR_T = {
@@ -330,7 +330,7 @@ export default function TraderRequests() {
                       {t.qty}
                     </div>
                     <div style={{ fontWeight: 600, color: 'var(--text)' }}>
-                      {order.requested_quantity} {order.unit ?? 'kg'}
+                      {order.requested_quantity} {unitLabel(order.unit ?? 'kg', lang)}
                     </div>
                   </div>
                   {order.proposed_price && (
@@ -347,7 +347,8 @@ export default function TraderRequests() {
                         {t.offeredPrice}
                       </div>
                       <div style={{ fontWeight: 600, color: 'var(--text)' }}>
-                        Rs. {order.proposed_price}/{singularUnit(order.unit ?? 'kg')}
+                        Rs. {order.proposed_price}/
+                        {unitLabel(singularUnit(order.unit ?? 'kg'), lang)}
                       </div>
                     </div>
                   )}
@@ -365,7 +366,8 @@ export default function TraderRequests() {
                         {t.sellerOffer}
                       </div>
                       <div style={{ fontWeight: 700, color: 'var(--text)' }}>
-                        Rs. {order.counter_offer_price}/{singularUnit(order.unit ?? 'kg')}
+                        Rs. {order.counter_offer_price}/
+                        {unitLabel(singularUnit(order.unit ?? 'kg'), lang)}
                       </div>
                     </div>
                   )}

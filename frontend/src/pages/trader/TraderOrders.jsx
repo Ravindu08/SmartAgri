@@ -8,7 +8,7 @@ import { getAuthSession, request } from '../../services/api';
 import { celebrate } from '../../utils/celebrate';
 import { useHelpTour } from '../../components/tour/HelpProvider';
 import { formatDate } from '../../utils/formatDate';
-import { personName, singularUnit } from '../../utils/labels';
+import { personName, singularUnit, unitLabel } from '../../utils/labels';
 import { useOrders } from '../../hooks/useOrders';
 
 const TRO_TOUR_T = {
@@ -532,7 +532,7 @@ export default function TraderOrders() {
                         {t.qty}
                       </div>
                       <div style={{ fontWeight: 600, color: 'var(--text)' }}>
-                        {order.requested_quantity} {order.unit ?? 'kg'}
+                        {order.requested_quantity} {unitLabel(order.unit ?? 'kg', lang)}
                       </div>
                     </div>
                     {(order.agreed_price || order.proposed_price) && (
@@ -550,7 +550,7 @@ export default function TraderOrders() {
                         </div>
                         <div style={{ fontWeight: 600, color: 'var(--text)' }}>
                           Rs. {order.agreed_price || order.proposed_price}/
-                          {singularUnit(order.unit ?? 'kg')}
+                          {unitLabel(singularUnit(order.unit ?? 'kg'), lang)}
                         </div>
                       </div>
                     )}

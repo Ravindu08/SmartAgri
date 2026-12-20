@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { notificationTitle, notificationBody, activityText, singularUnit } from './labels';
+import {
+  notificationTitle,
+  notificationBody,
+  activityText,
+  singularUnit,
+  unitLabel,
+} from './labels';
 
 describe('labels for server text', () => {
   it('translates the titles the backend saves and keeps the item name', () => {
@@ -28,5 +34,20 @@ describe('labels for server text', () => {
   });
   it('makes a unit singular for prices', () => {
     expect(['packs', 'boxes', 'kg', 'L'].map(singularUnit)).toEqual(['pack', 'box', 'kg', 'L']);
+  });
+});
+
+describe('unitLabel', () => {
+  it('uses the agreed Sinhala and Tamil words, plural or not', () => {
+    expect(unitLabel('bags', 'si')).toBe('බෑගය');
+    expect(unitLabel('crate', 'ta')).toBe('பெட்டி');
+    expect(unitLabel('boxes', 'ta')).toBe('அட்டைப்பெட்டி');
+    expect(unitLabel('quintal', 'si')).toBe('ක්වින්ටලය');
+  });
+
+  it('leaves English, kg, L and unknown or empty units as they are', () => {
+    expect(unitLabel('bag', 'en')).toBe('bag');
+    expect(['kg', 'L', 'sack', ''].map((u) => unitLabel(u, 'si'))).toEqual(['kg', 'L', 'sack', '']);
+    expect(unitLabel(null, 'ta')).toBe('');
   });
 });

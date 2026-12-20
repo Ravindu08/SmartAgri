@@ -9,6 +9,7 @@ import {
   listingStatusLabel,
   categoryLabel,
   personName,
+  unitLabel,
 } from '../../utils/labels';
 import ErrorState from '../../components/ErrorState';
 import Toast from '../../components/Toast';
@@ -300,7 +301,7 @@ export default function AdminMarketplace() {
                     {categoryLabel(l.crop_type, lang)}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
-                    {l.quantity} {l.unit}
+                    {l.quantity} {unitLabel(l.unit, lang)}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>Rs {l.price_per_unit}</td>
                   <td style={{ padding: '11px 14px' }}>
@@ -405,7 +406,7 @@ export default function AdminMarketplace() {
                     {personName(o.seller_name, lang) || `#${o.seller_id}`}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
-                    {o.requested_quantity} {o.unit || ''}
+                    {o.requested_quantity} {unitLabel(o.unit, lang)}
                   </td>
                   <td style={{ padding: '11px 14px', fontSize: '15px' }}>
                     {o.agreed_price != null
