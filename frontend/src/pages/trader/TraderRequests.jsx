@@ -395,7 +395,7 @@ export default function TraderRequests() {
                     fontSize: '15px',
                     fontWeight: 600,
                     background: 'color-mix(in srgb, var(--amber) 15%, transparent)',
-                    color: 'var(--amber)',
+                    color: 'var(--amber-text)',
                     alignSelf: 'flex-start',
                     maxWidth: '100%',
                   }}
@@ -462,7 +462,7 @@ export default function TraderRequests() {
                       borderRadius: '8px',
                       border: '1px solid color-mix(in srgb, var(--red) 45%, var(--border))',
                       background: 'color-mix(in srgb, var(--red) 12%, transparent)',
-                      color: 'var(--red)',
+                      color: 'var(--red-text)',
                       fontWeight: 600,
                       fontSize: '14px',
                       cursor: cancelling === order.id ? 'wait' : 'pointer',

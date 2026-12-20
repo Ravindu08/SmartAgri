@@ -131,6 +131,7 @@ export default function AdminFarms() {
 
       <div
         className="fx-card"
+        tabIndex={0}
         style={{
           background: 'var(--card)',
           borderRadius: '14px',
