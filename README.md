@@ -8,7 +8,7 @@ New in 3.0.0 (details in the [changelog](CHANGELOG.md)): [background jobs and al
 
 **Live demo:** https://smartagri.centralindia.cloudapp.azure.com *(paused for now to save cloud credit, so it may not load; the server also still has the version before 3.0.0. The whole stack runs locally, see below)*
 
-**Demo video:** [watch the walkthrough on LinkedIn](https://lnkd.in/p/g42mwwTA) *(recorded before 3.0.0, so it shows the earlier look)*
+**Demo video:** [watch the walkthrough on LinkedIn](https://lnkd.in/p/gjkBFh8F)
 
 ---
 
