@@ -124,7 +124,7 @@ CI fails when coverage drops below 89% for `app` (the API) or 84% for `ml_servic
 Frontend unit tests: `npm test` in `frontend/`. Browser tests (journeys for every role, a sweep of every page in
 three languages and both themes, and a Lighthouse check): see `frontend/e2e/README.md`.
 
-In CI on 2026-12-20: 482 backend, 102 frontend and 346 browser tests, 930 in all.
+In CI on 2026-12-23: 526 backend, 106 frontend and 349 browser tests, 981 in all.
 
 #### Lighthouse
 

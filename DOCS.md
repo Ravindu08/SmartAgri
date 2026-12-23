@@ -435,6 +435,9 @@ GRAFANA_PROM_USER=...
 GRAFANA_API_KEY=...
 ```
 
+There is no live server now (the Azure VM has been removed), so the uptime check and Azure budget below apply only
+when the site is deployed again.
+
 - **Sentry:** create the two projects, switch on "Prevent storing of IP addresses" in each, and keep e-mail alerts for
   new issues. The browser posts its reports to `/api/error-report` on this site, which passes them on.
 - **Grafana:** import `monitoring/grafana-dashboard.json` and pick the Prometheus data source. Add an e-mail alert for
