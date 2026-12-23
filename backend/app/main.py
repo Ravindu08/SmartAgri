@@ -28,7 +28,7 @@ from app.core.cors import cors_origins
 from app.core.limiter import limiter
 from app.core.metrics import expose_metrics
 from app.core.observability import RequestLog, init_error_tracking, setup_logging
-from app.db.database import SessionLocal, ping
+from app.db.database import NulCharacterError, SessionLocal, ping
 from app.routers.admin import router as admin_router
 from app.routers.contact import router as contact_router
 from app.routers.crop import router as crop_router
@@ -126,6 +126,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=422,
         content={"detail": jsonable_encoder(_json_safe(exc.errors()))},
     )
+
+
+@app.exception_handler(NulCharacterError)
+async def nul_character_handler(request: Request, exc: NulCharacterError):
+    return JSONResponse(status_code=422, content={"detail": "Text cannot contain a NUL character"})
 
 
 app.add_middleware(SlowAPIMiddleware)

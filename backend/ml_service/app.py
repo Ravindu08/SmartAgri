@@ -29,6 +29,7 @@ from ml_service import config  # noqa: F401  loads .env before anything else
 from app.core.limiter import limiter
 from app.core.metrics import expose_metrics
 from app.core.observability import RequestLog
+from app.db.database import NulCharacterError
 from ml_service.auth import current_user_id  # noqa: F401  tests override it
 from ml_service.cache import _prediction_cache, cache_backend
 from ml_service.cultivation.routes import router as cultivation_router
@@ -100,6 +101,11 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
         status_code=422,
         content={"detail": jsonable_encoder(_json_safe(exc.errors()))},
     )
+
+
+@app.exception_handler(NulCharacterError)
+async def nul_character_handler(request: Request, exc: NulCharacterError):
+    return JSONResponse(status_code=422, content={"detail": "Text cannot contain a NUL character"})
 
 
 for _router in (predict_router, guidance_router, cultivation_router, weather_router):

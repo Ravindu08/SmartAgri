@@ -88,6 +88,11 @@ const ALERT_ICONS: Record<string, string> = {
   weather_blight: '🍂',
   weather_storm_danger: '⛈️',
   order_expiring: '⏳',
+  order_cancelled: '🚫',
+  order_expired: '⌛',
+  new_offer: '💰',
+  order_message: '💬',
+  listing_removed: '📦',
   trader_digest: '🧺',
 };
 export const alertIcon = (type: string) => ALERT_ICONS[type] || '🔔';
@@ -101,6 +106,23 @@ const NOTIFICATION_RULES: Rule[] = [
     { si: (x) => `නව මිලදී ගැනීමේ ඉල්ලීමක් — ${x}`, ta: (x) => `புதிய கொள்முதல் கோரிக்கை — ${x}` },
   ],
   [/^Counter-Offer — (.*)$/s, { si: (x) => `ප්‍රති-දීමනාවක් — ${x}`, ta: (x) => `எதிர் விலை — ${x}` }],
+  [
+    /^Order Cancelled — (.*)$/s,
+    { si: (x) => `ඇණවුම අවලංගු කළා — ${x}`, ta: (x) => `ஆர்டர் ரத்து செய்யப்பட்டது — ${x}` },
+  ],
+  [
+    /^Order Expired — (.*)$/s,
+    { si: (x) => `ඇණවුම කල් ඉකුත් විය — ${x}`, ta: (x) => `ஆர்டர் காலாவதியானது — ${x}` },
+  ],
+  [
+    /^New Offer — (.*)$/s,
+    { si: (x) => `නව මිල යෝජනාවක් — ${x}`, ta: (x) => `புதிய விலை முன்மொழிவு — ${x}` },
+  ],
+  [/^New Message — (.*)$/s, { si: (x) => `නව පණිවිඩයක් — ${x}`, ta: (x) => `புதிய செய்தி — ${x}` }],
+  [
+    /^Listing Removed — (.*)$/s,
+    { si: (x) => `ලැයිස්තුව ඉවත් කළා — ${x}`, ta: (x) => `பட்டியல் அகற்றப்பட்டது — ${x}` },
+  ],
   [
     /^Order Confirmed — (.*)$/s,
     { si: (x) => `ඇණවුම තහවුරු කළා — ${x}`, ta: (x) => `ஆர்டர் உறுதிப்படுத்தப்பட்டது — ${x}` },
@@ -234,15 +256,18 @@ const BODY_RULES: Rule[] = [
   [
     /^(.*) wants to buy ([\d.]+) (\S+)\.$/s,
     {
-      si: (who, qty, unit) => `${who} ${unit} ${qty}ක් මිලදී ගැනීමට කැමතියි.`,
-      ta: (who, qty, unit) => `${who} ${qty} ${unit} வாங்க விரும்புகிறார்.`,
+      si: (who, qty, unit) =>
+        `${personName(who, 'si')} ${qty} ${unitLabel(unit, 'si')} මිලදී ගැනීමට කැමතියි.`,
+      ta: (who, qty, unit) =>
+        `${personName(who, 'ta')} ${qty} ${unitLabel(unit, 'ta')} வாங்க விரும்புகிறார்.`,
     },
   ],
   [
     /^(.*) has paid for this order\. You can now mark it as delivered\.$/s,
     {
-      si: (who) => `${who} මෙම ඇණවුමට ගෙවා ඇත. දැන් එය භාර දුන් ලෙස සලකුණු කළ හැක.`,
-      ta: (who) => `${who} இந்த ஆர்டருக்குப் பணம் செலுத்தியுள்ளார். இப்போது வழங்கப்பட்டது எனக் குறிக்கலாம்.`,
+      si: (who) => `${personName(who, 'si')} මෙම ඇණවුමට ගෙවා ඇත. දැන් එය භාර දුන් ලෙස සලකුණු කළ හැක.`,
+      ta: (who) =>
+        `${personName(who, 'ta')} இந்த ஆர்டருக்குப் பணம் செலுத்தியுள்ளார். இப்போது வழங்கப்பட்டது எனக் குறிக்கலாம்.`,
     },
   ],
 ];
@@ -257,7 +282,14 @@ function translate(text: string, rules: Rule[], lang: Lang): string {
 }
 export const notificationTitle = (title: string, lang: Lang) =>
   translate(title, NOTIFICATION_RULES, lang);
-export const notificationBody = (body: string, lang: Lang) => translate(body, BODY_RULES, lang);
+// Notices saved earlier carry the stored decimals ("10.000 kg"), in English too.
+const plainQuantity = (body: string) =>
+  (body || '').replace(
+    /( wants to buy )(\d+\.\d+)( \S+\.)$/,
+    (_, before, qty, after) => `${before}${Number(qty)}${after}`,
+  );
+export const notificationBody = (body: string, lang: Lang) =>
+  translate(plainQuantity(body), BODY_RULES, lang);
 
 // ── Admin activity log ───────────────────────────────────────────────────────
 // [action]: pattern for the saved details, then a sentence in each language.
@@ -506,6 +538,12 @@ const ABOUT_WORDS: Record<string, { si: string; ta: string }> = {
 };
 export const aboutWord = (text: string, lang: Lang) =>
   (ABOUT_WORDS[text] as Partial<Record<string, string>> | undefined)?.[String(lang)] || text;
+
+/** A chat message; one erased with its sender's account is stored as "Message removed". */
+export function messageText(text: string, lang: string): string {
+  if (text !== 'Message removed') return text;
+  return lang === 'si' ? 'පණිවිඩය ඉවත් කර ඇත' : lang === 'ta' ? 'செய்தி அகற்றப்பட்டது' : text;
+}
 
 /** A person's name; an emptied account is stored as "Deleted user". */
 export function personName(name: string | null | undefined, lang: string): string {

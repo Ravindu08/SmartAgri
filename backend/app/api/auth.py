@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -12,7 +12,7 @@ from app.core.deps import (
     get_db,
     require_csrf,
 )
-from app.core.limiter import limiter, scaled
+from app.core.limiter import limiter, scaled, user_or_ip
 from app.core.security import (
     hash_password,
     hash_secret,
@@ -88,7 +88,8 @@ def register_user(
     existing_user = get_user_by_email(db, payload.email)
     if existing_user is not None:
         # Allow adding a new role to an existing verified account
-        if not verify_password(payload.password, existing_user.hashed_password):
+        # The same door as sign-in, so wrong passwords count towards the lock here too.
+        if authenticate_user(db, payload.email, payload.password) is None:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Email is already registered",
@@ -280,7 +281,7 @@ class ForgotPasswordRequest(BaseModel):
 
 class ResetPasswordRequest(BaseModel):
     token: str
-    new_password: str
+    new_password: str = Field(max_length=255)
 
 
 @router.post("/forgot-password")
@@ -499,7 +500,10 @@ class PasswordChangeResponse(UserRead):
 
 
 @router.put("/me/password", response_model=PasswordChangeResponse)
+# A borrowed session must not be able to guess the current password at full speed.
+@limiter.limit(scaled("5/minute"), key_func=user_or_ip)
 def change_password(
+    request: Request,
     response: Response,
     payload: PasswordChange,
     current_user: User = Depends(get_current_user),
@@ -516,6 +520,9 @@ def change_password(
         )
     current_user.hashed_password = hash_password(payload.new_password)
     cancel_email_change(current_user)
+    # A reset link asked for before this change must stop working.
+    current_user.reset_token = None
+    current_user.reset_token_expires = None
     # Signs out every other device. This one gets a fresh pair in the response
     # so it stays logged in.
     current_user.token_version += 1

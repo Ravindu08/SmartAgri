@@ -21,6 +21,7 @@ try:
     from sqlalchemy import select as _select
     from sqlalchemy.orm import Session as _OrmSession
 
+    from app.db.database import NulCharacterError
     from app.db.database import SessionLocal as _SessionLocal
     from app.models.cultivation import CultivationSession as _CultivationSession
     from app.models.cultivation import CultivationTask as _CultivationTask
@@ -136,7 +137,7 @@ def start_cultivation(req: StartCultivationRequest, uid: str = Depends(current_u
                 return _session_to_dict(session_obj)
             finally:
                 db.close()
-        except HTTPException:
+        except (HTTPException, NulCharacterError):
             raise
         except Exception as exc:
             # Not the memory fallback: a session kept there is lost, and the

@@ -7,6 +7,9 @@ open order, so the other side never loses a running transaction.
 Finished orders stay readable for the other side: an account with orders is not
 removed but emptied and renamed to DELETED_NAME, and its listings that have
 orders are kept as archived shells. An account without orders is removed.
+The text the person typed on those orders (notes, messages, review comments) is
+erased; items, quantities, prices, dates and star scores stay. Feedback the person
+sent to the admins is deleted, with the replies to it.
 """
 
 import logging
@@ -21,9 +24,15 @@ from app.models.activity import Feedback, UserActivity
 from app.models.alert import AlertLog
 from app.models.cultivation import CultivationSession, CultivationTask
 from app.models.farm import Farm
-from app.models.marketplace import MarketplaceListing, MarketplaceListingStatus, MarketplaceOrder
+from app.models.marketplace import (
+    MarketplaceListing,
+    MarketplaceListingStatus,
+    MarketplaceNegotiationMessage,
+    MarketplaceOrder,
+)
 from app.models.marketplace import MarketplaceOrderStatus as OrderStatus
 from app.models.notification import Notification
+from app.models.rating import Rating
 from app.models.refresh_token import RefreshToken
 from app.models.user import DELETION_GRACE_DAYS, User, UserRole
 from app.utils import image_storage
@@ -31,6 +40,10 @@ from app.utils import image_storage
 logger = logging.getLogger(__name__)
 
 DELETED_NAME = "Deleted user"
+# Stored in place of a chat message; the screen translates it (utils/labels.ts).
+REMOVED_MESSAGE = "Message removed"
+# A bell item is saved in the same request as the thing it reports.
+_SAME_REQUEST = timedelta(seconds=5)
 OPEN_ORDER_STATUSES = (OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.DELIVERED)
 
 
@@ -160,13 +173,74 @@ def delete_account_now(
             entry.user_id = None
         if entry.actor_id == user_id:
             entry.actor_id = None
-    db.execute(update(Feedback).where(Feedback.user_id == user_id).values(user_id=None))
+    db.execute(delete(Feedback).where(Feedback.user_id == user_id))
 
     if db.execute(select(MarketplaceOrder.id).where(_orders_of(user_id)).limit(1)).first():
+        _erase_typed_text(db, user_id)
         _anonymise(user)
     else:
         db.delete(user)
     return [path for path in photos if path]
+
+
+def _bell_for(db: Session, user_id: int, kind: str, when: datetime) -> Notification | None:
+    """The first bell of this kind saved at or just after `when`. Only that one: another
+    person's order, placed seconds later, has a bell of the same kind."""
+    return db.execute(
+        select(Notification)
+        .where(
+            Notification.user_id == user_id,
+            Notification.type == kind,
+            Notification.created_at.between(when, when + _SAME_REQUEST),
+        )
+        .order_by(Notification.created_at, Notification.id)
+        .limit(1)
+    ).scalar_one_or_none()
+
+
+def _erase_typed_text(db: Session, user_id: int) -> None:
+    """Blank what this person typed on the orders that stay, and take their name and
+    words out of the other side's bell. Bells are found by time, not by name: the
+    person may have renamed themselves since."""
+    for order in db.execute(select(MarketplaceOrder).where(_orders_of(user_id))).scalars():
+        if order.seller_id == user_id:
+            order.seller_note = None
+        if order.buyer_id != user_id:
+            continue
+        order.buyer_note = None
+        for kind, marker, when in (
+            ("order_created", " wants to buy ", order.created_at),
+            ("payment_received", " has paid for this order.", order.paid_at),
+        ):
+            bell = _bell_for(db, order.seller_id, kind, when) if when else None
+            if bell is None:
+                continue
+            _, found, rest = (bell.body or "").rpartition(marker)
+            if found:
+                bell.body = DELETED_NAME + found + rest
+
+    for rating in db.execute(select(Rating).where(Rating.rater_id == user_id)).scalars():
+        if rating.comment:
+            # The bell holds a copy of the comment, saved in the same request.
+            db.execute(
+                update(Notification)
+                .where(
+                    Notification.user_id == rating.ratee_id,
+                    Notification.type == "rating_received",
+                    Notification.body == rating.comment,
+                    Notification.created_at.between(
+                        rating.created_at - _SAME_REQUEST, rating.created_at + _SAME_REQUEST
+                    ),
+                )
+                .values(body="")
+            )
+        rating.comment = None
+
+    db.execute(
+        update(MarketplaceNegotiationMessage)
+        .where(MarketplaceNegotiationMessage.sender_id == user_id)
+        .values(message=REMOVED_MESSAGE)
+    )
 
 
 def _anonymise(user: User) -> None:

@@ -21,6 +21,7 @@ from app.models.user import User, UserRole
 from app.services.email import send_alert_email
 from app.services.marketplace_service import (
     PENDING_ORDER_MAX_AGE_DAYS,
+    order_last_activity,
     orders_link,
     visible_listings,
 )
@@ -236,21 +237,18 @@ def send_storm_alerts(db: Session, today: date | None = None) -> int:
 
 def warn_expiring_orders(db: Session, now: datetime | None = None) -> int:
     """Tell whoever has to answer a Pending order that it is cancelled within a day."""
+    last = order_last_activity()
     now = now or datetime.now(timezone.utc)
     oldest = now - timedelta(days=PENDING_ORDER_MAX_AGE_DAYS)
-    orders = (
-        db.execute(
-            select(MarketplaceOrder).where(
-                MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
-                MarketplaceOrder.created_at >= oldest,
-                MarketplaceOrder.created_at < oldest + timedelta(days=1),
-            )
+    rows = db.execute(
+        select(MarketplaceOrder, last).where(
+            MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
+            last >= oldest,
+            last < oldest + timedelta(days=1),
         )
-        .scalars()
-        .all()
-    )
+    ).all()
     sent = 0
-    for order in orders:
+    for order, active_at in rows:
         # After a counter-offer the order waits for the buyer, otherwise for the seller.
         user_id = order.buyer_id if order.counter_offer_price is not None else order.seller_id
         user = db.execute(select(User).where(User.id == user_id, *_active())).scalar_one_or_none()
@@ -259,7 +257,8 @@ def warn_expiring_orders(db: Session, now: datetime | None = None) -> int:
         item = order.listing_name
         link = orders_link(order, user.id)
         event = Event(
-            key=f"expiring:{order.id}",
+            # A new message starts a new week, which may need its own warning.
+            key=f"expiring:{order.id}:{active_at.date().isoformat()}",
             day=now.astimezone(SRI_LANKA).date(),
             bell=Bell(
                 "order_expiring",

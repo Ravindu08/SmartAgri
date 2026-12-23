@@ -2,6 +2,7 @@ import csv
 import io
 import logging
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from typing import Optional
 from uuid import UUID
 
@@ -25,6 +26,7 @@ from app.services.auth import (
 )
 from app.services.email import send_feedback_reply_email, send_verification_email
 from app.services.email_queue import queue_email
+from app.services.marketplace_service import cancel_pending_orders_of
 from app.services.notification_service import create_notification
 
 logger = logging.getLogger(__name__)
@@ -164,6 +166,7 @@ def list_users(
 def admin_patch_user(
     user_id: int,
     payload: AdminUserPatch,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     admin: User = Depends(require_admin),
 ) -> UserRead:
@@ -185,6 +188,9 @@ def admin_patch_user(
         changes.append("suspended" if payload.is_suspended else "unsuspended")
 
     db.commit()
+    # After the commit, so an order placed from now on already sees the suspension.
+    if payload.is_suspended:
+        cancel_pending_orders_of(db, user.id, partial(queue_email, background_tasks))
     db.refresh(user)
     log_activity(
         db,
@@ -278,8 +284,17 @@ def admin_archive_listing(
     listing = db.get(MarketplaceListing, uid)
     if not listing:
         raise HTTPException(status_code=404, detail="Listing not found")
+    tell_owner = not listing.archived_by_admin and listing.owner.deleted_at is None
     listing.status = MarketplaceListingStatus.ARCHIVED
     listing.archived_by_admin = True
+    if tell_owner:
+        create_notification(
+            db,
+            user_id=listing.owner_id,
+            type="listing_removed",
+            title=f"Listing Removed — {listing.crop_name}",
+            link="/marketplace?tab=listings",
+        )
     db.commit()
     log_activity(
         db,

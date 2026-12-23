@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Literal, Optional
 from uuid import UUID
 
@@ -43,7 +44,7 @@ from app.services.marketplace_service import (
 )
 from app.services.notification_service import create_notification
 from app.utils.image_storage import ImageTooLargeError, InvalidImageError
-from app.utils.numbers import to_money
+from app.utils.numbers import plain_number, to_money
 
 router = APIRouter(prefix="/api/marketplace", tags=["marketplace"])
 
@@ -177,7 +178,7 @@ def delete_listing_endpoint(
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
-    listing = get_listing_for_owner(db, listing_id, current_user.id)
+    listing = get_listing_for_owner(db, listing_id, current_user.id, lock=True)
     if listing is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Listing not found")
     # Orders (and their payments) cascade-delete with the listing, which would
@@ -219,7 +220,7 @@ def create_order_endpoint(
         user_id=order.seller_id,
         type="order_created",
         title=f"New purchase request — {order.listing_name}",
-        body=f"{order.buyer_name} wants to buy {order.requested_quantity:g} {order.unit}.",
+        body=f"{order.buyer_name} wants to buy {plain_number(order.requested_quantity)} {order.unit}.",
         link="/marketplace?tab=incoming",
     )
     db.commit()
@@ -253,10 +254,12 @@ def _attach_rated(db: Session, orders: list) -> list:
 
 @router.get("/orders", response_model=list[MarketplaceOrderRead])
 def read_orders(
+    background_tasks: BackgroundTasks,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[MarketplaceOrderRead]:
-    return _attach_rated(db, list_orders_for_user(db, current_user.id))
+    send = partial(queue_email, background_tasks)
+    return _attach_rated(db, list_orders_for_user(db, current_user.id, send))
 
 
 @router.put("/orders/{order_id}/status", response_model=MarketplaceOrderRead)
@@ -301,6 +304,13 @@ def update_order_status_endpoint(
     elif payload.status in seller_only and order.seller_id != current_user.id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN, detail="Only the seller can perform this action"
+        )
+    if payload.status == MarketplaceOrderStatus.CONFIRMED and (
+        order.buyer.is_suspended or order.seller.is_suspended
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This order cannot be confirmed because an account on it is suspended",
         )
     if payload.status == MarketplaceOrderStatus.COMPLETED and order.buyer_id != current_user.id:
         raise HTTPException(
@@ -347,6 +357,14 @@ def update_order_status_endpoint(
             updated.seller.email if updated.seller else None,
         ),
     }
+    # Either side can cancel, so the other one is told.
+    other = updated.seller if current_user.id == updated.buyer_id else updated.buyer
+    event_map[MarketplaceOrderStatus.CANCELLED] = (
+        "order_cancelled",
+        other.id,
+        other.full_name,
+        other.email,
+    )
     if new_status in event_map:
         event_key, notify_user_id, notify_name, notify_email = event_map[new_status]
         email_event = event_key
@@ -405,30 +423,40 @@ def add_negotiation_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    # The order now waits for the buyer, so tell them there is a price to answer.
-    if payload.proposed_price is not None and current_user.id == updated.seller_id:
+    # Tell the other side. A new price also goes by e-mail; a plain note only rings the
+    # bell, so a chat does not fill an inbox. The text typed is not copied into either.
+    from_seller = current_user.id == updated.seller_id
+    recipient = updated.buyer if from_seller else updated.seller
+    link = orders_link(updated, recipient.id)
+    if from_seller and updated.status == MarketplaceOrderStatus.PENDING:
         link = (
             "/trader/requests" if updated.listing_type == "crop" else "/marketplace?tab=purchases"
         )
-        create_notification(
-            db,
-            user_id=updated.buyer_id,
-            type="counter_offer",
-            title=f"Counter-Offer — {updated.listing_name}",
-            link=link,
+    if payload.proposed_price is None:
+        event, label = "order_message", "New Message"
+    elif from_seller:
+        event, label = "counter_offer", "Counter-Offer"
+    else:
+        event, label = "new_offer", "New Offer"
+    create_notification(
+        db,
+        user_id=recipient.id,
+        type=event,
+        title=f"{label} — {updated.listing_name}",
+        link=link,
+    )
+    db.commit()
+    if payload.proposed_price is not None:
+        queue_email(
+            background_tasks,
+            send_order_event_email,
+            recipient.email,
+            recipient.full_name,
+            event,
+            updated.listing_name,
+            link,
+            recipient.language,
         )
-        db.commit()
-        if updated.buyer:
-            queue_email(
-                background_tasks,
-                send_order_event_email,
-                updated.buyer.email,
-                updated.buyer_name,
-                "counter_offer",
-                updated.listing_name,
-                link,
-                updated.buyer.language,
-            )
     return updated
 
 
@@ -450,7 +478,9 @@ def list_negotiation_endpoint(
 
 @router.get("/history", response_model=list[MarketplaceOrderRead])
 def read_history(
+    background_tasks: BackgroundTasks,
     current_user=Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> list[MarketplaceOrderRead]:
-    return _attach_rated(db, list_orders_for_user(db, current_user.id))
+    send = partial(queue_email, background_tasks)
+    return _attach_rated(db, list_orders_for_user(db, current_user.id, send))

@@ -154,6 +154,9 @@ _ORDER_EVENTS = (
     "order_completed",
     "counter_accepted",
     "counter_offer",
+    "new_offer",
+    "order_cancelled",
+    "order_expired",
     "payment_received",
 )
 

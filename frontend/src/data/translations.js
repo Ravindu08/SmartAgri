@@ -1392,7 +1392,7 @@ export const LAND_T = {
     settingsToastTypeDelete: 'Type "delete" to confirm.',
     settingsDeleteModalTitle: '⚠️ Delete Account',
     settingsDeleteModalDesc:
-      'In 7 days your account, farms, crops, cultivation data and listings will be deleted. Finished orders stay visible to the other person as "Deleted user". All your orders must be completed or cancelled first.',
+      'In 7 days your account, farms, crops, cultivation data, listings and the feedback you sent will be deleted. Finished orders stay visible to the other person as "Deleted user", without the notes, messages and review comments you wrote. All your orders must be completed or cancelled first.',
     settingsDeleteModalTypePh: 'Type delete to confirm',
     settingsCancel: 'Cancel',
     settingsDeletingDots: 'Deleting…',
@@ -1693,7 +1693,7 @@ export const LAND_T = {
     settingsToastTypeDelete: '"delete" ලෙස ටයිප් කරන්න.',
     settingsDeleteModalTitle: '⚠️ ගිණුම මකන්න',
     settingsDeleteModalDesc:
-      'දින 7කින් ඔබේ ගිණුම, ගොවිපළ, බෝග, වගා දත්ත සහ ලැයිස්තු මකනු ලැබේ. අවසන් වූ ඇණවුම් අනෙක් පාර්ශවයට "මකා දැමූ පරිශීලකයා" ලෙස පෙනේ. පළමුව ඔබේ සියලු ඇණවුම් සම්පූර්ණ හෝ අවලංගු කළ යුතුය.',
+      'දින 7කින් ඔබේ ගිණුම, ගොවිපළ, බෝග, වගා දත්ත, ලැයිස්තු සහ ඔබ එවූ ප්‍රතිචාර මකනු ලැබේ. අවසන් වූ ඇණවුම් අනෙක් පාර්ශවයට "මකා දැමූ පරිශීලකයා" ලෙස පෙනේ; ඔබ ලියූ සටහන්, පණිවිඩ සහ ඇගයීම් අදහස් ඒවායේ නොමැත. පළමුව ඔබේ සියලු ඇණවුම් සම්පූර්ණ හෝ අවලංගු කළ යුතුය.',
     settingsDeleteModalTypePh: 'delete ලෙස ටයිප් කරන්න',
     settingsCancel: 'අවලංගු කරන්න',
     settingsDeletingDots: 'මකා දමමින්…',
@@ -1998,7 +1998,7 @@ export const LAND_T = {
     settingsToastTypeDelete: '"delete" என டைப் செய்யவும்.',
     settingsDeleteModalTitle: '⚠️ கணக்கை நீக்கவும்',
     settingsDeleteModalDesc:
-      '7 நாட்களில் உங்கள் கணக்கு, பண்ணைகள், பயிர்கள், சாகுபடித் தரவு மற்றும் பட்டியல்கள் நீக்கப்படும். முடிந்த ஆர்டர்கள் மறுபக்கத்தினருக்கு "நீக்கப்பட்ட பயனர்" எனத் தெரியும். முதலில் உங்கள் எல்லா ஆர்டர்களும் முடிக்கப்பட வேண்டும் அல்லது ரத்து செய்யப்பட வேண்டும்.',
+      '7 நாட்களில் உங்கள் கணக்கு, பண்ணைகள், பயிர்கள், சாகுபடித் தரவு, பட்டியல்கள் மற்றும் நீங்கள் அனுப்பிய கருத்துகள் நீக்கப்படும். முடிந்த ஆர்டர்கள் மறுபக்கத்தினருக்கு "நீக்கப்பட்ட பயனர்" எனத் தெரியும்; நீங்கள் எழுதிய குறிப்புகள், செய்திகள் மற்றும் மதிப்பீட்டுக் கருத்துகள் அவற்றில் இருக்காது. முதலில் உங்கள் எல்லா ஆர்டர்களும் முடிக்கப்பட வேண்டும் அல்லது ரத்து செய்யப்பட வேண்டும்.',
     settingsDeleteModalTypePh: 'delete என டைப் செய்யவும்',
     settingsCancel: 'ரத்து செய்யவும்',
     settingsDeletingDots: 'நீக்குகிறோம்…',

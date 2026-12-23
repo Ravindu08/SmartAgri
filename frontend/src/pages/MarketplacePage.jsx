@@ -45,7 +45,7 @@ import '../styles/marketplace.css';
 import '../styles/marketplace-motion.css';
 import { useHelpTour } from '../components/tour/HelpProvider';
 import { formatDate, formatDayMonth } from '../utils/formatDate';
-import { personName, singularUnit, unitLabel } from '../utils/labels';
+import { messageText, personName, singularUnit, unitLabel } from '../utils/labels';
 import { useLiveEvents } from '../hooks/useLive';
 import { useConfirm } from '../components/ConfirmDialog';
 import { ORDER_EVENTS } from '../services/live';
@@ -1173,10 +1173,10 @@ function NegotiationDialog({ order, isSeller, currentUserId, m }) {
                     </p>
                     <p className="text-xs text-muted-foreground">{relativeTime(msg.created_at)}</p>
                   </div>
-                  <p className="text-sm mt-1">{msg.message}</p>
+                  <p className="text-sm mt-1">{messageText(msg.message, CUR_LANG)}</p>
                   {msg.proposed_price && (
                     <p className="text-xs mt-1 text-primary font-medium">
-                      Offer: Rs. {Number(msg.proposed_price).toLocaleString()}
+                      {mx().offerLine(Number(msg.proposed_price).toLocaleString())}
                     </p>
                   )}
                 </div>
@@ -1732,7 +1732,7 @@ export default function MarketplacePage() {
   }
 
   // Links can open a tab directly: ?tab=incoming (orders on my listings),
-  // ?tab=purchases (orders I placed) or ?tab=history.
+  // ?tab=purchases (orders I placed), ?tab=listings (what I sell) or ?tab=history.
   const [searchParams] = useSearchParams();
   const linkedTab = searchParams.get('tab');
   const [ownerTab, setOwnerTab] = useState(
@@ -1742,7 +1742,12 @@ export default function MarketplacePage() {
   );
   const [traderTab, setTraderTab] = useState(
     () =>
-      ({ incoming: 'incoming', purchases: 'orders', history: 'history' })[linkedTab] || 'browse',
+      ({
+        incoming: 'incoming',
+        purchases: 'orders',
+        history: 'history',
+        listings: 'my-products',
+      })[linkedTab] || 'browse',
   );
   useEffect(() => {
     if (linkedTab === 'incoming') {
@@ -1752,6 +1757,10 @@ export default function MarketplacePage() {
     if (linkedTab === 'purchases') {
       setOwnerTab('purchases');
       setTraderTab('orders');
+    }
+    if (linkedTab === 'listings') {
+      setOwnerTab('my-listings');
+      setTraderTab('my-products');
     }
     if (linkedTab === 'history') {
       setOwnerTab('history');

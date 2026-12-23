@@ -127,6 +127,11 @@ BACKUP_DIR=~/backups COMPOSE_CMD="sudo docker compose" python3 scripts/backup_db
 git rev-parse HEAD                                  # note the commit now running
 # 2. Update.
 git pull --ff-only && sudo docker compose up -d --build
+# Once, only if the volumes were made while the containers ran as root (before this user
+# was added): give them to the app, or uploads fail and the scheduler cannot start.
+sudo docker compose run --rm --no-deps --user root backend chown -R app:app /app/uploads
+sudo docker compose run --rm --no-deps --user root beat chown -R app:app /beat
+sudo docker compose restart backend ml worker beat
 # 3. Look at the new feature, then:  curl -s http://localhost/health/jobs   (503 is normal for the first hour)
 ```
 

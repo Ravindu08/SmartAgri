@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Optional
@@ -23,8 +24,11 @@ from app.schemas.marketplace import (
     MarketplaceOrderCreate,
     MarketplaceOrderStatusUpdate,
 )
+from app.services.email import send_order_event_email
+from app.services.email_queue import dispatch_email
+from app.services.notification_service import create_notification
 from app.utils.image_storage import store_image as _store_image
-from app.utils.numbers import to_money, to_quantity
+from app.utils.numbers import plain_number, to_money, to_quantity
 
 
 def create_listing(
@@ -82,13 +86,15 @@ def get_visible_listing(
 
 
 def get_listing_for_owner(
-    db: Session, listing_id: UUID, owner_id: int
+    db: Session, listing_id: UUID, owner_id: int, *, lock: bool = False
 ) -> MarketplaceListing | None:
-    return db.execute(
-        select(MarketplaceListing).where(
-            MarketplaceListing.id == listing_id, MarketplaceListing.owner_id == owner_id
-        )
-    ).scalar_one_or_none()
+    q = select(MarketplaceListing).where(
+        MarketplaceListing.id == listing_id, MarketplaceListing.owner_id == owner_id
+    )
+    if lock:
+        # The lock create_order takes, so no order can arrive while a delete is decided.
+        q = q.with_for_update(of=MarketplaceListing)
+    return db.execute(q).scalar_one_or_none()
 
 
 def visible_listings():
@@ -236,14 +242,18 @@ def create_order(db: Session, order_in: MarketplaceOrderCreate, buyer_id: int) -
         ).scalars()
     }
     buyer, seller = parties.get(buyer_id), parties.get(listing.owner_id)
-    if seller is None or seller.deletion_requested_at or seller.deleted_at:
+    # Read again under the lock: a suspension may have landed since the checks above.
+    if buyer is not None and buyer.is_suspended:
+        raise ValueError("Your account is suspended")
+    if seller is None or seller.is_suspended or seller.deletion_requested_at or seller.deleted_at:
         raise ValueError("Listing is not available")
     if buyer is None or buyer.deletion_requested_at or buyer.deleted_at:
         raise ValueError("You cannot order while your account is set to be deleted")
     wanted = to_quantity(order_in.requested_quantity)
     if wanted > listing.quantity:
         raise ValueError(
-            f"Requested quantity exceeds available stock ({listing.quantity} {listing.unit} left)"
+            "Requested quantity exceeds available stock "
+            f"({plain_number(listing.quantity)} {listing.unit} left)"
         )
 
     offer = to_money(order_in.proposed_price) if order_in.proposed_price else None
@@ -298,7 +308,8 @@ def restore_order_stock(db: Session, order: MarketplaceOrder) -> None:
     """Give an order's quantity back to its listing.
 
     Only a listing that was marked Sold because stock ran out goes back on
-    sale. One the seller or an admin archived stays archived.
+    sale: it is Sold with nothing left. One the seller marked Sold while stock
+    remained stays Sold, and one the seller or an admin archived stays archived.
     """
     listing = order.listing
     if listing is None:
@@ -307,8 +318,9 @@ def restore_order_stock(db: Session, order: MarketplaceOrder) -> None:
     # the listing was loaded. The flush keeps changes this transaction has made.
     db.flush()
     db.refresh(listing, with_for_update={"of": MarketplaceListing})
+    ran_out = listing.status == MarketplaceListingStatus.SOLD and listing.quantity <= 0
     listing.quantity += order.requested_quantity
-    if listing.status == MarketplaceListingStatus.SOLD:
+    if ran_out:
         listing.status = MarketplaceListingStatus.ACTIVE
     db.add(listing)
 
@@ -316,43 +328,117 @@ def restore_order_stock(db: Session, order: MarketplaceOrder) -> None:
 PENDING_ORDER_MAX_AGE_DAYS = 7
 
 
-def expire_stale_pending_orders(db: Session) -> int:
-    """Cancel Pending orders nobody has touched for a week, and free their stock.
+def order_last_activity():
+    """SQL for when an order was last talked about: its newest message, else its creation."""
+    newest = (
+        select(func.max(MarketplaceNegotiationMessage.created_at))
+        .where(MarketplaceNegotiationMessage.order_id == MarketplaceOrder.id)
+        .correlate(MarketplaceOrder)
+        .scalar_subquery()
+    )
+    return func.coalesce(newest, MarketplaceOrder.created_at)
+
+
+def _announce_and_commit(
+    db: Session,
+    order: MarketplaceOrder,
+    users: list[User],
+    event: str,
+    label: str,
+    send: Callable,
+) -> None:
+    """Save the bell items with the change in hand, commit, then send the e-mails."""
+    mails = []
+    for user in users:
+        link = orders_link(order, user.id)
+        create_notification(
+            db,
+            user_id=user.id,
+            type=event,
+            title=f"{label} — {order.listing_name}",
+            link=link,
+        )
+        mails.append((user.email, user.full_name, event, order.listing_name, link, user.language))
+    db.commit()
+    for mail in mails:
+        send(send_order_event_email, *mail)
+
+
+def expire_stale_pending_orders(db: Session, send: Callable = dispatch_email) -> int:
+    """Cancel Pending orders with no activity for a week, free their stock and tell both sides.
 
     Runs hourly in the worker (app/tasks/orders.py) and, for servers without one,
     whenever a user lists their orders. Each order is locked and checked again
     before it is cancelled, so two runs at once cannot restore stock twice, and
-    an order the seller is confirming right now is left alone. Returns how many
-    were cancelled.
+    an order the seller is confirming right now is left alone. `send` takes an
+    e-mail function and its arguments; a web request passes one that sends after
+    the response. Returns how many were cancelled.
     """
     cutoff = datetime.now(timezone.utc) - timedelta(days=PENDING_ORDER_MAX_AGE_DAYS)
-    stale = (
-        MarketplaceOrder.status == MarketplaceOrderStatus.PENDING,
-        MarketplaceOrder.created_at < cutoff,
-    )
-    stale_ids = db.execute(select(MarketplaceOrder.id).where(*stale)).scalars().all()
+    pending = MarketplaceOrder.status == MarketplaceOrderStatus.PENDING
+    quiet = order_last_activity() < cutoff
+    stale_ids = db.execute(select(MarketplaceOrder.id).where(pending, quiet)).scalars().all()
     expired = 0
     for order_id in stale_ids:
         order = db.execute(
             select(MarketplaceOrder)
-            .where(MarketplaceOrder.id == order_id, *stale)
+            .where(MarketplaceOrder.id == order_id, pending)
             .with_for_update(of=MarketplaceOrder, skip_locked=True)
             .execution_options(populate_existing=True)
         ).scalar_one_or_none()
         if order is None:  # someone else is changing it, or already has
             continue
+        # A new statement once the row is locked, so a message just sent is seen.
+        if not db.execute(
+            select(MarketplaceOrder.id).where(MarketplaceOrder.id == order_id, quiet)
+        ).first():
+            db.commit()
+            continue
         order.status = MarketplaceOrderStatus.CANCELLED
         order.seller_note = (
             (order.seller_note + " ") if order.seller_note else ""
-        ) + f"[Auto-cancelled: no response within {PENDING_ORDER_MAX_AGE_DAYS} days]"
+        ) + f"[Auto-cancelled: no activity for {PENDING_ORDER_MAX_AGE_DAYS} days]"
         restore_order_stock(db, order)
-        db.commit()  # one order at a time: short locks, and one failure stops only itself
+        # One order at a time: short locks, and one failure stops only itself.
+        _announce_and_commit(
+            db, order, [order.buyer, order.seller], "order_expired", "Order Expired", send
+        )
         expired += 1
     return expired
 
 
-def list_orders_for_user(db: Session, user_id: int) -> list[MarketplaceOrder]:
-    expire_stale_pending_orders(db)
+def cancel_pending_orders_of(db: Session, user_id: int, send: Callable = dispatch_email) -> int:
+    """For a suspended account: cancel its Pending orders, as buyer or seller, so no
+    stock stays held for them, and tell the other side. Call after the suspension is
+    committed: create_order then refuses this account, and no user row is held while
+    a listing is locked, so the two cannot deadlock. One order per transaction."""
+    mine = ((MarketplaceOrder.buyer_id == user_id) | (MarketplaceOrder.seller_id == user_id)) & (
+        MarketplaceOrder.status == MarketplaceOrderStatus.PENDING
+    )
+    ids = db.execute(select(MarketplaceOrder.id).where(mine)).scalars().all()
+    cancelled = 0
+    for order_id in ids:
+        order = db.execute(
+            select(MarketplaceOrder)
+            .where(MarketplaceOrder.id == order_id, mine)
+            .with_for_update(of=MarketplaceOrder)
+            .execution_options(populate_existing=True)
+        ).scalar_one_or_none()
+        if order is None:  # confirmed or closed meanwhile
+            db.commit()
+            continue
+        order.status = MarketplaceOrderStatus.CANCELLED
+        restore_order_stock(db, order)
+        other = order.seller if order.buyer_id == user_id else order.buyer
+        _announce_and_commit(db, order, [other], "order_cancelled", "Order Cancelled", send)
+        cancelled += 1
+    return cancelled
+
+
+def list_orders_for_user(
+    db: Session, user_id: int, send: Callable = dispatch_email
+) -> list[MarketplaceOrder]:
+    expire_stale_pending_orders(db, send)
     return (
         db.execute(
             select(MarketplaceOrder)
@@ -428,7 +514,7 @@ def update_order_status(
     elif new_status == MarketplaceOrderStatus.COMPLETED:
         order.completed_at = datetime.now(timezone.utc)
         # Mark the listing SOLD only if no stock remains; otherwise it stays active
-        if order.listing.quantity <= 0:
+        if order.listing.status == MarketplaceListingStatus.ACTIVE and order.listing.quantity <= 0:
             order.listing.status = MarketplaceListingStatus.SOLD
     elif new_status == MarketplaceOrderStatus.CANCELLED:
         # Restore quantity for any cancellation (Pending or Confirmed)

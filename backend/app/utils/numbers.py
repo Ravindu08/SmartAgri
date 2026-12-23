@@ -18,6 +18,11 @@ def to_decimal(value: float | int | str | Decimal, places: int) -> Decimal:
     return exact.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
 
+def plain_number(value: Decimal) -> str:
+    """For text people read: 10.000 is "10" and 2.500 is "2.5"."""
+    return f"{value.normalize():f}"
+
+
 def to_quantity(value) -> Decimal:
     return to_decimal(value, QUANTITY_PLACES)
 

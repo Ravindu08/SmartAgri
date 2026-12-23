@@ -1,0 +1,85 @@
+# Weekly update pull requests, opened against the default branch (main). A new release waits
+# 7 days first, so a broken or hijacked one is usually pulled before it reaches us.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      python-minor-and-patch:
+        update-types: [minor, patch]
+    # The released model was trained with these: change them only together, with a retrain and retest.
+    ignore:
+      - dependency-name: scikit-learn
+      - dependency-name: xgboost
+      - dependency-name: numpy
+      - dependency-name: joblib
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    groups:
+      frontend-minor-and-patch:
+        update-types: [minor, patch]
+    # Major versions that need their own piece of work (checked 2026-12-23). Remove a line to try again.
+    ignore:
+      - dependency-name: typescript # 7: typescript-eslint supports below 6.1
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint # 10: eslint-plugin-react stops at 9
+        update-types: [version-update:semver-major]
+      - dependency-name: "@eslint/js"
+        update-types: [version-update:semver-major]
+      - dependency-name: react # 19: a migration, with react-dom and the types
+        update-types: [version-update:semver-major]
+      - dependency-name: react-dom
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/react"
+        update-types: [version-update:semver-major]
+      - dependency-name: "@types/react-dom"
+        update-types: [version-update:semver-major]
+      - dependency-name: tailwindcss # 4: new configuration format
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # The base images follow the Python and Node versions the project is pinned to.
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # A new major database or cache needs a dump and restore, not a pull request.
+    ignore:
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
+      - dependency-name: redis
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
