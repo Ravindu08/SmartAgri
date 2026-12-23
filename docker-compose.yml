@@ -102,7 +102,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    # Root, like backend and ml: the clean-up job removes the photos they wrote.
+    # The same user as backend and ml: the clean-up job removes the photos they wrote.
     volumes:
       - uploads:/app/uploads
     command: celery -A app.core.celery_app:celery_app worker --concurrency 2 --loglevel info

@@ -12,6 +12,8 @@ def create_notification(
     body: str | None = None,
     link: str | None = None,
 ) -> Notification:
+    # A title carries a listing name, which may be longer than the column.
+    title = title[: Notification.title.type.length]
     n = Notification(user_id=user_id, type=type, title=title, body=body, link=link)
     db.add(n)
     db.flush()  # caller commits

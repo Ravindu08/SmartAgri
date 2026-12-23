@@ -1,3 +1,4 @@
+import { mutate } from 'swr';
 import type { components } from '../types/api.backend';
 
 const API_BASE_URL: string = import.meta.env.VITE_API_URL || '';
@@ -215,6 +216,11 @@ const sessionCleared = new Set<() => void>();
 export function onSessionCleared(listener: () => void): void {
   sessionCleared.add(listener);
 }
+
+// Cached answers (orders, listings) belong to the person who was signed in.
+onSessionCleared(() => {
+  void mutate(() => true, undefined, { revalidate: false });
+});
 
 export function clearAuthSession(): void {
   sessionCleared.forEach((listener) => listener());

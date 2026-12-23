@@ -357,7 +357,7 @@ VITE_API_URL=
 ### Redis: job queue, caches and rate limits (optional)
 
 Without `REDIS_URL` the backend sends e-mail itself, after the response, keeps its caches and rate-limit counts in
-memory, and cancels week-old Pending orders when someone lists their orders. With it:
+memory, and cancels Pending orders with no activity for a week when someone lists their orders. With it:
 
 - mail goes through Redis to a Celery worker that retries failures;
 - the same worker runs the scheduled jobs (`-B`): `orders.expire_stale` every hour and `accounts.cleanup` every night
@@ -1281,7 +1281,7 @@ Once `payment_status=Paid`, the order's `Confirmed → Delivered` transition (bl
 - Documentation clean-up: removed the default admin credentials and the list of dev account e-mails from the README, this file and `.env.example` (placeholder values only), and redacted e-mail addresses and phone numbers in the screenshots.
 - Fixed a layout bug where the admin pages and the Land Owner / Trader Settings pages scrolled sideways on a phone: `.lo-main` is a flex item and needed `min-width: 0` so wide tables scroll inside their own wrapper; the All Farms and Marketplace admin tables now scroll horizontally instead of clipping.
 - Removed two unused imports, stopped tracking the machine-specific `.claude/launch.json`, and corrected the Tailwind design note above.
-- The hosted Azure demo was switched off to save credit; the README notes it is paused.
+- The hosted Azure demo was switched off to save credit; the server was removed later (2026-12), so there is no live demo.
 
 ### v3.0.0 — Upgrade of the same app (2026-11 → 2026-12)
 

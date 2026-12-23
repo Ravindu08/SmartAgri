@@ -2,8 +2,8 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
-from sqlalchemy.engine import make_url
+from sqlalchemy import create_engine, event, text
+from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -83,3 +83,16 @@ def ping() -> None:
     """Raises when the database cannot be reached. Used by /health."""
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
+
+
+class NulCharacterError(Exception):
+    """A text value holds a NUL character, which PostgreSQL cannot store."""
+
+
+@event.listens_for(Engine, "before_cursor_execute")
+def _refuse_nul_characters(conn, cursor, statement, parameters, context, executemany):
+    """Checked here so that every field and search is covered; the API answers 422."""
+    for row in parameters if executemany else [parameters]:
+        values = row.values() if isinstance(row, dict) else row or ()
+        if any(isinstance(value, str) and "\x00" in value for value in values):
+            raise NulCharacterError

@@ -41,7 +41,7 @@ const T = {
     ],
     rights: [
       'Your choices',
-      'In Settings > Account you can download a copy of your data or delete your account. It is deleted 7 days later, and you can change your mind until then. Your farms and listings are removed. Finished orders, their messages and ratings stay visible to the other person under the name “Deleted user”.',
+      'In Settings > Account you can download a copy of your data or delete your account. It is deleted 7 days later, and you can change your mind until then. Your farms and listings are removed. Finished orders and star ratings stay visible to the other person under the name “Deleted user”; the notes, messages and review comments you wrote, and the feedback you sent us, are removed.',
     ],
     questions: 'Questions?',
   },
@@ -71,7 +71,7 @@ const T = {
     ],
     rights: [
       'ඔබේ තේරීම්',
-      'සැකසීම් > ගිණුම තුළ ඔබේ දත්තවල පිටපතක් බාගන්න හෝ ඔබේ ගිණුම මකන්න. එය දින 7කට පසු මකනු ලැබේ, එතෙක් ඔබට අදහස වෙනස් කළ හැක. ඔබේ ගොවිපළ සහ ලැයිස්තු ඉවත් කෙරේ. අවසන් වූ ඇණවුම්, ඒවායේ පණිවිඩ සහ ඇගයීම් අනෙක් පාර්ශවයට “මකා දැමූ පරිශීලකයා” යන නමින් පෙනේ.',
+      'සැකසීම් > ගිණුම තුළ ඔබේ දත්තවල පිටපතක් බාගන්න හෝ ඔබේ ගිණුම මකන්න. එය දින 7කට පසු මකනු ලැබේ, එතෙක් ඔබට අදහස වෙනස් කළ හැක. ඔබේ ගොවිපළ සහ ලැයිස්තු ඉවත් කෙරේ. අවසන් වූ ඇණවුම් සහ තරු ඇගයීම් අනෙක් පාර්ශවයට “මකා දැමූ පරිශීලකයා” යන නමින් පෙනේ; ඔබ ලියූ සටහන්, පණිවිඩ සහ ඇගයීම් අදහස් සහ ඔබ අපට එවූ ප්‍රතිචාර ඉවත් කෙරේ.',
     ],
     questions: 'ප්‍රශ්න තිබේද?',
   },
@@ -101,7 +101,7 @@ const T = {
     ],
     rights: [
       'உங்கள் தேர்வுகள்',
-      'அமைப்புகள் > கணக்கு பகுதியில் உங்கள் தரவின் நகலைப் பதிவிறக்கலாம் அல்லது கணக்கை நீக்கலாம். 7 நாட்களுக்குப் பிறகு அது நீக்கப்படும், அதுவரை உங்கள் முடிவை மாற்றலாம். உங்கள் பண்ணைகளும் பட்டியல்களும் அகற்றப்படும். முடிந்த ஆர்டர்கள், அவற்றின் செய்திகள், மதிப்பீடுகள் “நீக்கப்பட்ட பயனர்” என்ற பெயரில் மறுபக்கத்தினருக்குத் தெரியும்.',
+      'அமைப்புகள் > கணக்கு பகுதியில் உங்கள் தரவின் நகலைப் பதிவிறக்கலாம் அல்லது கணக்கை நீக்கலாம். 7 நாட்களுக்குப் பிறகு அது நீக்கப்படும், அதுவரை உங்கள் முடிவை மாற்றலாம். உங்கள் பண்ணைகளும் பட்டியல்களும் அகற்றப்படும். முடிந்த ஆர்டர்களும் நட்சத்திர மதிப்பீடுகளும் “நீக்கப்பட்ட பயனர்” என்ற பெயரில் மறுபக்கத்தினருக்குத் தெரியும்; நீங்கள் எழுதிய குறிப்புகள், செய்திகள், மதிப்பீட்டுக் கருத்துகள் மற்றும் எங்களுக்கு அனுப்பிய கருத்துகள் அகற்றப்படும்.',
     ],
     questions: 'கேள்விகள் உள்ளதா?',
   },

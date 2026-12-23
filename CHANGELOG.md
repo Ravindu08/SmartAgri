@@ -4,6 +4,20 @@ All notable changes to SmartAgri. Versions follow [semantic versioning](https://
 
 ## [3.0.0] - not yet released
 
+### Fixed (checks of 2026-12-23, smaller items)
+- A NUL character in a search or a text field is refused with 422 instead of a server error.
+- A listing the seller marked Sold while stock remained stays Sold when an order on it is rejected or cancelled, and
+  completing an order no longer turns an archived listing into a Sold one.
+- Deleting a listing waits for an order being placed, so the order can no longer be deleted with it.
+- Changing the password is rate limited; the reset form's API has the same 255-character maximum as the others.
+- The owner is told (bell) when an admin archives their listing.
+- Signing out clears cached orders and listings in that tab.
+- Deleting an account also deletes the feedback it sent; the Privacy page and the delete dialog say so.
+- Notices show "10 kg", not "10.000 kg", with the number before the unit in Sinhala; the "Offer" line in an order's
+  messages is translated.
+- The backend, ML, worker and scheduler containers no longer run as root (existing volumes need one `chown`, see
+  `docs/runbook.md`). The web server keeps a root main process for the HTTPS keys; its workers are unprivileged.
+
 ### Fixed (audit phase 8, checks with real data)
 - Trader Requests: the pending status pill (2.48:1) and the red "Cancel request" link (3.65:1) were below the 4.5:1
   contrast minimum, and so was the Delete button on an Admin Feedback card. New `--red-text` and `--amber-text`

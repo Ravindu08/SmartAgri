@@ -33,6 +33,7 @@ export const MX = {
     submitRating: 'Submit Rating',
     orderMarked: (s) => `Order marked as ${s}`,
     acceptOffer: 'Accept offer',
+    offerLine: (p) => `Offer: Rs. ${p}`,
     sellerOffers: (p) => `The seller offers Rs. ${p}. Accept it, or cancel the order.`,
     awaitingBuyer: (p) => `Waiting for the buyer to accept your offer of Rs. ${p}.`,
     cat: {},
@@ -70,6 +71,7 @@ export const MX = {
     submitRating: 'ඇගයීම යවන්න',
     orderMarked: (s) => `ඇණවුම ${s} ලෙස සලකුණු කළා`,
     acceptOffer: 'දීමනාව පිළිගන්න',
+    offerLine: (p) => `දීමනාව: රු. ${p}`,
     sellerOffers: (p) => `විකුණුම්කරු රු. ${p} ක මිලක් ඉදිරිපත් කරයි. එය පිළිගන්න, නැතහොත් ඇණවුම අවලංගු කරන්න.`,
     awaitingBuyer: (p) => `ඔබේ රු. ${p} දීමනාව ගැනුම්කරු පිළිගන්නා තෙක් රැඳී සිටී.`,
     cat: {
@@ -121,6 +123,7 @@ export const MX = {
     submitRating: 'மதிப்பீட்டைச் சமர்ப்பி',
     orderMarked: (s) => `ஆர்டர் ${s} எனக் குறிக்கப்பட்டது`,
     acceptOffer: 'விலையை ஏற்கவும்',
+    offerLine: (p) => `முன்மொழிந்த விலை: ரூ. ${p}`,
     sellerOffers: (p) =>
       `விற்பனையாளர் ரூ. ${p} விலையை வழங்குகிறார். அதை ஏற்கவும் அல்லது ஆர்டரை ரத்து செய்யவும்.`,
     awaitingBuyer: (p) => `உங்கள் ரூ. ${p} விலையை வாங்குபவர் ஏற்கும் வரை காத்திருக்கிறது.`,

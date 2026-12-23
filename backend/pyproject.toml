@@ -1,6 +1,6 @@
 [project]
 name = "smartagri-backend"
-version = "2.0.0"
+version = "3.0.0"
 description = "SmartAgri API and ML service"
 requires-python = "==3.13.*"
 # Exact pins: the same versions run on the dev PC, in Docker and in CI.

@@ -3,6 +3,7 @@ import {
   notificationTitle,
   notificationBody,
   activityText,
+  messageText,
   singularUnit,
   unitLabel,
 } from './labels';
@@ -16,6 +17,28 @@ describe('labels for server text', () => {
     expect(notificationTitle('Counter-Offer — Rice', 'si')).toBe('ප්‍රති-දීමනාවක් — Rice');
     expect(notificationTitle('Counter-Offer — Rice', 'ta')).toBe('எதிர் விலை — Rice');
     expect(notificationBody('Kamal wants to buy 5 kg.', 'ta')).toContain('Kamal');
+  });
+  it('translates the order notices and names a deleted account', () => {
+    const titles = ['Order Cancelled', 'Order Expired', 'New Offer', 'New Message'];
+    for (const title of titles) {
+      expect(notificationTitle(`${title} — Rice`, 'si')).not.toContain(title);
+      expect(notificationTitle(`${title} — Rice`, 'ta')).not.toContain(title);
+    }
+    expect(notificationBody('Deleted user wants to buy 5 kg.', 'si')).not.toContain('Deleted');
+    expect(messageText('Message removed', 'ta')).toBe('செய்தி அகற்றப்பட்டது');
+    expect(messageText('Hello', 'ta')).toBe('Hello');
+  });
+  it('writes quantities without stored zeros, the number before the unit', () => {
+    const saved = 'Kamal wants to buy 10.000 kg.';
+    expect(notificationBody(saved, 'en')).toBe('Kamal wants to buy 10 kg.');
+    expect(notificationBody(saved, 'si')).toBe('Kamal 10 kg මිලදී ගැනීමට කැමතියි.');
+    expect(notificationBody(saved, 'ta')).toBe('Kamal 10 kg வாங்க விரும்புகிறார்.');
+    expect(notificationBody('Kamal wants to buy 2.500 bags.', 'si')).toContain('2.5 බෑගය');
+    expect(notificationBody('Kamal wants to buy 100 kg.', 'en')).toContain(' 100 kg');
+  });
+  it('translates the removed-listing notice', () => {
+    expect(notificationTitle('Listing Removed — Rice', 'si')).toBe('ලැයිස්තුව ඉවත් කළා — Rice');
+    expect(notificationTitle('Listing Removed — Rice', 'ta')).not.toContain('Listing');
   });
   it('leaves unknown text and English alone', () => {
     expect(notificationTitle('Something new', 'si')).toBe('Something new');

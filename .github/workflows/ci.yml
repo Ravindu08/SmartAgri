@@ -50,6 +50,15 @@ jobs:
           uv run --no-sync lint-imports
         working-directory: backend
 
+      - name: Known vulnerabilities in Python packages (pip-audit)
+        run: |
+          uv export --locked --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          # Temporary (2026-12-23): pillow 13.0.0 has no fixed version yet, and the app never uses ImageMath,
+          # the affected part. Remove this exception when a fixed pillow is out.
+          uvx pip-audit==2.10.1 --disable-pip --require-hashes -r "$RUNNER_TEMP/requirements.txt" \
+            --ignore-vuln CVE-2026-137940
+        working-directory: backend
+
       - uses: actions/setup-node@v4
         with:
           node-version: "22.23.5"
@@ -174,6 +183,11 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+        working-directory: frontend
+
+      # What visitors are served. The development tools are watched by Dependabot.
+      - name: Known vulnerabilities in runtime packages (npm audit)
+        run: npm audit --omit=dev
         working-directory: frontend
 
       - name: Run frontend tests

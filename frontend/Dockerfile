@@ -22,6 +22,9 @@ RUN npm run build
 
 FROM nginx:1.31.6-alpine3.24
 
+# The main process stays root: it reads Let's Encrypt's root-only keys and opens ports
+# 80 and 443. The workers that handle requests run as the "nginx" user.
+
 COPY --from=build /app/dist /usr/share/nginx/html
 # select-conf.sh picks the HTTP or HTTPS config at container start (see nginx/).
 RUN rm /etc/nginx/conf.d/default.conf

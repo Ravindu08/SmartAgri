@@ -6,6 +6,10 @@
  * import.meta.env is handled by Vitest's Vite transform; missing VITE_* vars default to ''.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { mutate, SWRConfig } from 'swr';
+
+// The cache SWR uses when a page sets no provider.
+const { cache } = SWRConfig.defaultValue;
 
 // ── localStorage stub (Node has no localStorage) ─────────────────────────────
 // Must be set before any test function runs. api.ts only reads localStorage
@@ -235,5 +239,14 @@ describe('logout', () => {
     expect(url).toContain('/auth/logout');
     expect(init).toMatchObject({ method: 'POST', credentials: 'include', keepalive: true });
     expect(init.headers['X-Requested-With']).toBe('smartagri');
+  });
+});
+
+describe('cached answers', () => {
+  it('are dropped on sign-out, so the next person never sees them', async () => {
+    await mutate('/api/marketplace/orders', [{ id: 'private' }], { revalidate: false });
+    expect(cache.get('/api/marketplace/orders')?.data).toBeDefined();
+    clearAuthSession();
+    await vi.waitFor(() => expect(cache.get('/api/marketplace/orders')?.data).toBeUndefined());
   });
 });

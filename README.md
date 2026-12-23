@@ -6,7 +6,7 @@ Full-stack web application for Sri Lankan agribusiness. Farmers get AI-driven cr
 
 New in 3.0.0 (details in the [changelog](CHANGELOG.md)): [background jobs and alerts](#background-jobs-and-alerts), [live updates](#live-updates), [safer sign-in and privacy controls](#features), [optional monitoring](#monitoring) and a security and reliability audit (hashed codes, sign-in lock, enforced Content-Security-Policy, backups, [what was checked](docs/audit.md)).
 
-**Live demo:** https://smartagri.centralindia.cloudapp.azure.com *(paused for now to save cloud credit, so it may not load; the server also still has the version before 3.0.0. The whole stack runs locally, see below)*
+**Live demo:** none at the moment. The Azure server that hosted SmartAgri has been removed; the whole stack runs locally, see below.
 
 **Demo video:** [watch the walkthrough on LinkedIn](https://lnkd.in/p/gjkBFh8F)
 
@@ -190,9 +190,9 @@ docker pull ghcr.io/ravindu08/smartagri-frontend:latest
 
 ## Infrastructure
 
-The server is one Azure virtual machine that runs `docker-compose.yml`: nginx (HTTPS with a Let's Encrypt certificate), the two API services and PostgreSQL, and from 3.0.0 the worker and Redis. Uploaded photos, the database and Redis each have their own Docker volume. The virtual machine is paused and still has the version before 3.0.0.
+SmartAgri was deployed to one Azure virtual machine running `docker-compose.yml`: nginx (HTTPS with a Let's Encrypt certificate), the two API services and PostgreSQL. That machine has been removed, so there is no live server now. The same file also runs the worker and Redis (added in 3.0.0), and uploaded photos, the database and Redis each have their own Docker volume.
 
-Deploys are by hand, on the server:
+Deploys to a server are by hand, on that server:
 
 ```bash
 git pull --ff-only
@@ -242,7 +242,7 @@ With Redis, one Celery worker sends the e-mail (retrying failures) and runs seve
 
 | Job | When |
 |---|---|
-| Cancel week-old Pending orders | hourly |
+| Cancel Pending orders with no activity for a week | hourly |
 | Clean up (due account deletions, expired codes, old notifications) | 02:30 |
 | Farm weather alerts | 05:30 |
 | Heavy-rain warning for the next hours | hourly |
