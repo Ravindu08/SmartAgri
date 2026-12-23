@@ -1,5 +1,8 @@
 # SmartAgri runbook
 
+**No server exists now.** The Azure VM this was written for has been removed. Keep the steps for a future server; the
+alerts and Azure resources named below are a record of how it was, not of anything running.
+
 Backups, restore, deploy, rollback, the scheduler, and which alerts exist. For the person on call at the server (the
 Azure VM `smartagri`, user `azureuser`, project in `~/SmartAgri`). Commands use `sudo docker compose`; on a PC without
 sudo, drop `sudo`.
