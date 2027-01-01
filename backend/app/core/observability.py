@@ -188,10 +188,22 @@ def init_error_tracking(service: str) -> bool:
         environment=os.getenv("SMARTAGRI_ENV") or "development",
         release=os.getenv("SMARTAGRI_RELEASE") or None,
         server_name=service,
-        send_default_pii=False,
-        max_request_body_size="never",
+        # The SDK collects most of these unless each one is switched off.
         # Local variables would hold passwords, codes and tokens.
-        include_local_variables=False,
+        data_collection={
+            "user_info": False,
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "off"}},
+            "http_bodies": [],
+            "url_query_params": {"mode": "off"},
+            "graphql": {"document": False, "variables": False},
+            "gen_ai": {"inputs": False, "outputs": False},
+            "mcp": {"inputs": False, "outputs": False},
+            "database_query_data": False,
+            "queues": False,
+            "stack_frame_variables": False,
+        },
+        max_request_body_size="never",
         max_breadcrumbs=0,
         before_send=scrub_event,
     )
