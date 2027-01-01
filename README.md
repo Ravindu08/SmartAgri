@@ -33,7 +33,7 @@ The Sinhala and Tamil crop guidance has not been checked by a native speaker or 
 
 | Layer | Technologies |
 |---|---|
-| Frontend (port 5173) | React 18, TypeScript (services and shared code), React Router 7, Vite 8, Tailwind CSS, SWR |
+| Frontend (port 5173) | React 19, TypeScript (services and shared code), React Router 8, Vite 8, Tailwind CSS, SWR |
 | Main API (port 8000) | Python 3.13, FastAPI, SQLAlchemy, Alembic, JWT |
 | ML service (port 8001) | FastAPI, scikit-learn, XGBoost (soft-voting with Random Forest), NumPy |
 | Data and jobs | PostgreSQL 16, Redis, Celery |

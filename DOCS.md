@@ -717,7 +717,7 @@ Full-featured FastAPI app with PostgreSQL persistence. At startup it runs Alembi
 
 ### Routing
 
-All routes are defined in `App.jsx` using React Router v7:
+All routes are defined in `App.jsx` using React Router v8:
 
 | Path | Component | Auth required |
 |---|---|---|
