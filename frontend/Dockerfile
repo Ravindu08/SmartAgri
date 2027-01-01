@@ -20,7 +20,7 @@ ENV VITE_RELEASE=$VITE_RELEASE
 RUN npm run build
 
 
-FROM nginx:1.31.6-alpine3.24
+FROM nginx:1.31.11-alpine3.24
 
 # The main process stays root: it reads Let's Encrypt's root-only keys and opens ports
 # 80 and 443. The workers that handle requests run as the "nginx" user.
