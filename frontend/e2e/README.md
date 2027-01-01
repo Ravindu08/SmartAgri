@@ -1,20 +1,14 @@
 # Browser tests (Playwright)
 
-Three parts, all run on a **production build** and on a **copy of the data**, never the real database:
+Three parts, all run on a **production build** and a **copy of the data**, never the real database:
 
-- **Journeys** (`journeys/`): one main path per role. Guest (language and theme switching keep state, sign-in form),
-  land owner and trader finishing one order together (list with a photo, lower offer, note, counter-offer, buyer accepts, pay, deliver,
-  confirm, rate), a guest getting a crop recommendation, a land owner from a new farm to a tracked cultivation, the admin
-  answering feedback and exporting every CSV, dual-role (role chooser, role switch, cannot order own listing), admin (suspend and restore a user), live updates (`live.spec.js`: one
-  person acts and the other's open page shows it within seconds, also after a dropped connection).
-- **Sweep** (`sweep.spec.js`): every page in `pages.js`, in English, Sinhala and Tamil, light and dark. Checks sideways
-  scroll, elements past the right edge, clipped labels, that the Sinhala/Tamil font really loaded, English left on
-  Sinhala and Tamil pages (`english.js`), console errors and
-  axe (WCAG 2.1 AA). Problems already listed in `docs/audit.md` are allowed through `known-issues.js`; a new problem
-  fails, and so does a known one that has gone (delete its entry when the fix lands).
-- **Lighthouse** (`lighthouse.spec.js`, project `lighthouse`, runs after everything else): four key pages as a phone
-  and a desktop. Fails on an accessibility score under 90; the other scores are written to
-  `test-results/lighthouse/scores.json`. Run it alone with `npx playwright test --project=lighthouse --no-deps`.
+- **Journeys** (`journeys/`): the main path for each role (guest, land owner, trader, dual role, admin), a full order
+  between two people, and live updates.
+- **Sweep** (`sweep.spec.js`): every page in `pages.js`, in three languages, light and dark. Checks layout overflow,
+  clipped labels, fonts, untranslated English, console errors and axe (WCAG 2.1 AA). Known problems in `docs/audit.md`
+  are allowed through `known-issues.js`; a new one fails, and so does one that has gone (delete its entry).
+- **Lighthouse** (`lighthouse.spec.js`): four key pages, phone and desktop. Accessibility under 90 fails; other scores
+  go to `test-results/lighthouse/scores.json`. Alone: `npx playwright test --project=lighthouse --no-deps`.
 
 Prefer selecting by role and accessible name (`getByRole`, `getByLabel`), so a control that loses its name fails a
 test. Some card, table and field selectors still use CSS.
@@ -44,14 +38,9 @@ registrations than that, so a second run within a minute waits once during setup
 
 ## In CI
 
-The `docker-smoke` job builds the Docker stack, runs `smoke.sh`, then these tests through nginx at `http://localhost`
-with a throwaway admin that exists only in that job's containers.
-
-nginx enforces the Content-Security-Policy, so a page that needs something it does not allow breaks. `watchErrors` in
-`helpers.js` turns each violation into a console error, which fails the test, and `journeys/csp.spec.js` checks the
-header and proves the browser blocks (it runs only with `E2E_EXPECT_CSP=1`, which CI sets). `vite preview` sends no
-policy, so only a run against the Docker stack checks it. After the browser tests, CI runs the ZAP
-baseline scan (`.github/scripts/zap.sh`; see `docs/audit.md`).
+The `docker-smoke` job builds the Docker stack and runs `smoke.sh`, these tests through nginx, then the ZAP scan
+(`.github/scripts/zap.sh`). Only this stack sends the Content-Security-Policy (`vite preview` does not): a violation
+fails the test, and `journeys/csp.spec.js` runs with `E2E_EXPECT_CSP=1`.
 
 ## Screenshots
 
