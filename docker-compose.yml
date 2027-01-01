@@ -144,7 +144,7 @@ services:
   # Sends the metrics to Grafana Cloud. Off unless the root .env has
   # COMPOSE_PROFILES=metrics, SMARTAGRI_METRICS=true and the three GRAFANA_ values.
   alloy:
-    image: grafana/alloy:v1.22.0
+    image: grafana/alloy:v1.23.0
     profiles: [metrics]
     environment:
       GRAFANA_PROM_URL: ${GRAFANA_PROM_URL:-}
